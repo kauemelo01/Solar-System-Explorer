@@ -25,7 +25,7 @@ defaults:
       path: "docs/interface.md"
     values:
       title: "The interface"
-      description: "How to use Solar System Explorer, and how it draws its data: the layout, every control and keyboard shortcut, the menu, the time bar, the cards and their notes, trails and orbit outlines, saved settings, how sky and surface maps are loaded, and the visual aids that are not to scale."
+      description: "How to use Solar System Explorer, and how it draws its data: the layout, every control and keyboard shortcut, the menu, the Catalogue Menu with a picture of every object, the time bar, the cards and their notes, trails and orbit outlines, saved settings, how sky and surface maps are loaded, and the visual aids that are not to scale."
   - scope:
       path: "docs/catalogue/sun-planets.md"
     values:
@@ -111,6 +111,11 @@ defaults:
     values:
       title: "Textures"
       description: "How Solar System Explorer rebuilds its surface maps from their original sources: downloads, recompression, partial maps made transparent, and scaling."
+  - scope:
+      path: "tools/catalogue-menu/README.md"
+    values:
+      title: "Catalogue Menu"
+      description: "How Solar System Explorer builds its in-app Catalogue Menu from the catalogue pages: the pages, sections and 703 objects it lists, and how to rebuild it."
   # Copies of two JPL pages, kept for the moon-orbit tools. They have no front matter, so Jekyll copies them unchanged and they keep
   # JPL's own titles; these entries record what they are, and take effect only if front matter is ever added.
   - scope:
