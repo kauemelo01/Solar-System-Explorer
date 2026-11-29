@@ -1003,7 +1003,7 @@ function applyCon(){const sel=S.sky&&skyById[S.sky]&&skyById[S.sky].k==='con'?sk
  conMat.uniforms.showFig.value=S.skyp.conFig?1:0;if((S.skyp.con&&S.skyp.conFig)||sel)loadConFig();
  conSphere.visible=!!conMat.uniforms.fig.value&&((S.skyp.con&&S.skyp.conFig)||!!sel);
  const C=conB.geometry.attributes.color,ab=conB.userData.ab;let any=false;
- for(let i=0;i<ab.length;i++){const a=conByN[ab[i*2]],b=conByN[ab[i*2+1]],hi=sel&&(a.n===sel||b.n===sel),on=S.skyp.conBnd&&(conOn(a)||conOn(b)),k=hi?.75:on?.38:0;if(k)any=true;
+ for(let i=0;i<ab.length/2;i++){const a=conByN[ab[i*2]],b=conByN[ab[i*2+1]],hi=sel&&(a.n===sel||b.n===sel),on=S.skyp.conBnd&&(conOn(a)||conOn(b)),k=hi?.75:on?.38:0;if(k)any=true;
   for(const j of[i*2,i*2+1])C.setXYZ(j,.42*k,.34*k,.62*k)}
  C.needsUpdate=true;conB.visible=any;
  $('skyCon').checked=S.skyp.con;$('conFig').checked=S.skyp.conFig;$('conBnd').checked=S.skyp.conBnd;$('conOpts').setAttribute('aria-disabled',!S.skyp.con);
@@ -1399,7 +1399,7 @@ function pick(x,y){const o=nearest(x,y);choose(o?o.id:null)}
 
 /* ---------- UI ---------- */
 const cBox=$('centers');
-function buildCenters(){cBox.innerHTML='<button class="chip" id="catMenuBtn" style="grid-column:span 2;justify-content:center" aria-haspopup="dialog"><span class="catIco" aria-hidden="true">📖</span>Catalogue Menu</button>'+CENTERABLE.map(id=>{const o=byId[id];return`<button class="chip" data-id="${id}" style="--c:${o.color}" aria-pressed="false"><i></i>${o.name}</button>`}).join('')+(CENTERABLE.includes(S.center)?'':(o=>`<button class="chip" data-id="${o.id}" style="--c:${o.color};grid-column:1/-1" aria-pressed="true"><i></i>${o.name}<output style="margin-left:auto">${o.cat==='moon'?'moon of '+o.par.name:o.kind.split(' · ')[0]}</output></button>`)(byId[S.center]))}
+function buildCenters(){cBox.innerHTML='<button class="chip" id="catMenuBtn" style="grid-column:span 2" aria-haspopup="dialog"><span class="catIco" aria-hidden="true">📖</span>Catalogue Menu</button>'+CENTERABLE.map(id=>{const o=byId[id];return`<button class="chip" data-id="${id}" style="--c:${o.color}" aria-pressed="false"><i></i>${o.name}</button>`}).join('')+(CENTERABLE.includes(S.center)?'':(o=>`<button class="chip" data-id="${o.id}" style="--c:${o.color};grid-column:1/-1" aria-pressed="true"><i></i>${o.name}<output style="margin-left:auto">${o.cat==='moon'?'moon of '+o.par.name:o.kind.split(' · ')[0]}</output></button>`)(byId[S.center]))}
 buildCenters();
 cBox.onclick=e=>{const t=e.target.closest('.chip');if(!t)return;if(t.id==='catMenuBtn')return openCat();setCenter(t.dataset.id)};
 // Moons menu: planets first, then two groups (dwarf planets & candidates, asteroids), each body listing its moon families.

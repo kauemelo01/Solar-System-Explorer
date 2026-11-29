@@ -32,7 +32,7 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 | Fly to an object | Click its name, use **Find** (`/`), or double-click it in the **Catalogue Menu** |
 | Browse every object | **📖 Catalogue Menu**, under *Reference body* ([The Catalogue Menu](#the-catalogue-menu)) |
 | **Make an object the centre** (hold it still) | Double-click it, pick it under *Reference body*, use the **Hold … still** button on its card, or press `C` for the selected one |
-| Look at a star, nebula or galaxy | Click its label to open its card, or type its name in **Find** to turn the view towards it; the card's **✕** goes back to the selected body |
+| Look at a star, nebula, galaxy or constellation | Click its label to open its card, or type its name in **Find** (or double-click it in the **Catalogue Menu**) to turn the view towards it; a constellation has its boundary highlighted, and its figure shown unless *Figures* is off, even with the *Constellations* layer off. The card's **✕** goes back to the selected body |
 | Go back to the previously selected object | `Backspace` (repeat to go further back; bodies and sky objects alike) |
 | Read about an object | Click it ([The object card](#the-object-card)) |
 
@@ -79,7 +79,7 @@ The **📖 Catalogue Menu** button, the first under *Reference body*, opens a fu
 - **Pages:** the Sun, planets and the Moon; dwarf planets, asteroids, centaurs and comets; the moons of each planet, of Pluto, and of dwarf planets and asteroids; the ring systems; the sky (nebulae, clusters and galaxies, stars with known planets and named bright stars); and the 88 constellations (the 13 of the zodiac, then the other 75).
 - **Sections** are the catalogue's own groups, such as the moon families (Galilean, Himalia group, Norse group…). Each page and section has a short description and a picture made from a few of its members; a moon page's picture starts with its planet.
 - **Contents** on the left jump to any page or section (wide screens only). **Filter by name** at the top shows only the matching objects.
-- **Fly to an object:** double-click it (double-tap on a touch screen, or select it and press `Enter`). The page closes and the camera flies to the object, as **Find** does; a ring system flies to its body. Moons whose group is hidden are switched on first.
+- **Fly to an object:** double-click it (double-tap on a touch screen, or select it and press `Enter`). The page closes and the camera flies to the object, as **Find** does; a ring system flies to its body. Moons whose group is hidden are switched on first. For a star, nebula, galaxy or constellation the view turns towards it (for a constellation, towards its name label) and its card opens; a constellation has its boundary highlighted, and its figure shown unless *Figures* is off, even with the *Constellations* layer off.
 - **Close** with **✕** or `Esc`.
 
 **Descriptions** are written from the values the app uses: for a body its kind, radius (marked when it is an estimate), period and distance (from the Sun, from closest to farthest; for a moon, from its planet); for a ring system its extent; for sky objects the type, constellation, distance and apparent size, or the Bayer designation, magnitude and spectral type, or the number of known planets; for a constellation its area, size rank and, in the zodiac, the dates the Sun passes through it.
