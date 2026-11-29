@@ -50,7 +50,6 @@ Everything that does not fit the rule above, and why:
 - **Names for most stars.** All 9,096 catalogue stars are drawn, but only 30 have a name label; other bright stars, such as Adhara (ε Canis Majoris), are drawn without one.
 - **Fainter stars as individual objects.** Stars fainter than about magnitude 6.5 appear only in the Milky Way background image.
 - **Reference images in the sky.** The NASA images of nebulae, clusters and galaxies are linked from their cards and the catalogue, not drawn in the sky. The in-app [Catalogue Menu](interface.md#the-catalogue-menu) shows their thumbnails, loaded from NASA.
-- **Invented surface maps.** Earlier versions used maps of Pluto, Charon and Titan that NASA calls "Fictional"; they were removed ([Surface maps](#every-map-with-its-coverage)). Bodies with no real map get a painted texture instead.
 
 ## Watchlist
 
@@ -82,7 +81,6 @@ Distances and body sizes are always drawn to true scale. Bodies are therefore ti
 **To scale:** every position (computed in kilometres from the orbital elements), every body's radius, Saturn's rings (74,658–136,780 km), the orbit trails, the orbit outlines and the distance rings in AU.
 
 **Not to scale:** a few visual aids drawn on top of the model, such as the dots and labels that mark each body, the Sun's glow and comet tails ([What is not to scale](interface.md#what-is-not-to-scale)).
-
 
 ## Planets
 
@@ -298,8 +296,6 @@ Bodies with a surface map in `textures/` are drawn with it. All others keep a si
 | Triton | NASA/JPL PIA18668 (Paul Schenk, 2014) | 2048 × 1024 | Voyager 2 images, enhanced colour | About half of Triton, mostly the southern hemisphere; the north was in polar night during the 1989 flyby. The app fills the unseen part with the painted texture, so a seam is visible (a [limitation of the model](#limitations-of-the-model)) |
 
 Bodies with no map keep the painted texture (a [limitation of the model](#limitations-of-the-model); see [What's not included](#whats-not-included)): Hyperion, all dwarf planets and candidates except Ceres, the asteroids except Vesta, and the comets.
-
-**Removed maps** (see [What's not included](#whats-not-included)). Earlier versions used NASA 3D Resources maps for Pluto, Charon and Titan. NASA's own pages call all three "Fictional": Pluto was stitched from a painting by Pat Rawlings, Charon was "faked from some Magellan images", and Titan is a "concept". They were dropped, and these bodies use the painted texture again. Real maps exist for Pluto and Charon (New Horizons, 2015) and Titan (Cassini radar and infrared) and could be added later.
 
 ### Orientation
 
