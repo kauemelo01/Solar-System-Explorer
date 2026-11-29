@@ -223,6 +223,17 @@ There is no manual choice of size for surface maps: the *Auto / 4K / 8K* buttons
 
 **Sphere detail.** Bodies with a map are drawn as smoother spheres (64 × 40 segments, as for the planets) so the map does not look faceted; other moons and small bodies use 32 × 20. Sizes and shapes are unchanged, and Vesta, Phobos and Deimos keep their lumpy shapes.
 
+### Earth's night side
+
+The Earth's day map is NASA's Blue Marble, with its real clouds (a 2001 composite from the Terra satellite), lit by the Sun like every other body ([Surface maps](sources.md#surface-maps)). Its night side is drawn on its own:
+
+- **From 1950 AD** (1 January 1950, UTC), the night side shows NASA's Earth at Night 2012: city lights seen by the Suomi NPP satellite, over a night-time version of the Blue Marble. It glows on the side turned away from the Sun, blended with the day map across a soft band at the terminator, about 13° wide. The land and sea under the lights are darkened to a quarter of the image's brightness, and the city lights are kept at full strength.
+- **Before 1950** there are no city lights, since today's lights are only realistic from about then. The night side is the day map, dimmed to 15% of the faint fill light other bodies get on their night side, so the Earth's night side is darker than theirs.
+- **Clouds at night:** a pattern of random clouds dims the city lights under it, by up to 75%, as real clouds would. It is not drawn itself, because the day map already has its real clouds. There is no weather model: the pattern is fixed noise, the same on every visit, and it turns with the planet. It is stretched east–west, a little denser near the equator and at mid-latitudes, thinner in the subtropics, and covers about a fifth of the globe (real cloud cover is about two-thirds). It is generated a few rows at a time after the Earth map loads, so the page does not stall.
+- **With realistic textures off**, the Earth uses its painted texture and shows no city lights; its night side is still the darker one.
+
+The city lights are those of 2012 for every date from 1950, and the clouds of the day map and of the night pattern never change; both are [limitations of the model](sources.md#limitations-of-the-model). The code is in `index.html`, next to the comments `Earth's night side` and `Earth's night clouds`.
+
 ### What is not to scale
 
 These are visual aids drawn on top of the true-scale model; each is a [limitation of the model](sources.md#limitations-of-the-model):
@@ -237,14 +248,3 @@ These are visual aids drawn on top of the true-scale model; each is a [limitatio
 | Main asteroid belt, Hildas, Jupiter and Neptune trojans, Kuiper belt | Statistical clouds of fixed-size points, not individual catalogued objects (see [Belts](sources.md#belts)) |
 | Ring opacity | Radii are true, but rings are drawn more opaque than they are, so that faint and narrow rings (for example Jupiter's, with optical depths around 10⁻⁶) can be seen |
 | The sky (stars, Milky Way, deep-sky objects) | Directions are true, but the sky is drawn on a backdrop that moves with the camera, so distances are not represented; the object's card gives its real distance. Star dot size shows brightness, not physical size |
-
-### Earth's night side
-
-The Earth's day map is NASA's Blue Marble, with its real clouds (a 2001 composite from the Terra satellite), lit by the Sun like every other body ([Surface maps](sources.md#surface-maps)). Its night side is drawn on its own:
-
-- **From 1950 AD** (1 January 1950, UTC), the night side shows NASA's Earth at Night 2012: city lights seen by the Suomi NPP satellite, over a night-time version of the Blue Marble. It glows on the side turned away from the Sun, blended with the day map across a soft band at the terminator, about 13° wide. The land and sea under the lights are darkened to a quarter of the image's brightness, and the city lights are kept at full strength.
-- **Before 1950** there are no city lights, since today's lights are only realistic from about then. The night side is the day map, dimmed to 15% of the faint fill light other bodies get on their night side, so the Earth's night side is darker than theirs.
-- **Clouds at night:** a pattern of random clouds dims the city lights under it, by up to 75%, as real clouds would. It is not drawn itself, because the day map already has its real clouds. There is no weather model: the pattern is fixed noise, the same on every visit, and it turns with the planet. It is stretched east–west, a little denser near the equator and at mid-latitudes, thinner in the subtropics, and covers about a fifth of the globe (real cloud cover is about two-thirds). It is generated a few rows at a time after the Earth map loads, so the page does not stall.
-- **With realistic textures off**, the Earth uses its painted texture and shows no city lights; its night side is still the darker one.
-
-The city lights are those of 2012 for every date from 1950, and the clouds of the day map and of the night pattern never change; both are [limitations of the model](sources.md#limitations-of-the-model). The code is in `index.html`, next to the comments `Earth's night side` and `Earth's night clouds`.
