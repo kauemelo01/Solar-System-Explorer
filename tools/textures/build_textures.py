@@ -6,6 +6,9 @@ exactly as described in docs/sources.md#surface-maps:
 
   - Solar System Scope 2K maps and ring strips: copied as published.
   - Solar System Scope large maps: recompressed to JPEG quality 80.
+  - The Earth: NASA's Blue Marble with its real clouds (2048 px copied as published, 8192 px
+    recompressed to JPEG quality 80), and for its night side NASA's Earth at Night 2012, scaled
+    down to 8192 x 4096 and 2048 x 1024 (JPEG quality 80).
   - NASA 3D Resources full maps: recompressed to JPEG quality 85.
   - Partial maps (Io, the Uranian moons, Triton): the unmapped black area is made
     transparent and saved as WebP quality 85; the app fills it with the painted texture.
@@ -44,13 +47,18 @@ CASSINI = 'https://assets.science.nasa.gov/content/dam/science/psd/photojournal/
 CASSINI_MAPS = {'m-mimas': 18437, 'm-enceladus': 18435, 'm-tethys': 18439, 'm-dione': 18434, 'm-rhea': 18438, 'm-iapetus': 18436}
 # USGS Astrogeology: Callisto Voyager/Galileo SSI global mosaic, 1 km/pixel; pixel value 0 = no data.
 CALLISTO = 'https://planetarymaps.usgs.gov/mosaic/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif'
+# The Earth, NASA's Blue Marble (2002, Terra MODIS; image Reto Stockli, rendering Robert Simmon): land, ocean, sea ice and its real clouds.
+# The 2048 px version is NASA's own; the 8192 px one is the Wikimedia Commons copy of NASA's Visible Earth original (public domain).
+EARTH_DAY_2K = 'https://assets.science.nasa.gov/content/dam/science/esd/eo/content-feature/bluemarble/images/land_ocean_ice_cloud_2048.jpg'
+EARTH_DAY_8K = 'https://upload.wikimedia.org/wikipedia/commons/6/6b/Land_ocean_ice_cloud_hires.jpg'
+# Its night side: NASA's Earth at Night 2012 (Suomi NPP VIIRS day-night band city lights over a night-like Blue Marble), 13500 x 6750 px.
+EARTH_NIGHT = 'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/79000/79765/dnb_land_ocean_ice.2012.13500x6750.jpg'
 
 # Solar System Scope: app id -> (2K file, large file or None). CC BY 4.0.
 SSS_MAPS = {
     'sun': ('2k_sun.jpg', '8k_sun.jpg'),
     'mercury': ('2k_mercury.jpg', '8k_mercury.jpg'),
     'venus': ('2k_venus_atmosphere.jpg', '4k_venus_atmosphere.jpg'),
-    'earth': ('2k_earth_daymap.jpg', '8k_earth_daymap.jpg'),
     'moon': ('2k_moon.jpg', '8k_moon.jpg'),
     'mars': ('2k_mars.jpg', '8k_mars.jpg'),
     'jupiter': ('2k_jupiter.jpg', '8k_jupiter.jpg'),
@@ -124,6 +132,13 @@ def main():
             save_jpeg(Image.open(fetch(SSS + hi, a.cache, 'sss/' + hi)), out(oid + '_hi.jpg'), 80)
     for dst, src in SSS_RINGS.items():
         shutil.copyfile(fetch(SSS + src, a.cache, 'sss/' + src), out(dst))
+
+    print('The Earth (NASA Blue Marble 2002, and Earth at Night 2012 for its night side)')
+    shutil.copyfile(fetch(EARTH_DAY_2K, a.cache, 'earth/land_ocean_ice_cloud_2048.jpg'), out('earth_2k.jpg'))
+    save_jpeg(Image.open(fetch(EARTH_DAY_8K, a.cache, 'earth/land_ocean_ice_cloud_8192.jpg')), out('earth_hi.jpg'), 80)
+    night = Image.open(fetch(EARTH_NIGHT, a.cache, 'earth/dnb_land_ocean_ice.2012.13500x6750.jpg')).convert('RGB')
+    save_jpeg(night.resize((8192, 4096), Image.LANCZOS), out('earth_night_hi.jpg'), 80)
+    save_jpeg(night.resize((2048, 1024), Image.LANCZOS), out('earth_night_2k.jpg'), 80)
 
     print('NASA 3D Resources')
     for oid, folder in {**NASA_FULL, **NASA_PARTIAL}.items():

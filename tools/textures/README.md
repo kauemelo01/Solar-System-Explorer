@@ -22,6 +22,7 @@ python3 tools/textures/build_textures.py --out /tmp/tex --cache ~/tex-cache
 ## What it does
 
 - **Solar System Scope:** the 2K maps and the ring strips are copied as published; the large maps are recompressed to JPEG quality 80.
+- **The Earth:** NASA's Blue Marble with its real clouds, the 2048 px version copied as published and the 8192 px one (a Wikimedia Commons copy of NASA's Visible Earth original) recompressed to JPEG quality 80; and for its night side NASA's Earth at Night 2012, scaled down to 8192 × 4096 and 2048 × 1024 (JPEG quality 80).
 - **NASA 3D Resources full maps:** recompressed to JPEG quality 85.
 - **Partial maps** (Io, the Uranian moons, Triton): the unmapped black area is made transparent and saved as WebP quality 85. The app fills it with the painted texture.
 - **Triton** (PIA18668), **Ceres** and **Vesta** (DLR Dawn mosaics): scaled down to 2048 × 1024.

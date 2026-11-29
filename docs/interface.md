@@ -67,7 +67,7 @@ Each section folds and unfolds when its heading is clicked. The arrow button at 
 - **Trails**: a length slider for each group of bodies ([Trails](#trails)).
 - **View**: **Labels**, **Distance rings (AU)** (circles at 1, 2, 5, 10, 20, 30, 50 and 100 AU around the body held still, in the ecliptic plane), and framing buttons: **Inner planets** or **Whole system**.
 - **Images**:
-  - **Realistic surface textures** (on by default): off, every body uses its painted texture, Saturn's rings the painted ring, Earth's clouds are hidden, the surface notes on the cards are hidden, and no map files are downloaded; turning it back on reuses any maps already downloaded ([Surface maps](sources.md#surface-maps));
+  - **Realistic surface textures** (on by default): off, every body uses its painted texture, Saturn's rings the painted ring, the Earth shows no city lights, the surface notes on the cards are hidden, and no map files are downloaded; turning it back on reuses any maps already downloaded ([Surface maps](sources.md#surface-maps));
   - **Sky map detail**: **Auto** (8K on capable devices, otherwise 4K), **4K** or **8K**. Forcing 8K still falls back to 4K if the 8K file fails to load; the 8K option is disabled on devices whose graphics cannot show textures 8192 pixels wide. Each map is downloaded at most once per visit ([Sky map loading](#sky-map-loading)).
 
 ## The time bar
@@ -101,7 +101,8 @@ Each object's card in the app has a short note under its type saying what its su
 | Note | Used for |
 |---|---|
 | Surface: real spacecraft photos | Ceres, Vesta, Phobos, Mimas, Enceladus, Tethys, Dione, Rhea, Iapetus |
-| Surface: based on real spacecraft photos | Mercury, Earth, the Moon, Mars (Solar System Scope: colours tuned and any gaps filled by the publisher) |
+| Surface: based on real spacecraft photos | Mercury, the Moon, Mars (Solar System Scope: colours tuned and any gaps filled by the publisher) |
+| Surface: based on real satellite photos | Earth (NASA's Blue Marble, with its real clouds; city lights on the night side from 1950, [Earth's night side](#earths-night-side)) |
 | Clouds: based on real photos, but they change constantly | Venus, Jupiter, Saturn, Uranus, Neptune |
 | Representative image: the Sun has no fixed surface | The Sun |
 | Surface: real photos; gaps filled in by map makers | Deimos, Europa, Ganymede |
@@ -109,7 +110,7 @@ Each object's card in the app has a short note under its type saying what its su
 | Surface: painted illustration, not a real image | Every other body drawn as a sphere or lumpy shape, including Pluto, Charon and Titan |
 | Plain shape; no surface image | The small moons, including the moons of dwarf planets, candidates and asteroids, drawn as plain-coloured shapes |
 
-Some notes add a short detail: Earth "Clouds are painted", Venus "Surface hidden", Neptune "Dark spot of 1989, now gone", Vesta "Far north in shadow", Io "Small polar gaps", Callisto "Small gap near the south pole", Triton "Voyager 2 saw half", and the five Uranian moons "Only the south was seen". If a body's map fails to load, its note says it is showing the painted texture instead. The notes are defined in `index.html` next to the comment `one-line note on each object's card`.
+Some notes add a short detail: Earth "No city lights before 1950", Venus "Surface hidden", Neptune "Dark spot of 1989, now gone", Vesta "Far north in shadow", Io "Small polar gaps", Callisto "Small gap near the south pole", Triton "Voyager 2 saw half", and the five Uranian moons "Only the south was seen". If a body's map fails to load, its note says it is showing the painted texture instead. The notes are defined in `index.html` next to the comment `one-line note on each object's card`.
 
 ## The camera position card
 
@@ -149,7 +150,7 @@ The app remembers its settings on the device (in the browser's local storage): t
 
 ## How the app loads and draws data
 
-How the app turns its source images into what is on screen: which size of each image it downloads, how the surface maps were prepared, the visual aids drawn on top of the true-scale model, and Earth's clouds. Where each image comes from, and what it shows, is under [The sky beyond the solar system](sources.md#the-sky-beyond-the-solar-system) and [Surface maps](sources.md#surface-maps).
+How the app turns its source images into what is on screen: which size of each image it downloads, how the surface maps were prepared, the visual aids drawn on top of the true-scale model, and the Earth's night side. Where each image comes from, and what it shows, is under [The sky beyond the solar system](sources.md#the-sky-beyond-the-solar-system) and [Surface maps](sources.md#surface-maps).
 
 ### Sky map loading
 
@@ -180,6 +181,7 @@ Each device normally downloads only one file: 6.9 MB for 8K or 2.2 MB for 4K. On
 All of the steps below are done by [`tools/textures/build_textures.py`](../tools/textures/README.md), which downloads every source and rebuilds `textures/` (run `python3 tools/textures/build_textures.py` from the repository root; it needs Pillow and about 400 MB of downloads, cached in `.texture-cache/`). Its output matches the committed files exactly.
 
 - The large Solar System Scope maps are recompressed to JPEG quality 80; the 2K ones are used as published.
+- The Earth's day map, NASA's Blue Marble with its real clouds, is used as NASA publishes it at 2048 × 1024, and its 8192 × 4096 version is recompressed to JPEG quality 80. Its night map, NASA's Earth at Night 2012 (13500 pixels wide), is scaled down to 8192 × 4096 and 2048 × 1024 (JPEG quality 80).
 - The NASA maps are recompressed to JPEG quality 85.
 - For Io, the Uranian moons and Triton, the unmapped area (black in the originals) is made transparent and saved as WebP. In the app it is filled with the painted texture, so a seam is visible where they meet.
 - The Ceres and Vesta mosaics (21093 and 26703 pixels wide) and the Triton map (14138 pixels wide) are scaled down to 2048 × 1024.
@@ -191,6 +193,7 @@ All of the steps below are done by [`tools/textures/build_textures.py`](../tools
 1. **Each body starts in its plain colour** and switches to its map when the file arrives. Maps are downloaded only while realistic textures are on (see below, and [the menu](#the-menu)), and then every map is requested as soon as the page opens, not when you fly to a body.
 2. **Capable devices try the large map first** (same test as the [sky map](#sky-map-loading)); if it fails they load the 2K map. Other devices load the 2K map directly. The test is made once, when the page opens. Saturn's ring strip follows the same rule (8192 px, then 2048 px).
 3. **The painted texture is the fallback**, used only if every file for that body fails to load.
+4. **The Earth's night map** loads after its day map, with the same choice of size (`earth_night_hi.jpg` or `earth_night_2k.jpg`). Until it arrives, or if it fails, the night side is dark with no city lights.
 
 There is no manual choice of size for surface maps: the *Auto / 4K / 8K* buttons under *Images → Sky map detail* apply to the sky map only.
 
@@ -213,6 +216,13 @@ These are visual aids drawn on top of the true-scale model; each is a [limitatio
 | Ring opacity | Radii are true, but rings are drawn more opaque than they are, so that faint and narrow rings (for example Jupiter's, with optical depths around 10⁻⁶) can be seen |
 | The sky (stars, Milky Way, deep-sky objects) | Directions are true, but the sky is drawn on a backdrop that moves with the camera, so distances are not represented; the object's card gives its real distance. Star dot size shows brightness, not physical size |
 
-### Earth's clouds
+### Earth's night side
 
-The Earth map is cloud-free, which looks artificial, so the app draws a separate layer of random clouds just above it. There is no weather model: the clouds are fixed noise patterns, the same on every visit, and they turn with the planet. They are shaped to look plausible: stretched east–west, a little denser near the equator and at mid-latitudes, and thinner in the subtropics. They cover about a fifth of the globe (real cloud cover is about two-thirds). The layer is generated a few rows at a time after the Earth map loads, so the page does not stall. It is added only on top of the real map, not the painted fallback. The code is in `index.html`, next to the comment `Earth's clouds`. The painted clouds are a [limitation of the model](sources.md#limitations-of-the-model).
+The Earth's day map is NASA's Blue Marble, with its real clouds (a 2001 composite from the Terra satellite), lit by the Sun like every other body ([Surface maps](sources.md#surface-maps)). Its night side is drawn on its own:
+
+- **From 1950 AD** (1 January 1950, UTC), the night side shows NASA's Earth at Night 2012: city lights seen by the Suomi NPP satellite, over a night-time version of the Blue Marble. It glows on the side turned away from the Sun, blended with the day map across a soft band at the terminator, about 13° wide. The land and sea under the lights are darkened to a quarter of the image's brightness, and the city lights are kept at full strength.
+- **Before 1950** there are no city lights, since today's lights are only realistic from about then. The night side is the day map, dimmed to 15% of the faint fill light other bodies get on their night side, so the Earth's night side is darker than theirs.
+- **Clouds at night:** a pattern of random clouds dims the city lights under it, by up to 75%, as real clouds would. It is not drawn itself, because the day map already has its real clouds. There is no weather model: the pattern is fixed noise, the same on every visit, and it turns with the planet. It is stretched east–west, a little denser near the equator and at mid-latitudes, thinner in the subtropics, and covers about a fifth of the globe (real cloud cover is about two-thirds). It is generated a few rows at a time after the Earth map loads, so the page does not stall.
+- **With realistic textures off**, the Earth uses its painted texture and shows no city lights; its night side is still the darker one.
+
+The city lights are those of 2012 for every date from 1950, and the clouds of the day map and of the night pattern never change; both are [limitations of the model](sources.md#limitations-of-the-model). The code is in `index.html`, next to the comments `Earth's night side` and `Earth's night clouds`.
