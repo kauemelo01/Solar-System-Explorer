@@ -53,12 +53,12 @@ Mechanical orreries have two built-in limits. They are almost never to scale, be
 
   Everything is at its true position. Change the centre from Earth to Neptune and the sky does not move: the stars are that far away.
 - **Real surface maps** where spacecraft have mapped a body: the Sun, the planets, the Moon, Saturn's rings, Ceres, Vesta and 18 major moons, from Solar System Scope, NASA, NASA/JPL, USGS and DLR. Large versions load on capable screens. Everything else gets a simple painted texture. The Earth is NASA's Blue Marble with its real clouds, and from 1950 its night side shows NASA's city lights. **Each object's card says whether its surface is real photos, a partial map or a painted illustration**, and the *Images* panel can switch all maps off (see [Surface maps](docs/sources.md#surface-maps))
-- **An interface built for exploring**: a menu to choose the body held still and what is shown (moons by family, small bodies, belts, orbit outlines, sky layers), a time bar from 1000 to 3000 AD, trails of adjustable length, cards with each object's data and sources, a camera position card and a fullscreen mode for classrooms ([the interface](docs/interface.md))
+- **An interface built for exploring**: a menu to choose the body held still and what is shown (moons by family, small bodies, belts, orbit outlines, sky layers), a time bar from 1000 to 3000 AD, trails of adjustable length, cards with each object's data and sources, a full-screen **Catalogue Menu** with a picture and a short description of every object (double-click one to fly there), a camera position card and a fullscreen mode for classrooms ([the interface](docs/interface.md))
 - Runs fully in the browser: `index.html` with [three.js](https://threejs.org/), plus the sky data in [`sky/`](sky/) and the surface maps in [`textures/`](textures/). No build step; any static web host (such as GitHub Pages) can serve it
 
 ### Controls
 
-Drag to rotate, scroll or pinch to zoom, click a name to fly to it, and double-click an object to hold it still. `Space` pauses, `←` `→` change the speed and `R` reverses time; `/` opens **Find**. The menu, the time bar, the cards, trails, every keyboard shortcut and the settings the app remembers are described in **[the interface](docs/interface.md)**.
+Drag to rotate, scroll or pinch to zoom, click a name to fly to it, and double-click an object to hold it still. `Space` pauses, `←` `→` change the speed and `R` reverses time; `/` opens **Find**, and **📖 Catalogue Menu** lists every object with a picture. The menu, the time bar, the cards, trails, every keyboard shortcut and the settings the app remembers are described in **[the interface](docs/interface.md)**.
 
 ## Data provenance
 
@@ -127,11 +127,13 @@ Opening `index.html` directly from disk works, but browsers block the sky map an
 | `textures/` | Surface maps for the Sun, planets, Saturn's rings, Ceres, Vesta and the major moons ([sources](docs/sources.md#surface-maps)) |
 | `data/moon-orbits.js` | The planets' moon orbits fitted to JPL Horizons over 1800–2050 AD ([method](docs/sources.md#moon-orbits)) |
 | `data/sb-orbits.js` | The orbits of 56 dwarf planets, asteroids and comets fitted to JPL Horizons over 1800–2050 AD ([method](docs/sources.md#small-body-orbits)) |
+| `data/catalogue.js` | The pages, sections and objects of the in-app Catalogue Menu, in the order of `docs/catalogue/` |
 | `tools/textures/` | Rebuilds `textures/` from the original sources (downloads them; needs Pillow) ([how to run](tools/textures/README.md)) |
 | `tools/orbit-outlines/` | Chooses the bodies that get an orbit outline, by how long their orbit stays the same ([how to run](tools/orbit-outlines/README.md)) |
 | `tools/planet-checks/` | Measures the planets against JPL Horizons ([how to run](tools/planet-checks/README.md)) |
 | `tools/moon-orbit-fits/` | Rebuilds `data/moon-orbits.js` from JPL Horizons and checks it ([how to run](tools/moon-orbit-fits/README.md)) |
 | `tools/small-body-orbit-fits/` | Rebuilds `data/sb-orbits.js` from JPL Horizons and checks it ([how to run](tools/small-body-orbit-fits/README.md)) |
+| `tools/catalogue-menu/` | Rebuilds `data/catalogue.js` from the catalogue pages in `docs/catalogue/` ([how to run](tools/catalogue-menu/README.md)) |
 | `docs/` | Documentation and the per-object catalogue |
 | `icon.svg`, `favicon-32.png`, `apple-touch-icon.png` | App icon (browser tab and home-screen versions): an orbit, the Sun, and a planet with its own moon |
 | `social-card.png` | Preview image shown when the link is shared (Open Graph / Twitter card) |

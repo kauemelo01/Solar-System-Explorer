@@ -10,6 +10,7 @@ How Solar System Explorer is laid out and used: the menu, the time bar, the card
 - **The object card** (top right): the selected body ([The object card](#the-object-card)), or the selected star, nebula, galaxy or constellation.
 - **The time bar** (bottom centre): the date and the speed of time ([The time bar](#the-time-bar)).
 - **The camera position card** (bottom right, wide screens only): where the camera is ([The camera position card](#the-camera-position-card)).
+- **The Catalogue Menu** (full screen, opened from *Reference body*): every object with a picture and a short description ([The Catalogue Menu](#the-catalogue-menu)).
 
 On screens at least 1300 px wide, the menu (360 px) runs the full height of the window, the time bar narrows to stay centred beside it, and the camera position card sits to its right. On smaller screens the menu stops above the time bar and the camera position card is hidden; on phones the menu, cards and time bar stack, and the object card is shorter.
 
@@ -28,13 +29,14 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 | Action | How |
 |---|---|
 | Rotate / zoom | Drag; scroll or pinch |
-| Fly to an object | Click its name, or use **Find** (`/`) |
+| Fly to an object | Click its name, use **Find** (`/`), or double-click it in the **Catalogue Menu** |
+| Browse every object | **📖 Catalogue Menu**, under *Reference body* ([The Catalogue Menu](#the-catalogue-menu)) |
 | **Make an object the centre** (hold it still) | Double-click it, pick it under *Reference body*, use the **Hold … still** button on its card, or press `C` for the selected one |
 | Look at a star, nebula or galaxy | Click its label to open its card, or type its name in **Find** to turn the view towards it; the card's **✕** goes back to the selected body |
 | Go back to the previously selected object | `Backspace` (repeat to go further back; bodies and sky objects alike) |
 | Read about an object | Click it ([The object card](#the-object-card)) |
 
-**Keyboard shortcuts** (not while typing in a box):
+**Keyboard shortcuts** (not while typing in a box, nor while the Catalogue Menu is open, where `Esc` closes it):
 
 | Key | Action |
 |---|---|
@@ -52,7 +54,7 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 Each section folds and unfolds when its heading is clicked. The arrow button at the top collapses the whole menu, keeping the **Find and fly to** search bar (on phones: **Controls**); the corner-arrows button next to it starts fullscreen mode.
 
 - **Find and fly to…**: type any object's name to point the camera at it (the camera only: the body held still does not change). Stars, nebulae, galaxies and constellations can be found too.
-- **Reference body**: the body held still, the centre of the frame: a button for the Sun, each planet and the Moon, or **Hold any other object still…** to type any other.
+- **Reference body**: the **📖 Catalogue Menu** button, which opens the full-screen catalogue ([The Catalogue Menu](#the-catalogue-menu)), then the body held still, the centre of the frame: a button for the Sun, each planet and the Moon, or **Hold any other object still…** to type any other.
 - **Show**:
   - quick views: **Show everything** or **Planets only**;
   - **Moons**: **Major moons**, **All moons** or **No moons**, or open a planet, *Dwarf planets & candidates* or *Asteroids* and switch moon groups on one at a time (**All** / **None** per group). Switching on a moon of a dwarf planet or asteroid also shows its parent. A planet's moons appear only as you zoom towards it ([When moons appear](#when-moons-appear));
@@ -69,6 +71,26 @@ Each section folds and unfolds when its heading is clicked. The arrow button at 
 - **Images**:
   - **Realistic surface textures** (on by default): off, every body uses its painted texture, Saturn's rings the painted ring, the Earth shows no city lights, the surface notes on the cards are hidden, and no map files are downloaded; turning it back on reuses any maps already downloaded ([Surface maps](sources.md#surface-maps));
   - **Sky map detail**: **Auto** (8K on capable devices, otherwise 4K), **4K** or **8K**. Forcing 8K still falls back to 4K if the 8K file fails to load; the 8K option is disabled on devices whose graphics cannot show textures 8192 pixels wide. Each map is downloaded at most once per visit ([Sky map loading](#sky-map-loading)).
+
+## The Catalogue Menu
+
+The **📖 Catalogue Menu** button, the first under *Reference body*, opens a full-screen page listing **every object in the app**: 703 entries, with a picture and a short description each. It follows the [object catalogue](catalogue/) page by page and section by section, in the same order:
+
+- **Pages:** the Sun, planets and the Moon; dwarf planets, asteroids, centaurs and comets; the moons of each planet, of Pluto, and of dwarf planets and asteroids; the ring systems; the sky (nebulae, clusters and galaxies, stars with known planets and named bright stars); and the 88 constellations (the 13 of the zodiac, then the other 75).
+- **Sections** are the catalogue's own groups, such as the moon families (Galilean, Himalia group, Norse group…). Each page and section has a short description and a picture made from a few of its members; a moon page's picture starts with its planet.
+- **Contents** on the left jump to any page or section (wide screens only). **Filter by name** at the top shows only the matching objects.
+- **Fly to an object:** double-click it (double-tap on a touch screen, or select it and press `Enter`). The page closes and the camera flies to the object, as **Find** does; a ring system flies to its body. Moons whose group is hidden are switched on first.
+- **Close** with **✕** or `Esc`.
+
+**Descriptions** are written from the values the app uses: for a body its kind, radius (marked when it is an estimate), period and distance (from the Sun, from closest to farthest; for a moon, from its planet); for a ring system its extent; for sky objects the type, constellation, distance and apparent size, or the Bayer designation, magnitude and spectral type, or the number of known planets; for a constellation its area, size rank and, in the zodiac, the dates the Sun passes through it.
+
+**Pictures** are drawn in the browser while you browse; none are stored in the project:
+
+- **Bodies** as a lit globe from the same surface map the app uses on the body: its real map ([Surface maps](sources.md#surface-maps)) or, where it has none or *Realistic surface textures* is off, its painted texture; with its rings, at their true radii, if it has any. Bodies drawn as plain shapes in the app (most small moons) get a shaded, irregular shape in their own colour; comets a small nucleus with a tail.
+- **Stars, stars with planets and deep-sky objects** as a cut of NASA's star map centred on their position; a deep-sky object that has a NASA reference image shows that image's thumbnail from the [NASA Image and Video Library](https://images.nasa.gov/) instead.
+- **Constellations** as a cut of the star map with NASA's constellation figure drawn over it.
+
+So that pictures are ready before they come into view, entries are drawn about two screens ahead of the scroll position, and the rest a few at a time while the page is idle. A real surface map the app has not downloaded yet is downloaded (its smallest file) only when its entry is about to come into view, so opening the catalogue downloads no maps; scrolling through all of it downloads about 11 MB of them, each at most once per visit. The page's structure is built from the catalogue pages by [`tools/catalogue-menu/`](../tools/catalogue-menu/README.md).
 
 ## The time bar
 
