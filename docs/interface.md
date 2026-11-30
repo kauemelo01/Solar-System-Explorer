@@ -32,8 +32,8 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 |---|---|
 | Rotate / zoom | Drag; scroll or pinch |
 | Fly to an object | Select its name in the scene or in **Find** (`/`). In the **Catalogue Menu**, tap its entry on a phone or double-click it on desktop. |
-| Browse every object | The book icon next to **Find an object** on a phone, or **📖 Catalogue Menu** under *Reference body* on desktop. [The Catalogue Menu](#the-catalogue-menu) |
-| **Make an object the centre** (hold it still) | Double-click it, pick it under *Reference body*, use the **Hold … still** button on its card, or press `C` for the selected one |
+| Browse every object | Press `C`, use the book icon next to **Find an object** on a phone, or use **📖 Catalogue Menu** under *Reference body* on desktop. [The Catalogue Menu](#the-catalogue-menu) |
+| **Make an object the centre** (hold it still) | Double-click it, pick it under *Reference body*, use the **Hold … still** button on its card, or press `Enter` for the selected one |
 | Look at a star, nebula, galaxy or constellation | Click its label to open its card, or type its name in **Find** (or double-click it in the **Catalogue Menu**) to turn the view towards it; a constellation has its boundary highlighted, and its figure shown unless *Figures* is off, even with the *Constellations* layer off. The card's **✕** goes back to the selected body |
 | Go back to the previously selected object | `Backspace` (repeat to go further back; bodies and sky objects alike) |
 | Read about an object | Select it. On a phone, tap its name in the dock to open the details. [The object card](#the-object-card) |
@@ -43,11 +43,13 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 | Key | Action |
 |---|---|
 | `/` | Open the menu and put the cursor in **Find** |
-| `C` | Hold the selected object still (make it the centre) |
+| `C` | Open the Catalogue Menu |
+| `Enter` | Hold the selected object still (make it the centre). If a button, link or section heading has keyboard focus, `Enter` activates it. |
 | `Space` | Pause / play |
 | `←` `→` | Slower / faster |
 | `R` | Reverse time |
 | `T` | Turn all trails off, and back to their previous lengths |
+| `O` | Turn all orbit outlines off or restore the groups that were on. If every group was turned off by hand, enable all groups. |
 | `Backspace` | Go back to the previously selected object |
 | `F` | Fullscreen mode on or off (`Esc` also leaves it) |
 

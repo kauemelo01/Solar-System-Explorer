@@ -58,7 +58,7 @@ Mechanical orreries have two built-in limits. They are almost never to scale, be
 
 ### Controls
 
-Drag to rotate, scroll or pinch to zoom, click a name to fly to it, and double-click an object to hold it still. `Space` pauses, `←` `→` change the speed and `R` reverses time; `/` opens **Find**, and **📖 Catalogue Menu** lists every object with a picture. The menu, the time bar, the cards, trails, every keyboard shortcut and the settings the app remembers are described in **[the interface](docs/interface.md)**.
+Drag to rotate, scroll or pinch to zoom, and click a name to fly to it. Press `Enter` to hold the selected body still, `C` to open the **Catalogue Menu**, or `O` to toggle orbit outlines. `Space` pauses, `←` `→` change the speed, `R` reverses time, and `/` opens **Find**. See **[the interface guide](docs/interface.md)** for the full list of controls and shortcuts.
 
 ## Data provenance
 

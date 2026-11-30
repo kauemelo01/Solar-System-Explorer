@@ -354,7 +354,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <div class="row"><span>Sky map detail</span></div>
    <div class="seg seg3" id="skyRes"><button data-v="auto" aria-pressed="true">Auto</button><button data-v="4k" aria-pressed="false">4K</button><button data-v="8k" aria-pressed="false">8K</button></div>
   </details>
-  <p class="hint">Drag to orbit, scroll or pinch to zoom, click a name to fly to it, double-click to hold it still. Keys: space pause, ← → speed, R reverse, T trails, C hold selected still, Backspace back to the previous selection, / find, F fullscreen.</p>
+   <p class="hint">Drag to orbit, scroll or pinch to zoom, click a name to fly to it, double-click to hold it still. Keys: Space pause, ← → speed, R reverse, T trails, O orbit outlines, C catalogue, Enter hold selected still, Backspace back to the previous selection, / find, F fullscreen.</p>
  </div>
 </aside>
 
@@ -1591,7 +1591,7 @@ catMain.addEventListener('dblclick',e=>{if(!mobileView.matches){const c=e.target
 // touch screens: a double tap does the same (not every phone browser sends dblclick)
 let catTap=null;catMain.addEventListener('pointerup',e=>{if(mobileView.matches||e.pointerType!=='touch')return;const c=e.target.closest('.catCard');if(!c)return;
  if(catTap&&catTap.el===c&&e.timeStamp-catTap.t<400){catTap=null;e.preventDefault();catGo(c.dataset.id)}else catTap={el:c,t:e.timeStamp}});
-catMain.addEventListener('keydown',e=>{const c=e.target.closest('.catCard');if(c&&e.key==='Enter')catGo(c.dataset.id)});
+catMain.addEventListener('keydown',e=>{const c=e.target.closest('.catCard');if(c&&e.key==='Enter'){e.preventDefault();catGo(c.dataset.id)}});
 $('catToc').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const t=$(a.dataset.go);if(t)t.scrollIntoView({block:'start'})});
 $('catClose').onclick=closeCat;
 catEl.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeCat()}});
@@ -1795,8 +1795,21 @@ $('lbls').onchange=e=>{S.labels=e.target.checked;save()};
 $('rings').onchange=e=>{S.rings=e.target.checked;renderUI();save()};
 $('realTex').onchange=e=>{S.realTex=e.target.checked;applyTextures();renderUI();save()};
 $('skyRes').onclick=e=>{const v=e.target.dataset.v;if(!v||e.target.disabled||v===S.skyRes)return;S.skyRes=v;loadSky();renderUI();save()};
-$('orbits').onchange=e=>{S.orbits=e.target.checked;save()};
-document.querySelectorAll('[data-ol]').forEach(c=>c.onchange=()=>{S.ol[c.dataset.ol]=c.checked;save()});$('olRule').href=DOCS_SRC+'sources.md#orbit-outlines';
+let outlinePrev=null;
+function toggleOutlines(){
+ const groups=Object.keys(S.ol);
+ if(S.orbits||groups.some(k=>S.ol[k])){
+  outlinePrev={moons:S.orbits,groups:{...S.ol}};
+  S.orbits=false;
+  groups.forEach(k=>S.ol[k]=false);
+ }else{
+  S.orbits=outlinePrev?.moons??true;
+  groups.forEach(k=>S.ol[k]=outlinePrev?.groups[k]??true);
+ }
+ renderUI();save();
+}
+$('orbits').onchange=e=>{S.orbits=e.target.checked;outlinePrev=null;save()};
+document.querySelectorAll('[data-ol]').forEach(c=>c.onchange=()=>{S.ol[c.dataset.ol]=c.checked;outlinePrev=null;save()});$('olRule').href=DOCS_SRC+'sources.md#orbit-outlines';
 $('fitIn').onclick=()=>{cam.distT=fitDist(1.9);clampD();if(mobileView.matches)setMobilePanel('')};$('fitAll').onclick=()=>{cam.distT=fitDist(S.cat.dwarf||S.cat.candidate||S.cat.kuiper?55:36);clampD();if(mobileView.matches)setMobilePanel('')};
 $('hold').onclick=()=>setCenter(S.focus);
 $('speed').oninput=e=>{S.speed=+e.target.value;renderUI();syncTrails();save()};
@@ -1814,12 +1827,25 @@ function jumpTo(el,final){const t=Date.parse(el.value+'T00:00:00Z');if(isNaN(t))
 $('jump').onchange=e=>jumpTo(e.target,document.activeElement!==e.target);
 $('jump').onblur=e=>jumpTo(e.target,true);
 $('jump').onkeydown=e=>{if(e.key==='Enter')jumpTo(e.target,true)};
-addEventListener('keydown',e=>{if(catOpen){if(e.key==='Escape')closeCat();return}if(e.target.matches&&e.target.matches('input,select'))return;const k=e.key;
+addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(catOpen){if(e.key==='Escape')closeCat();return}
+ if(e.target.closest?.('input,select,textarea,[contenteditable]'))return;
+ const k=e.key;
+ if(k==='c'||k==='C'||k==='o'||k==='O'){
+  e.preventDefault();
+  if(!e.repeat){if(k.toLowerCase()==='c')openCat();else toggleOutlines()}
+  return;
+ }
+ if(k==='Enter'){
+  if(!e.repeat&&!e.target.closest?.('button,a[href],summary')&&S.focus!==S.center){e.preventDefault();setCenter(S.focus)}
+  return;
+ }
  if(mobileView.matches&&k===' '&&e.target.closest?.('button,summary,a'))return;
  if(k==='f'||k==='F'){setFS(!document.body.classList.contains('fs'));return}if(k==='Escape'&&document.body.classList.contains('fs')){setFS(false);return}
  if(k==='Escape'&&mobileView.matches&&document.body.dataset.mobilePanel){setMobilePanel('',true);return}
  if(k===' '){e.preventDefault();S.playing=!S.playing}else if(k==='ArrowRight')S.speed=Math.min(10,S.speed+1);else if(k==='ArrowLeft')S.speed=Math.max(0,S.speed-1);
- else if(k==='r'||k==='R')S.dir=-S.dir;else if(k==='t'||k==='T')toggleTrails();else if((k==='c'||k==='C')&&S.focus!==S.center){setCenter(S.focus);return}else if(k==='/'){e.preventDefault();$('find').focus();return}else if(k==='Backspace'){e.preventDefault();goBack();return}else return;renderUI();syncTrails();save()});
+ else if(k==='r'||k==='R')S.dir=-S.dir;else if(k==='t'||k==='T')toggleTrails();else if(k==='/'){e.preventDefault();$('find').focus();return}else if(k==='Backspace'){e.preventDefault();goBack();return}else return;renderUI();syncTrails();save()});
 function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);camera.aspect=starCam.aspect=W/H;camera.updateProjectionMatrix();starCam.updateProjectionMatrix();PXR=(H/2)/Math.tan(25*DEG);frameMobileScene()}
 const ro=new ResizeObserver(resize);ro.observe(document.body);
 
