@@ -160,7 +160,7 @@ New moons are announced every year; the rules for adding objects are in [What's 
 
 ## Releases
 
-- **Release 4** (in progress, branch `wip-release-4`):
+- **Release 4** (in progress, current, branch `wip-release-4`):
   - **One inclusion rule for every object**: a defined group, and an orbit published by JPL, the IAU or a mission team ([What's included](docs/sources.md#whats-included), [What's not included](docs/sources.md#whats-not-included) and a [Watchlist](docs/sources.md#watchlist) of objects waiting for data). Under it, 26 more small bodies (spacecraft targets such as Gaspra, Toutatis and the Lucy trojans, parents of the major meteor showers, and the great comet Hyakutake), the asteroid moons Skamandrios, Queta and Menoetius, and the Hilda and Neptune trojan belts; Selam moves to the Watchlist, since only its distance and period are published (544 objects).
   - **Written [accuracy targets](docs/sources.md#accuracy-targets)** (within 1° or 1 day of JPL Horizons; close planetary encounters within 3 hours), and orbits that meet them:
     - 56 dwarf planets, asteroids and comets fitted to JPL Horizons over 1800–2050 AD, so every close planetary encounter of the period happens (Apophis passes the Earth on 13 April 2029 at 38,026 km, against JPL's 38,011);
@@ -174,7 +174,7 @@ New moons are announced every year; the rules for adding objects are in [What's 
   - **A [Catalogue Menu](docs/interface.md#the-catalogue-menu)**: a full-screen page, opened from *Reference body*, listing all 703 entries of the catalogue (every body, ring system, sky object and constellation) in its pages and sections, each with a picture drawn in the browser and a short description; double-click one to fly to it.
   - **Constellations fixed**: selecting one from **Find**, going back to it, or (new) double-clicking it in the Catalogue Menu now turns the view towards it, and its boundary is highlighted; in Release 3 its card opened but the view did not turn.
   - **Interface**: a start-up screen that turns into an error message if the app cannot start, a camera position card, orbit outlines for the planets, dwarf planets and the asteroids and comets whose orbits stay the same for decades, switched on per group; smooth, precise trails and orbit outlines up close, even next to a small moon (and trails around perihelion), and *source* links on the object card for any value not from NASA or JPL ([the interface](docs/interface.md)).
-- **Release 3** (current, branch `main`, tag `v3`):
+- **Release 3** (tag `v3`, branch `release-2`):
   - The planets' moons placed by orbits fitted to JPL Horizons over 1800–2050 AD: typically within 1.5°, against about 90° before.
   - A time bar from 1000 to 3000 AD, with an *Estimated positions* alert outside 1800–2050 AD; a trail length slider for each group of bodies.
   - Published spin axes and rotation periods, and the Sun, the planets, the Moon and 58 other bodies turned so the side facing you is the real one.
