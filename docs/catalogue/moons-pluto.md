@@ -30,6 +30,8 @@ Pluto and Charon move around their shared barycentre. The 19,600 km in the table
 
 *small moon*
 
+The app places Styx, Nix, Kerberos and Hydra relative to Pluto's moving centre, so their modelled paths inherit Pluto's wobble. In reality, all four orbit the Pluto–Charon barycentre. [NASA New Horizons](https://science.nasa.gov/blogs/new-horizons/2015/10/05/plutos-small-moons-nix-and-hydra/) · [Limitations of the model](../sources.md#limitations-of-the-model)
+
 | # | Moon | a (km) | e | i (°) | Period (days) | Radius (km) | NAIF ID | References | [Surface image](../interface.md#card-notes) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | <a id="m-styx"></a>**Styx** | 43,200 | 0.025 | 0 | 20.1600 | 5.2 | 905 | [JPL Horizons](https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27905%27&OBJ_DATA=YES&MAKE_EPHEM=NO) · [NASA](https://science.nasa.gov/dwarf-planets/pluto/moons/styx/) | Plain shape |
