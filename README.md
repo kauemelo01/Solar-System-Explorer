@@ -121,7 +121,7 @@ Opening `index.html` directly from disk works, but browsers block the sky map an
 | Path | What it is |
 |---|---|
 | `index.html` | The whole app: page, styles and code |
-| [`mobile.css`](mobile.css) | The mobile interface layout and styles for portrait and landscape |
+| `mobile.css` | The mobile interface layout and styles for portrait and landscape |
 | `sky/` | Sky data: star catalogue, NASA star maps, deep-sky objects, constellation boundaries and figures |
 | `textures/` | Surface maps for the Sun, planets, Saturn's rings, Ceres, Vesta and the major moons ([sources](docs/sources.md#surface-maps)) |
 | `data/moon-orbits.js` | The planets' moon orbits fitted to JPL Horizons over 1800–2050 AD ([method](docs/sources.md#moon-orbits)) |
