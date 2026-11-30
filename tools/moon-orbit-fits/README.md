@@ -8,7 +8,7 @@ These scripts build `data/moon-orbits.js`: every planetary moon's orbit fitted t
 - The tools read the app and catalogue as UTF-8. The Node checks accept both LF and CRLF checkouts.
 - A work folder (default `~/solar-system-explorer-work`, or set `SSE_WORK`) holding a copy of these scripts and `sep.html` (a copy of `jpl-sat-elements.html`, JPL's *Planetary Satellite Mean Elements* page). Horizons downloads are cached in its `hzcache/` folder.
 - Set `SSE_REPO` to this repository's folder: the scripts read the moon list from its `index.html` and the NAIF IDs from `docs/catalogue/`.
-- `names.json` in the work folder, which maps each fit file's name back to the moon's name in the app (`S_2009_S_2` → `S/2009 S 2`); `writefits.py` needs it. To make it:
+- `names.json` in the work folder, which maps each fit file's name back to the moon's name in the app (`S_2009_S_2` → `S/2009 S 2`); `writefits2.py` needs it. To make it:
 
   ```
   python -c "import os,json,appdata;M=appdata.load(os.environ['SSE_REPO']+'/index.html')[0];json.dump({m[0].replace('/','_').replace(' ','_'):m[0] for m in M},open('names.json','w',encoding='utf-8'),ensure_ascii=False)"
@@ -21,7 +21,7 @@ These scripts build `data/moon-orbits.js`: every planetary moon's orbit fitted t
 1. `python coverage.py`: which part of 1800–2051 AD Horizons covers for each moon (`coverage.json`).
 2. `python fit1800.py`: fit every moon (one JSON per moon in `fits1800/`; resumable, about an hour with 8 cores).
 3. `python checkfetch.py`: independent check positions on other dates (`check.json`).
-4. `python writefits.py <repo>/data/moon-orbits.js` (also writes the training errors to `fitstats1800.json`), then `node validate.js <repo>/index.html <repo>/data/moon-orbits.js check.json`: the check, with the app's own code (`validate.json`).
+4. `python writefits2.py <repo>/data/moon-orbits.js` (also writes the training errors to `fitstats1800.json`), then `node validate.js <repo>/index.html <repo>/data/moon-orbits.js check.json`: the check, with the app's own code (`validate.json`).
 5. Fixes for moons the check finds poor, in this order, then step 4 again:
    - `refitA.py`: the moons in its list `GLOB` (fast inner moons, plus S/2009 S 2 and S/2025 U 1) get a single orbit fitted with the dense series near 2000 added; Janus and Epimetheus get 2-year windows fitted to a daily series (replaced by `phasetab.py` below);
    - `phasetab.py`: a single orbit plus a table of along-track corrections every 5 or 10 days, for the moons in co-orbital resonances (Janus, Epimetheus, Helene, Polydeuces). It overwrites their fit files, so it runs after `refitA.py`. Its list `K` also names S/2009 S 2 and S/2025 U 1: remove both before running it, as the published data has no table for S/2009 S 2, and S/2025 U 1 has no Horizons data (see below);
