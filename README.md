@@ -126,7 +126,8 @@ Opening `index.html` directly from disk works, but browsers block the sky map an
 | `textures/` | Surface maps for the Sun, planets, Saturn's rings, Ceres, Vesta and the major moons ([sources](docs/sources.md#surface-maps)) |
 | `data/moon-orbits.js` | The planets' moon orbits fitted to JPL Horizons over 1800–2050 AD ([method](docs/sources.md#moon-orbits)) |
 | `data/sb-orbits.js` | The orbits of 56 dwarf planets, asteroids and comets fitted to JPL Horizons over 1800–2050 AD ([method](docs/sources.md#small-body-orbits)) |
-| `data/catalogue.js` | The pages, sections and objects of the in-app Catalogue Menu, in the order of `docs/catalogue/` |
+| `data/catalogue.js` | The pages, sections and objects of the in-app Catalogue Menu, in the order of `docs/catalogue/` ([how to run](tools/catalogue-menu/README.md)) |
+| [`tools/`](tools/README.md) | Guide to the scripts for rebuilding app data and textures and checking the orbit model |
 | `tools/textures/` | Rebuilds `textures/` from the original sources (downloads them; needs Pillow) ([how to run](tools/textures/README.md)) |
 | `tools/orbit-outlines/` | Chooses the bodies that get an orbit outline, by how long their orbit stays the same ([how to run](tools/orbit-outlines/README.md)) |
 | `tools/planet-checks/` | Measures the planets against JPL Horizons ([how to run](tools/planet-checks/README.md)) |

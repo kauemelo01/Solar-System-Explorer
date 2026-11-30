@@ -1,0 +1,12 @@
+# Solar System Explorer tools
+
+These scripts rebuild the catalogue, orbit data and textures, and check the orbit model. The app loads the committed outputs directly. Each tool's guide lists its dependencies and how to run it.
+
+| Tool | When to use it |
+|---|---|
+| [Catalogue Menu](catalogue-menu/README.md) | Rebuild `data/catalogue.js` after adding, removing or regrouping objects in the Markdown catalogue. |
+| [Moon orbit fits](moon-orbit-fits/README.md) | Fit and validate the orbits in `data/moon-orbits.js` against JPL Horizons. |
+| [Small-body orbit fits](small-body-orbit-fits/README.md) | Rebuild the small-body and satellite fits in `data/sb-orbits.js` and check close encounters and transitions between fitted windows. |
+| [Planet checks](planet-checks/README.md) | Compare the planetary orbit model with JPL Horizons and check transitions between the two sets of orbital elements. |
+| [Orbit outlines](orbit-outlines/README.md) | Check which bodies qualify for an orbit outline after their modelled orbits change. |
+| [Textures](textures/README.md) | Rebuild the surface maps and Saturn ring textures from their original sources. |
