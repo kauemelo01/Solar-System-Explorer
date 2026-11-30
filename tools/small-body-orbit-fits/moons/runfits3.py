@@ -1,6 +1,7 @@
+# Optional IMCCE Miriade experiment. Use a separate work folder.
 import json,math,numpy as np
 from smoonfit import *
-S=json.load(open('sky_fit.json'));A=json.load(open('appinit.json'));OUT=json.load(open('fits.json'))
+S=json.load(open('sky_fit.json'));A=json.load(open('appinit.json'))
 def win(p,t0,t1,tm):
     q=list(p)+[0]*(10-len(p));Mm,n,wm,Om,a,e,i,w1,O1,M2=q;T=tm-J2000
     return [t0-J2000,t1-J2000,Mm-n*T+.5*M2*T*T,n-M2*T,wm-w1*T,w1,Om-O1*T,O1,M2,a,e,i]
@@ -28,4 +29,6 @@ r2=least_squares(lambda x:res2(x),list(p)+[0,0,0],bounds=(LO+[-np.inf]*3,HI+[np.
 if np.sqrt(np.mean(r2.fun**2))<0.8*c:p=r2.x
 rr=res2(p);k=len(t);ang=np.hypot(rr[:k],rr[k:])/DEG
 print(f"Skamandrios ({lab}) 2001-2029: typical {np.sqrt(np.mean(ang**2)):.3f}°, worst {ang.max():.3f}°, P {360/p[1]:.6f} d, a {p[4]:.1f} km, e {p[5]:.4f}, i {p[6]:.2f}, node {p[3]%360:.2f}, {len(p)} params")
-OUT['Skamandrios']['w']=[win(p,t.min(),t.max(),tm)];json.dump(OUT,open('fits.json','w'))
+result=dict(w=[win(p,t.min(),t.max(),tm)],t=[float(t.min()),float(t.max())],src='IMCCE Miriade (Genoide)')
+with open('miriade_fits.json', 'w', encoding='utf-8') as output:
+    json.dump({'Skamandrios':result},output)

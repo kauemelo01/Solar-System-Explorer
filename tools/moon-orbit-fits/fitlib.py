@@ -14,9 +14,10 @@ mid=lambda n:'m-'+re.sub(r'[^a-z0-9]+','-',n.lower())
 naif={}
 for f in glob.glob(REPO+'/docs/catalogue/moons-*.md'):
     if 'small-bodies' in f:continue
-    for l in open(f).read().split('\n'):
-        m=re.search(r'<a id="([^"]+)"></a>',l)
-        if m and l.startswith('|'):naif[m.group(1)]=[x.strip() for x in l.strip('|').split('|')][7]
+    with open(f, encoding='utf-8') as catalogue:
+        for l in catalogue:
+            m=re.search(r'<a id="([^"]+)"></a>',l)
+            if m and l.startswith('|'):naif[m.group(1)]=[x.strip() for x in l.strip().strip('|').split('|')][7]
 PC={'mars':'499','jupiter':'599','saturn':'699','uranus':'799','neptune':'899','pluto':'999'}
 jobs=[(x[0],naif[mid(x[0])],PC[x[1]],x[1]) for x in M if x[11] not in('dmoon','hiiaka','namaka','amoon')]   # (name, NAIF ID, planet ID, planet)
 

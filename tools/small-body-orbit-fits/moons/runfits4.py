@@ -1,4 +1,4 @@
-import json,math,numpy as np
+import json,math,sys,numpy as np
 from smoonfit import *
 S=json.load(open('sky_fit.json'));OUT=json.load(open('fits.json'))
 rows=S['Namaka'];t=np.array([r['te'] for r in rows]);E=np.array([r['east'] for r in rows]);N=np.array([r['north'] for r in rows]);D=np.array([r['D'] for r in rows]);Ob=np.array([r['mir'] for r in rows])
@@ -30,3 +30,13 @@ def win(p,t0,t1,tm):
     return [t0-J2000,t1-J2000,Mm-n*T+.5*M2*T*T,n-M2*T,wm-w1*T,w1,Om-O1*T,O1,M2,a,e,i]
 OUT['Namaka']['w']=[win(W[j][0],edges[j],edges[j+1],W[j][1]) for j in range(len(W))];OUT['Namaka']['t']=[float(T0),float(T1)]
 json.dump(OUT,open('fits.json','w'));print(len(W),'windows')
+
+if len(sys.argv)>1:
+    published={}
+    for name in ('Dysnomia','Weywot','Vanth','Dimorphos','Hiiaka','Namaka'):
+        fit=OUT[name]
+        app_name='Hiʻiaka' if name=='Hiiaka' else name
+        published[app_name]={**fit,'t':[jd-J2000 for jd in fit['t']]}
+    published['Dimorphos']['b']=0.04
+    with open(sys.argv[1], 'w', encoding='utf-8') as output:
+        json.dump(published,output,ensure_ascii=False)

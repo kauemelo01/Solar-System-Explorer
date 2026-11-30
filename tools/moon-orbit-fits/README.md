@@ -5,12 +5,13 @@ These scripts build `data/moon-orbits.js`: every planetary moon's orbit fitted t
 ## Setup
 
 - Python 3 with `numpy` and `scipy`; Node.js for the checks.
+- The tools read the app and catalogue as UTF-8. The Node checks accept both LF and CRLF checkouts.
 - A work folder (default `~/solar-system-explorer-work`, or set `SSE_WORK`) holding a copy of these scripts and `sep.html` (a copy of `jpl-sat-elements.html`, JPL's *Planetary Satellite Mean Elements* page). Horizons downloads are cached in its `hzcache/` folder.
 - Set `SSE_REPO` to this repository's folder: the scripts read the moon list from its `index.html` and the NAIF IDs from `docs/catalogue/`.
 - `names.json` in the work folder, which maps each fit file's name back to the moon's name in the app (`S_2009_S_2` → `S/2009 S 2`); `writefits2.py` needs it. To make it:
 
   ```
-  python -c "import os,json,appdata;M=appdata.load(os.environ['SSE_REPO']+'/index.html')[0];json.dump({m[0].replace('/','_').replace(' ','_'):m[0] for m in M},open('names.json','w'),ensure_ascii=False)"
+  python -c "import os,json,appdata;M=appdata.load(os.environ['SSE_REPO']+'/index.html')[0];json.dump({m[0].replace('/','_').replace(' ','_'):m[0] for m in M},open('names.json','w',encoding='utf-8'),ensure_ascii=False)"
   ```
 
 `jpl-sat-physical-parameters.html` is a copy of JPL's *Planetary Satellite Physical Parameters* page, kept for reference; no script reads it.

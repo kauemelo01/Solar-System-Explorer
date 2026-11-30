@@ -1,6 +1,7 @@
 import re,json
 def load(path):
-    s=open(path).read()
+    with open(path, encoding='utf-8') as source:
+        s=source.read()
     M=json.loads(re.search(r'const MOONS=(\[.*?\]\]);',s,flags=re.S).group(1))
     mr=s[s.index('const MOON_R={')+len('const MOON_R='):];mr=mr[:mr.index('};')+1]
     mr=re.sub(r'([{,]\s*)([A-Za-z][A-Za-z0-9/ ]*?):',lambda m:m.group(1)+json.dumps(m.group(2))+':',mr)

@@ -40,9 +40,18 @@ def fit(t,resid,p0,tm,P):
 def init_from(appxyz,tm,P):
     # the app's current orbit, as starting elements about tm (fit to its own positions)
     t=np.array([r[0] for r in appxyz]);X=np.array([r[1:] for r in appxyz]);j=np.argmin(abs(t-tm))
-    dt=np.median(np.diff(np.sort(t)));k=min(len(t)-1,j+1)
-    v=(X[k]-X[j-1 if j>0 else j])/(t[k]-t[j-1 if j>0 else j]);mu=(2*math.pi/P)**2*np.linalg.norm(X[j])**3
-    p=rv2el(X[j],v,mu);p[1]=360/P;TM=t[j]
+    k=min(len(t)-1,j+1)
+    v=(X[k]-X[j-1 if j>0 else j])/(t[k]-t[j-1 if j>0 else j])
+    mean_motion=2*math.pi/P
+    p=rv2el(X[j],v,mean_motion**2*np.linalg.norm(X[j])**3)
+    if p[4]<LO[4]:
+        # Near periapsis a circular estimate of the mass can give an unbound starting orbit.
+        radii=np.linalg.norm(X,axis=1)
+        axis=(radii.min()+radii.max())/2
+        p=rv2el(X[j],v,mean_motion**2*axis**3)
+        if p[4]<LO[4]:
+            p[4]=axis
+    p[1]=360/P;TM=t[j]
     res=lambda q,m:((model(q,t[m],TM)-X[m])/np.linalg.norm(X[m],axis=1)[:,None]).ravel()
     p,_=fit(t,res,p,TM,P);p=list(p[:7]);p[0]+=p[1]*(tm-TM);return p
 def periodogram(t,theta,n0,rel=0.01,tm=0):

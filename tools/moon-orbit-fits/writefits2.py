@@ -24,11 +24,14 @@ for f in sorted(glob.glob('fits1800/*.json')):
         e={'w':[[round(w['t0'],1),round(w['t1'],1),r(w['p'][0],11),r(w['p'][1],14),r(w['p'][2],9),r(w['p'][3],9),r(w['p'][4],9),r(w['p'][5],9),r(w['p'][6],6),r(w['shape'][0],7),r(w['shape'][1],5),r(w['shape'][2],6)] for w in W],'t':t}
         stats[name]=dict(kind='w',rms=max(w['rms'] for w in W),mx=max(w['mx'] for w in W),n=len(W))
     out[name]=e
-NAMES=json.load(open('names.json'))   # file stem -> moon name as in the app
+with open('names.json', encoding='utf-8') as name_file:
+    NAMES=json.load(name_file)   # file stem -> moon name as in the app
 out={NAMES.get(k,k):v for k,v in out.items()};stats={NAMES.get(k,k):v for k,v in stats.items()}
 js=("// Moon orbits fitted to JPL Horizons ephemerides over 1800-2050, or the part of it Horizons covers (tools/moon-orbit-fits; docs/sources.md#moon-orbits).\n"
     "// g: [M0, n, w0, w', node0, node', M'', (A, f, phase)...] in the plane with pole f (RA, Dec; J2000 ecliptic if null); s: [a km, e, i]; t: fitted span [t0, t1];\n"
     "// c: along-track corrections [t0, step, deg...] added to M, linearly interpolated; w: time windows [t0, t1, M0, n, w0, w', node0, node', M'', a km, e, i] in the J2000 ecliptic frame. t in days from J2000 (TDB), angles in degrees.\n"
     "window.MOON_FIT="+json.dumps(out,separators=(',',':'),ensure_ascii=False)+";\n")
-open(sys.argv[1],'w').write(js);json.dump(stats,open('fitstats1800.json','w'),indent=0)
+with open(sys.argv[1], 'w', encoding='utf-8', newline='\n') as output:
+    output.write(js)
+json.dump(stats,open('fitstats1800.json','w'),indent=0)
 print('moons with fits:',len(out),'| file size',len(js)//1024,'KB')

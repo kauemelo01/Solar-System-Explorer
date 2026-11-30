@@ -1,5 +1,5 @@
 import urllib.request,urllib.parse,json,time
-M={'Dysnomia':('120136199','20136199',15.79),'Weywot':('120050000','20050000',11.69),'Vanth':('120090482','20090482',9.54),'Dimorphos':('120065803','20065803',0.474),'Menoetius':('120000617','20000617',4.28)}
+M={'Dysnomia':('120136199','20136199',15.79),'Weywot':('120050000','20050000',11.69),'Vanth':('120090482','20090482',9.54),'Dimorphos':('120065803','20065803',0.474)}
 H=json.load(open('hz_moons.json'))
 def q(c,cen,**kw):
     p=dict(format='text',COMMAND=f"'{c}'",EPHEM_TYPE='VECTORS',CENTER=f"'500@{cen}'",REF_PLANE='ECLIPTIC',REF_SYSTEM='J2000',VEC_TABLE="'1'",OUT_UNITS='KM-S',CSV_FORMAT='YES',TIME_TYPE='UT');p.update(kw)

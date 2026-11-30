@@ -1,6 +1,6 @@
 # Horizons positions of the small bodies' moons relative to their primary (km, J2000 ecliptic, UT), 400 random dates within coverage
 import urllib.request,urllib.parse,re,json,random,time
-M={'Dysnomia':('120136199','20136199'),'Weywot':('120050000','20050000'),'Vanth':('120090482','20090482'),'Dimorphos':('120065803','20065803'),'Menoetius':('120000617','20000617')}
+M={'Dysnomia':('120136199','20136199'),'Weywot':('120050000','20050000'),'Vanth':('120090482','20090482'),'Dimorphos':('120065803','20065803')}
 def q(cmd,cen,**kw):
     p=dict(format='text',COMMAND=f"'{cmd}'",EPHEM_TYPE='VECTORS',CENTER=f"'500@{cen}'",REF_PLANE='ECLIPTIC',REF_SYSTEM='J2000',VEC_TABLE="'1'",OUT_UNITS='KM-S',CSV_FORMAT='YES',TIME_TYPE='UT');p.update(kw)
     for a in range(5):

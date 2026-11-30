@@ -1,5 +1,5 @@
 // Evaluate data/moon-orbits.js with the app's own code (extracted from index.html) against the Horizons check series
-const fs=require('fs'),[,,html,data,check]=process.argv,s=fs.readFileSync(html,'utf8');
+const fs=require('fs'),[,,html,data,check]=process.argv,s=fs.readFileSync(html,'utf8').replace(/\r\n/g,'\n');
 const grab=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw a;return s.slice(i,j)};
 const code=s.match(/^const AU=.*$/m)[0]+'\n'+grab('const wrapPi=','\nconst eqToEcl')+'\n'+s.match(/^const eqToEcl=.*$/m)[0]+'\n'+grab('function PQ(','function kep(')+'\n'+grab('const _mo=','const MU=');
 const window={};eval(fs.readFileSync(data,'utf8'));eval(code.replace(/(^|\n)const /g,'$1var '));

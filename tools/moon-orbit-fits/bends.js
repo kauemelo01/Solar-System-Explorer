@@ -1,5 +1,5 @@
 // Smoothness check: sample each windowed moon like a 250-year trail held on its planet; find sharp direction changes (turn angle far from its neighbours)
-const fs=require('fs'),html=process.argv[2],data=process.argv[3],only=process.argv[4],s=fs.readFileSync(html,'utf8');
+const fs=require('fs'),html=process.argv[2],data=process.argv[3],only=process.argv[4],s=fs.readFileSync(html,'utf8').replace(/\r\n/g,'\n');
 const grab=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);return s.slice(i,j)};
 const code=s.match(/^const AU=.*$/m)[0]+'\n'+grab('const wrapPi=','\nconst eqToEcl')+'\n'+s.match(/^const eqToEcl=.*$/m)[0]+'\n'+grab('function PQ(','function kep(')+'\n'+grab('const _mo=','const MU=');
 const window={};eval(fs.readFileSync(data,'utf8'));eval(code.replace(/(^|\n)const /g,'$1var '));
