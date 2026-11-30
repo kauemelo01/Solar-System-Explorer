@@ -156,7 +156,7 @@ Distances and body sizes are always to true scale. A few visual aids are not; th
 
 ## Contributing
 
-New moons are announced every year; the rules for adding objects are in [What's included](docs/sources.md#whats-included). To add or update an object, open an issue or pull request that cites its JPL Horizons/SBDB record or its Minor Planet Electronic Circular, and update the matching page in [`docs/catalogue/`](docs/catalogue/).
+New celestial objects are announced every year; the rules for adding are in [What's included](docs/sources.md#whats-included). To add or update an object, open an issue or pull request that cites its JPL Horizons/SBDB record or its Minor Planet Electronic Circular, and update the matching page in [`docs/catalogue/`](docs/catalogue/).
 
 ## Releases
 
