@@ -235,7 +235,7 @@ body.mobile-ui {
 .mobile-ui #timebar input[type="range"] { margin: 0; }
 
 .mobile-ui #cat { grid-template-columns: minmax(0, 1fr); }
-.mobile-ui :is(#catToc, #catHead .hint, #catHead h2 span, .catIntro canvas) { display: none; }
+.mobile-ui :is(#catToc, #catHead .hint, .catIntro canvas) { display: none; }
 .mobile-ui #catHead {
   display: grid;
   grid-template-columns: 1fr auto;
