@@ -44,7 +44,7 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 |---|---|
 | `/` | Open the menu and put the cursor in **Find** |
 | `C` | Open the Catalogue Menu |
-| `Enter` | Hold the selected object still (make it the centre). If a button, link or section heading has keyboard focus, `Enter` activates it. |
+| `Enter` | Hold the selected object still (make it the centre) |
 | `Space` | Pause / play |
 | `←` `→` | Slower / faster |
 | `R` | Reverse time |
