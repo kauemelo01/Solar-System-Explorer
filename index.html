@@ -613,19 +613,24 @@ function ell1(o,jd,out,kw){let M,P,Q,a=o.a,e=o.e,b=o.b;
  const E=solveE(wrapPi(M*DEG),e),c=a*(Math.cos(E)-e),s=b*Math.sin(E);
  out[0]=P[0]*c+Q[0]*s;out[1]=P[1]*c+Q[1]*s;out[2]=P[2]*c+Q[2]*s;return out}
 const MU=0.0121505,_m=[0,0,0],_s=[0,0,0];
-// planets, the Earth-Moon barycentre and Pluto: Standish & Williams's Table 1 from 1800-01-01 to 2051-01-01 (the app's 1800-2050 AD), Table 2 outside,
+// planets, the Earth-Moon and Pluto-Charon barycentres: Standish & Williams's Table 1 from 1800-01-01 to 2051-01-01 (the app's 1800-2050 AD), Table 2 outside,
 // the two positions blended over the 30 years beyond each end (1770-1800, 2051-2081) with a smoothstep, so Table 1 is used unchanged over 1800-2050
 // (the small-body fits near the planets depend on it; docs/sources.md#planets)
 const PL_T1A=2378496.5,PL_T1B=2470172.5,PL_FADE=30*365.25,_p2=[0,0,0];
 function plHelio(k,jd,out){const d=jd<PL_T1A?PL_T1A-jd:jd>PL_T1B?jd-PL_T1B:0;
  if(d<=0)return kep(EL[k],jd,out);if(d>=PL_FADE)return kep(EL2[k],jd,out);
  kep(EL[k],jd,out);kep(EL2[k],jd,_p2);const x=d/PL_FADE,w=x*x*(3-2*x);for(let i=0;i<3;i++)out[i]+=w*(_p2[i]-out[i]);return out}
+function addOffset(out,offset,f){for(let i=0;i<3;i++)out[i]+=f*offset[i];return out}
 function helio(o,jd,out){switch(o.orb){
  case'sun':out[0]=out[1]=out[2]=0;return out;
- case'pl':return plHelio(o.id,jd,out);
- case'em':{plHelio('emb',jd,out);moonGeo(jd,_m);const f=o.id==='earth'?-MU:1-MU;out[0]+=f*_m[0];out[1]+=f*_m[1];out[2]+=f*_m[2];return out}
- case'sat':{helio(o.par,jd,out);ell(o,jd,_s);out[0]+=_s[0];out[1]+=_s[1];out[2]+=_s[2];return out}
- default:return ell(o,jd,out)}}
+ case'em':plHelio('emb',jd,out);return addOffset(out,moonGeo(jd,_m),o.id==='earth'?-MU:1-MU);
+ case'sat':helio(o.par,jd,out);return addOffset(out,ell(o,jd,_s),1);
+ case'pl':plHelio(o.id,jd,out);break;
+ default:ell(o,jd,out)}
+ // Keep the fitted primary-to-moon vector. Offsetting the primary by -f times that vector
+ // puts its moon at (1-f) times the vector from the barycentre when the relative orbit is added.
+ if(o.binary){const{moon,fraction}=o.binary;addOffset(out,ell(moon,jd,_s),-fraction)}
+ return out}
 const nowJD=()=>Date.now()/864e5+2440587.5;
 
 /* ---------- build object list ---------- */
@@ -664,6 +669,14 @@ MOONS.forEach(([name,pid,akm,e,w,M0,inc,node,P,ra,dec,fam])=>{const fit=(window.
  add({id:'m-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name,cat:'moon',kind:'Moon of '+par.name+' · '+(FAM_DESC[fam]||''),R,est:!MOON_R[name],color:mj?(mj.c?mj.c[2]:MOON_COL[fam]):MOON_COL[fam],
   P,parent:pid,par,fam,grp:pid+':'+fam,major:mj?1:0,tex:mj,orb:'sat',a:akm*KM,b:akm*KM*Math.sqrt(1-e*e),e,M0,ep:MOON_EP[name]||J2000,n:360/P,Pv,Qv,retro:inc>90,fit,inc,span:fit&&fit.t,nohz:!!window.MOON_FIT&&!fit&&!['dmoon','hiiaka','namaka','amoon'].includes(fam),
   ...(mj?{pole:MOON_POLE[name]||(ra==null?par.pole:[ra,dec]),rot:P*24}:{})})});   // small moons are plain shapes that do not turn: no pole or period
+// Fraction of the pair's mass in its moon (docs/sources.md#binary-system-barycentres).
+// Pluto and Charon GM: JPL Satellite Physical Parameters, Brozović & Jacobson 2024 (PLU060).
+// Vanth system mass fraction and Dysnomia/Eris nominal mass ratio: Brown & Butler 2023 (Dysnomia is uncertain).
+// Menoetius: assumed system mass fraction in Brozović et al. 2024 (AJ 167:104).
+for(const[id,fraction]of[
+ ['m-charon',106.1/(869.3+106.1)],['m-vanth',.137],['m-dysnomia',.0050/(1+.0050)],['m-menoetius',.22]
+]){
+ const moon=byId[id];moon.par.binary={moon,fraction}}
 const MOONCOUNT={};OBJ.forEach(o=>{if(o.cat==='moon')MOONCOUNT[o.grp]=(MOONCOUNT[o.grp]||0)+1});
 const SYS={earth:384400,mars:23457,jupiter:1882700,saturn:3561700,uranus:583511,neptune:354800,pluto:65200,eris:37274,haumea:49880,quaoar:13518,orcus:8975,gonggong:24021,didymos:1.174,hektor:623.5,eurybates:2350,patroclus:692.5};
 
@@ -1164,7 +1177,10 @@ function updateField(F,jd,ch,fv){const dt=jd-J2000,p=F.pos;
 const trailMat=precMat({r:1,g:1,b:1},1),EYE=[0,0,0];
 const LOD={};for(const k in SYS)LOD[k]=false;
 const sysOf=o=>o.cat==='moon'?o.parent:o.id,inCenterSys=o=>sysOf(o)===sysOf(byId[S.center]);
-const effP=(o,other)=>o.id==='sun'?Infinity:o.cat==='moon'?(LOD[o.parent]||sysOf(other)===o.parent?o.P:o.par.P):o.P;
+function effP(o,other){if(o.id==='sun')return Infinity;
+ const sys=sysOf(o),local=LOD[sys]||sysOf(other)===sys;
+ if(o.cat==='moon')return local?o.P:o.par.P;
+ return local&&o.binary?o.binary.moon.P:o.P}
 const _a=[0,0,0],_c=[0,0,0];
 function sample(o,jd,arr,i){const C=byId[S.center];helio(o,jd,_a);helio(C,jd,_c);arr[i*3]=_a[0]-_c[0];arr[i*3+1]=_a[2]-_c[2];arr[i*3+2]=-(_a[1]-_c[1])}
 // trails per group, each with its own length in days (0 = off)
@@ -1279,7 +1295,7 @@ function updateWarped(o,jd){const t=o.tr,N=t.N,a=t.arr,tm=t.tm,dt0=t.dt0,U=t.U,K
 /* ---------- orbit outlines of the planets, dwarf planets, asteroids and comets ---------- */
 // Only bodies whose orbit stays put for decades get one (docs/sources.md#orbit-outlines): the orbit the app uses for the body on any date
 // from 1800 to 2020, held fixed, stays within 0.3 degrees of the body (seen from the Sun) for the next 30 years (tools/orbit-outlines).
-// Long-period comets, whose orbit is known for one pass near the Sun only, are left out. The Earth's outline is the Earth-Moon barycentre's.
+// Long-period comets, whose orbit is known for one pass near the Sun only, are left out. The binary systems' outlines follow their barycentres.
 const OUTLINED=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','pluto','ceres','eris','haumea','makemake','gonggong','quaoar','sedna','orcus',
  'annefrank','arrokoth','dinkinesh','gaspra','eros','torifune','chariklo','vesta','steins','didymos','lutetia','itokawa','donaldjohanson','ida','ryugu','phaethon','c311p','halley'];
 // The orbit a body follows on a date, as the app computes its position: one ellipse, or two blended (a planet between its two tables,
@@ -1299,7 +1315,7 @@ function orbParts(o,jd){
  if(j<0&&k<W.length-1){const B=blendB(W,k,k+1,o.fit.sb,o.fit.b),d=W[k][1]-t;if(d<B){j=k+1;x=Math.max(0,d)/B}}
  if(j<0)return[ellC(o,jd,k,1)];const w=.5+.5*x*x*(3-2*x);return[ellC(o,jd,k,w),ellC(o,jd,j,1-w)]}
 // a point of the outline, around the Sun (the app's axes): E is the eccentric anomaly of the main part; the other part, if any, is taken
-// at the same change of mean anomaly from where the body is now, so the body itself (E now) lies exactly on the outline
+// at the same change of mean anomaly from its current position, so the body (or the barycentre for a binary) lies on the outline
 function orbPt(C,E,out){const c0=C[0],dM=E-c0.e*Math.sin(E)-c0.M;out[0]=out[1]=out[2]=0;
  for(const c of C){const Ec=c===c0?E:solveE(wrapPi(c.M+dM),c.e),x=c.a*(Math.cos(Ec)-c.e),y=c.b*Math.sin(Ec);
   out[0]+=c.w*(c.P[0]*x+c.Q[0]*y);out[1]+=c.w*(c.P[2]*x+c.Q[2]*y);out[2]-=c.w*(c.P[1]*x+c.Q[1]*y)}return out}
@@ -1759,14 +1775,14 @@ $('conMode').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.skyp.conMode=
 $('findNames').innerHTML=$('names').innerHTML+SKY.filter((o,i)=>SKY.findIndex(q=>q.name===o.name)===i).map(o=>`<option value="${o.name}">${o.k==='con'?'Constellation'+(o.c.z?' · zodiac':''):o.k==='dso'?o.type:o.k==='exo'?'Star with planets':'Bright star'}</option>`).join('');
 
 /* ---------- loop ---------- */
-let last=performance.now(),infoT=0;const _q=[0,0,0],tv=new THREE.Vector3();
+let last=performance.now(),infoT=0;const tv=new THREE.Vector3();
 const PERF={js:0,gl:0};
 function frame(now){const t0=performance.now();const dt=Math.min(.1,(now-last)/1000);last=now;
  if(S.playing){S.jd+=S.dir*SPEEDS[S.speed][1]*dt;if(S.jd<JD_MIN||S.jd>JD_MAX){S.jd=Math.min(JD_MAX,Math.max(JD_MIN,S.jd));S.playing=false;renderUI()}}
  const jd=S.jd,C=byId[S.center];
  // positions: parents first (OBJ order guarantees it)
  for(const o of OBJ){o.need=o.orb!=='sat'||vis(o)||o.id===S.focus||o.id===fFrom;if(!o.need)continue;
-  if(o.orb==='sat'){ell(o,jd,_q);const p=o.par.h;o.h[0]=p[0]+_q[0];o.h[1]=p[1]+_q[1];o.h[2]=p[2]+_q[2]}else helio(o,jd,o.h)}
+  if(o.orb==='sat'){o.h.set(o.par.h);addOffset(o.h,ell(o,jd,_s),1)}else helio(o,jd,o.h)}
  const ch=C.h;
  for(const o of OBJ){if(!o.need)continue;const x=o.h[0]-ch[0],y=o.h[1]-ch[1],z=o.h[2]-ch[2];
   o.d[0]=x;o.d[1]=z;o.d[2]=-y}

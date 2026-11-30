@@ -33,6 +33,7 @@ Each row in the catalogue links to:
 ## Method and sources
 
 - [Sources, methodology and accuracy](sources.md), starting with [What's included](sources.md#whats-included) and [What's not included](sources.md#whats-not-included)
+- [Binary system barycentres](sources.md#binary-system-barycentres) explains how both bodies move around their shared centre of mass and gives the source for each mass fraction.
 
 ## How the catalogue was verified (November 2026)
 

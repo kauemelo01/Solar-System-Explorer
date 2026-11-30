@@ -20,6 +20,8 @@ Radius values marked *est.* are not published; the app uses a placeholder size f
 
 *binary companion*
 
+Pluto and Charon move around their shared barycentre. The 19,600 km in the table is the semimajor axis of their relative orbit. See the [mass parameters and barycentric distances](../sources.md#binary-system-barycentres).
+
 | # | Moon | a (km) | e | i (°) | Period (days) | Radius (km) | NAIF ID | References | [Surface image](../interface.md#card-notes) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | <a id="m-charon"></a>**Charon** | 19,600 | 0 | 0 | 6.3872 | 606 | 901 | [JPL Horizons](https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27901%27&OBJ_DATA=YES&MAKE_EPHEM=NO) · [NASA](https://science.nasa.gov/dwarf-planets/pluto/moons/charon/) | Painted |

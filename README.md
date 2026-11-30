@@ -168,6 +168,7 @@ New moons are announced every year; the rules for adding objects are in [What's 
     - the moons of dwarf planets and asteroids fitted to JPL Horizons or to Proudfoot et al. (2024): Dimorphos before and after NASA's DART impact, and Haumea's moons, pole and ring in the right plane;
     - the Moon from a lunar theory (Meeus), within 0.02° instead of up to 5°;
     - the planets and Pluto from Standish and Williams's Table 2 outside 1800–2050 AD (Table 1 inside, unchanged), within 0.5° of JPL Horizons from 1000 to 3000 AD instead of up to 5.5° (Saturn).
+  - **Binary orbits**: Pluto–Charon, Orcus–Vanth, Eris–Dysnomia and Patroclus–Menoetius now move around their shared centres of mass, as Earth and the Moon do ([method and sources](docs/sources.md#binary-system-barycentres)).
   - **Better data**: each small body's size and rotation from its most recent published measurement (Arrokoth measured by New Horizons, Torifune by Hayabusa2), published sizes for 354 more moons (10 still have none), the Jupiter trojans back at L4 and L5, and 9P/Tempel 1 turned to its real prime meridian.
   - **The Earth** from NASA's Blue Marble with its real clouds, and from 1950 NASA's city lights on its night side, which is darker than other bodies' ([Earth's night side](docs/interface.md#earths-night-side)).
   - **Comet tails**: within 5 AU of the Sun, each comet has a coma and two tails, a narrow blue ion tail pointing straight away from the Sun and a broader, yellowish dust tail curving back along its orbit ([What is not to scale](docs/interface.md#what-is-not-to-scale)).
