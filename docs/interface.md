@@ -49,7 +49,7 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 | `←` `→` | Slower / faster |
 | `R` | Reverse time |
 | `T` | Turn all trails off, and back to their previous lengths |
-| `O` | Turn all orbit outlines off or restore the groups that were on. If every group was turned off by hand, enable all groups. |
+| `O` | Turn all orbit outlines off or restore the groups that were on |
 | `Backspace` | Go back to the previously selected object |
 | `F` | Fullscreen mode on or off (`Esc` also leaves it) |
 
