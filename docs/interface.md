@@ -9,12 +9,14 @@ How Solar System Explorer is laid out and used: the menu, the time bar, the card
 - **The menu** (left): every control, in folding sections ([The menu](#the-menu)).
 - **The object card** (top right): the selected body ([The object card](#the-object-card)), or the selected star, nebula, galaxy or constellation.
 - **The time bar** (bottom centre): the date and the speed of time ([The time bar](#the-time-bar)).
-- **The camera position card** (bottom right, wide screens only): where the camera is ([The camera position card](#the-camera-position-card)).
+- **The camera position card** (bottom right on wide desktop screens, inside the object panel on phones): where the camera is ([The camera position card](#the-camera-position-card)).
 - **The Catalogue Menu** (full screen, opened from *Reference body*): every object with a picture and a short description ([The Catalogue Menu](#the-catalogue-menu)).
 
-On screens at least 1300 px wide, the menu (360 px) runs the full height of the window, the time bar narrows to stay centred beside it, and the camera position card sits to its right. On smaller screens the menu stops above the time bar and the camera position card is hidden; on phones the menu, cards and time bar stack, and the object card is shorter.
+On desktop screens at least 1300 px wide, the menu (360 px) runs the full height of the window, the time bar narrows to stay centred beside it, and the camera position card sits to its right. On narrower desktop screens the menu stops above the time bar.
 
-**Fullscreen mode**, for classrooms and presentations, hides the menu, the cards and the time bar, leaving only the sky and the solar system: the corner-arrows button at the top of the menu, or `F`; exit with `Esc`, `F` or the **Exit fullscreen** button.
+On phones, **Find an object** and **Catalogue** are at the top. The bottom dock has **Play / pause**, the date, the selected object's name and **Controls**. Tap the date, the object name or the controls icon to open a panel. Only one panel opens at a time. It sits above the dock in portrait or to the right on wider landscape screens. The view shifts into the space next to the open panel, and you can still drag or pinch on the exposed scene.
+
+**Fullscreen mode** hides the interface. Use **Controls → View → Fullscreen** on a phone, or the corner-arrows button at the top of the desktop menu or `F`. Use **Exit fullscreen**, `Esc` or `F` to return.
 
 ## Start-up
 
@@ -29,12 +31,12 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 | Action | How |
 |---|---|
 | Rotate / zoom | Drag; scroll or pinch |
-| Fly to an object | Click its name, use **Find** (`/`), or double-click it in the **Catalogue Menu** |
-| Browse every object | **📖 Catalogue Menu**, under *Reference body* ([The Catalogue Menu](#the-catalogue-menu)) |
+| Fly to an object | Select its name in the scene or in **Find** (`/`). In the **Catalogue Menu**, tap its entry on a phone or double-click it on desktop. |
+| Browse every object | The book icon next to **Find an object** on a phone, or **📖 Catalogue Menu** under *Reference body* on desktop. [The Catalogue Menu](#the-catalogue-menu) |
 | **Make an object the centre** (hold it still) | Double-click it, pick it under *Reference body*, use the **Hold … still** button on its card, or press `C` for the selected one |
 | Look at a star, nebula, galaxy or constellation | Click its label to open its card, or type its name in **Find** (or double-click it in the **Catalogue Menu**) to turn the view towards it; a constellation has its boundary highlighted, and its figure shown unless *Figures* is off, even with the *Constellations* layer off. The card's **✕** goes back to the selected body |
 | Go back to the previously selected object | `Backspace` (repeat to go further back; bodies and sky objects alike) |
-| Read about an object | Click it ([The object card](#the-object-card)) |
+| Read about an object | Select it. On a phone, tap its name in the dock to open the details. [The object card](#the-object-card) |
 
 **Keyboard shortcuts** (not while typing in a box, nor while the Catalogue Menu is open, where `Esc` closes it):
 
@@ -51,7 +53,7 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 
 ## The menu
 
-Each section folds and unfolds when its heading is clicked. The arrow button at the top collapses the whole menu, keeping the **Find and fly to** search bar (on phones: **Controls**); the corner-arrows button next to it starts fullscreen mode.
+Each section folds and unfolds when you select its heading. On desktop, the arrow button at the top collapses the menu and leaves **Find and fly to** visible. On a phone, **Controls** opens the sections from the dock and the search field stays in the top bar.
 
 - **Find and fly to…**: type any object's name to point the camera at it (the camera only: the body held still does not change). Stars, nebulae, galaxies and constellations can be found too.
 - **Reference body**: the **📖 Catalogue Menu** button, which opens the full-screen catalogue ([The Catalogue Menu](#the-catalogue-menu)), then the body held still, the centre of the frame: a button for the Sun, each planet and the Moon, or **Hold any other object still…** to type any other.
@@ -79,7 +81,7 @@ The **📖 Catalogue Menu** button, the first under *Reference body*, opens a fu
 - **Pages:** the Sun, planets and the Moon; dwarf planets, asteroids, centaurs and comets; the moons of each planet, of Pluto, and of dwarf planets and asteroids; the ring systems; the sky (nebulae, clusters and galaxies, stars with known planets and named bright stars); and the 88 constellations (the 13 of the zodiac, then the other 75).
 - **Sections** are the catalogue's own groups, such as the moon families (Galilean, Himalia group, Norse group…). Each page and section has a short description and a picture made from a few of its members; a moon page's picture starts with its planet.
 - **Contents** on the left jump to any page or section (wide screens only). **Filter by name** at the top shows only the matching objects.
-- **Fly to an object:** double-click it (double-tap on a touch screen, or select it and press `Enter`). The page closes and the camera flies to the object, as **Find** does; a ring system flies to its body. Moons whose group is hidden are switched on first. For a star, nebula, galaxy or constellation the view turns towards it (for a constellation, towards its name label) and its card opens; a constellation has its boundary highlighted, and its figure shown unless *Figures* is off, even with the *Constellations* layer off.
+- **Fly to an object:** tap it on a phone, double-click it on desktop, or select it and press `Enter`. The page closes and the camera flies to the object, as **Find** does. A ring system flies to its body. Moons whose group is hidden are switched on first. For a star, nebula, galaxy or constellation the view turns towards it (for a constellation, towards its name label). A constellation has its boundary highlighted, and its figure shown unless *Figures* is off, even with the *Constellations* layer off.
 - **Close** with **✕** or `Esc`.
 
 **Descriptions** are written from the values the app uses: for a body its kind, radius (marked when it is an estimate), period and distance (from the Sun, from closest to farthest; for a moon, from its planet); for a ring system its extent; for sky objects the type, constellation, distance and apparent size, or the Bayer designation, magnitude and spectral type, or the number of known planets; for a constellation its area, size rank and, in the zodiac, the dates the Sun passes through it.
@@ -94,15 +96,15 @@ So that pictures are ready before they come into view, entries are drawn about t
 
 ## The time bar
 
-Play / pause, reverse, the speed slider (real time, then 1 hour, 6 hours, 1 day, 1 week, 1 month, 3 months, 1 year, 5, 20 and 100 years per second), the date and time (UTC), a date box to jump to any date (not on phones), and **Today**.
+Play / pause, reverse, the speed slider (real time, then 1 hour, 6 hours, 1 day, 1 week, 1 month, 3 months, 1 year, 5, 20 and 100 years per second), the date and time (UTC), a date box to jump to any date, and **Today**. On phones, play / pause is on the dock and tapping the date opens the other time controls.
 
 - **Range:** 1 January 1000 AD to 1 January 3000 AD (UTC, Gregorian calendar). Playing stops at either end, and a date entered outside the range is moved to the nearest end.
-- **Outside 1800–2050 AD** the time bar turns amber and shows *Estimated positions* (next to the speed on wide screens, after the clock on phones): positions there are estimates ([Error and drift over time](sources.md#error-and-drift-over-time)).
+- **Outside 1800–2050 AD** the date turns amber and the app shows *Estimated positions*. On phones the note appears in the dock and the time panel. [Error and drift over time](sources.md#error-and-drift-over-time)
 - The app always opens at the current date and time.
 
 ## The object card
 
-Clicking an object, or finding it with *Find*, opens its card:
+Select an object in the scene or with **Find**. On a phone, tap the selected object's name in the dock to see its details.
 
 - its name and type, for example *Moon of Saturn · Norse group · retrograde irregular*;
 - the [surface note](#card-notes), and for a moon outside its fitted range an *Estimated position* note ([Moon orbits](sources.md#moon-orbits));
@@ -112,9 +114,7 @@ Clicking an object, or finding it with *Find*, opens its card:
 - links: **Details** (its catalogue entry), **Rings** (for ringed bodies), **JPL** (its JPL Horizons record) or **JPL SBDB** (small bodies), and **NASA** (its NASA Science page, for 142 objects);
 - a **Hold … still** button, which makes it the reference body.
 
-On phones the card is shorter: it leaves out the type, the distance from the Sun, the radius, the rotation and the period.
-
-Objects in the sky have their own card: deep-sky objects give their distance, constellation and apparent size; named stars their magnitude and spectral type; stars with planets their distance and number of planets; all three their position (RA and Dec). Constellations give their abbreviation, area, size rank and, for the zodiac, the dates the Sun passes through. Links go to the catalogue entry and SIMBAD, plus the NASA image or the NASA Exoplanet Archive where there is one. The card's **✕** goes back to the selected body. On phones these cards are shorter too: they leave out the size rank, the constellation, the apparent size, the spectral type and the position.
+Objects in the sky have their own card: deep-sky objects give their distance, constellation and apparent size; named stars their magnitude and spectral type; stars with planets their distance and number of planets; all three their position (RA and Dec). Constellations give their abbreviation, area, size rank and, for the zodiac, the dates the Sun passes through. Links go to the catalogue entry and SIMBAD, plus the NASA image or the NASA Exoplanet Archive where there is one. Use **Return to selected body** on a phone or the card's **✕** on desktop to go back to the selected body.
 
 ### Card notes
 
@@ -143,7 +143,7 @@ On screens at least 1300 px wide, a small card at the bottom right, as wide as t
 - **Galactic latitude** (*b*, −90° to +90°) of the camera's direction as seen from the selected object: 0° is the plane of the Milky Way's disk, and positive values are on the side of the north galactic pole (in Coma Berenices).
 - **How:** the camera's position is taken in the app's J2000 ecliptic frame; for the galactic latitude its direction is turned into J2000 equatorial coordinates and then into galactic coordinates with the standard rotation from the Hipparcos catalogue (ESA 1997, vol. 1, §1.5.3). Checked: a camera towards the galactic centre reads *b* = 0°, and one towards the north galactic pole *b* = +90°; a camera level with the rings reads 0° ecliptic latitude.
 
-The card is hidden on narrower screens, where the time bar takes the width, and in fullscreen mode. It updates several times a second while the view moves.
+On phones, these readouts are at the bottom of the selected body's details panel. They update several times a second while the view moves.
 
 ## Trails
 

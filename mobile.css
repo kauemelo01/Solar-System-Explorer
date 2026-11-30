@@ -1,0 +1,280 @@
+.mobile-only { display: none; }
+
+/* Mobile keeps the scene full bleed. The search bar and dock stay put while one panel opens. */
+body.mobile-ui {
+  --ui-top: max(10px, env(safe-area-inset-top));
+  --ui-right: max(10px, env(safe-area-inset-right));
+  --ui-bottom: max(10px, env(safe-area-inset-bottom));
+  --ui-left: max(10px, env(safe-area-inset-left));
+  --mobile-height: 100dvh;
+  --mobile-keyboard: 0px;
+  --bar-height: 54px;
+  --panel-gap: 8px;
+  --mobile-surface: rgba(12, 19, 32, .93);
+  --mobile-border: rgba(175, 198, 234, .22);
+}
+
+.mobile-ui button { touch-action: manipulation; }
+.mobile-ui #mobileTop,
+.mobile-ui #mobileDock {
+  display: grid;
+  position: fixed;
+  left: var(--ui-left);
+  right: var(--ui-right);
+  min-height: var(--bar-height);
+  align-items: center;
+  background: var(--mobile-surface);
+  border: 1px solid var(--mobile-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px #0006;
+  z-index: 4;
+}
+
+.mobile-ui #mobileTop {
+  top: var(--ui-top);
+  grid-template-columns: 24px minmax(0, 1fr) 44px;
+  gap: 8px;
+  padding: 4px 4px 4px 10px;
+}
+.mobile-ui #mobileTop img { border-radius: 6px; }
+.mobile-ui #find {
+  margin: 0;
+  padding: 0 9px;
+  background: #050a14;
+  border-color: var(--mobile-border);
+}
+.mobile-ui #find::placeholder { color: #aab8ce; }
+.mobile-ui #mobileResults {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
+  max-height: min(360px, calc(var(--mobile-height) - var(--ui-top) - var(--ui-bottom) - 2 * (var(--bar-height) + var(--panel-gap))));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  background: #0d1625;
+  border: 1px solid var(--mobile-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #0009;
+}
+.mobile-ui #mobileResults button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mobile-ui #mobileResults button:is(:hover, :focus-visible) { background: var(--hi); }
+.mobile-ui #mobileResults p { margin: 8px 12px; color: var(--mute); }
+.mobile-ui #mCatalogue,
+.mobile-ui #mControls { color: #c3d8ff; }
+.mobile-ui #mCatalogue svg,
+.mobile-ui #mControls svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mobile-ui #mobileDock {
+  bottom: calc(var(--ui-bottom) + var(--mobile-keyboard));
+  grid-template-columns: 44px minmax(84px, auto) minmax(0, 1fr) 44px;
+  gap: 4px;
+  padding: 4px;
+}
+.mobile-ui #mobileDock .btn,
+.mobile-ui #mCatalogue { border-color: transparent; }
+.mobile-ui #mobileDock [aria-expanded="true"] {
+  background: var(--hi);
+  border-color: #83b1ff80;
+}
+.mobile-ui #mPlay { background: #a9ccff; color: #071425; }
+.mobile-ui #mPlay:active { background: #d2e4ff; }
+.mobile-ui .mReadout {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 0 7px;
+  text-align: left;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.mobile-ui .mReadout small { display: block; font-size: 11px; color: #aab8ce; }
+.mobile-ui #mObject { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 7px; }
+.mobile-ui #mObject i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--object-color, #ffcf78);
+  box-shadow: 0 0 9px var(--object-color, #ffcf78);
+}
+.mobile-ui #mObject b,
+.mobile-ui #mObject small { display: block; overflow: hidden; text-overflow: ellipsis; }
+.mobile-ui #mObject b { font-weight: 500; }
+.mobile-ui #mobileDock.estm #mDate,
+.mobile-ui #mobileDock.estm #mClock { color: var(--warn); }
+
+.mobile-ui :is(#panel, #focus, #sky, #timebar) {
+  display: none !important;
+  z-index: 3;
+  top: auto;
+  left: var(--ui-left);
+  right: var(--ui-right);
+  bottom: calc(var(--ui-bottom) + var(--mobile-keyboard) + var(--bar-height) + var(--panel-gap));
+  transform: none;
+  width: auto;
+  max-height: min(calc(var(--mobile-height) * .62), calc(var(--mobile-height) - var(--ui-top) - var(--ui-bottom) - 2 * (var(--bar-height) + var(--panel-gap))));
+  padding: 12px 14px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: rgba(9, 15, 26, .98);
+  border: 1px solid var(--mobile-border);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px #0009;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.mobile-ui[data-mobile-panel="controls"]:not(.fs) #panel { display: flex !important; }
+.mobile-ui[data-mobile-panel="object"]:not([data-mobile-sky]):not(.fs) #focus,
+.mobile-ui[data-mobile-panel="object"][data-mobile-sky]:not(.fs) #sky { display: block !important; }
+.mobile-ui[data-mobile-panel="time"]:not(.fs) #timebar { display: grid !important; }
+
+.mobile-ui .mDismiss {
+  display: grid;
+  margin-left: auto;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1;
+}
+.mobile-ui :is(#panel header, .mTimeHead) h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.15;
+}
+.mobile-ui #panel { overflow: hidden; padding: 0; }
+.mobile-ui #panel header {
+  flex: none;
+  min-height: 0;
+  padding: 8px 12px 3px 14px;
+}
+.mobile-ui #panel header .mobile-only { display: revert; }
+.mobile-ui #panel header .mDismiss { display: grid; }
+.mobile-ui #panel header :is(h1, .hbtns),
+.mobile-ui #catMenuBtn { display: none; }
+.mobile-ui #pbody { min-height: 0; padding: 0 14px 14px; }
+.mobile-ui details.sec { margin-top: 0; }
+.mobile-ui details.sec > summary { min-height: 46px; }
+.mobile-ui details.sec[open] { padding-bottom: 12px; }
+.mobile-ui #pbody .hint { display: none; }
+.mobile-ui #mFullscreen { display: block; width: 100%; margin-top: 8px; }
+.mobile-ui #pbody .grid2 .btn { white-space: normal; }
+.mobile-ui #pbody .chip { overflow-wrap: anywhere; }
+.mobile-ui #pbody .chip output { overflow: hidden; text-overflow: ellipsis; }
+.mobile-ui #pbody .g { min-height: 44px; white-space: normal; }
+.mobile-ui #pbody .tlrow {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  margin: 6px 0;
+}
+.mobile-ui #pbody .tlrow input { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+.mobile-ui #pbody .conopts { margin-left: 8px; }
+
+.mobile-ui :is(#focus, #sky) .nm { align-items: center; }
+.mobile-ui :is(#focus, #sky) h3 { font-size: 21px; overflow-wrap: anywhere; }
+.mobile-ui :is(#focus, #sky) dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.mobile-ui :is(#focus, #sky) dd { overflow-wrap: anywhere; }
+.mobile-ui #sky #sClose { display: none; }
+.mobile-ui #mSkyReturn { display: block; width: 100%; margin-top: 12px; }
+.mobile-ui #hold { white-space: normal; }
+.mobile-ui #focus #campos {
+  display: grid;
+  position: static;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 0 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.mobile-ui #campos b { font-size: 14px; }
+
+.mobile-ui #timebar {
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title title" "date reverse" "speed speed" "jump today";
+  gap: 8px;
+}
+.mobile-ui #timebar.estm { border-color: var(--warn); }
+.mobile-ui .mTimeHead { grid-area: title; display: flex; align-items: center; }
+.mobile-ui #timebar #play,
+.mobile-ui #timebar .spdrow .est { display: none; }
+.mobile-ui #timebar #date { grid-area: date; margin: 0; text-align: left; font-size: 19px; }
+.mobile-ui #timebar #dsub { white-space: normal; }
+.mobile-ui #timebar #dsub .est { display: inline; }
+.mobile-ui #timebar #rev { grid-area: reverse; justify-self: end; }
+.mobile-ui #timebar #jump { grid-area: jump; width: 100%; font-size: 16px; }
+.mobile-ui #timebar #today { grid-area: today; }
+.mobile-ui #timebar .spd { grid-area: speed; max-width: none; margin: 0; }
+.mobile-ui #timebar .spd output { padding-left: 2px; }
+.mobile-ui #timebar input[type="range"] { margin: 0; }
+
+.mobile-ui #cat { grid-template-columns: minmax(0, 1fr); }
+.mobile-ui :is(#catToc, #catHead .hint, #catHead h2 span, .catIntro canvas) { display: none; }
+.mobile-ui #catHead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  padding: var(--ui-top) var(--ui-right) 8px var(--ui-left);
+}
+.mobile-ui #catFind { grid-column: 1 / -1; grid-row: 2; max-width: none; min-height: 44px; font-size: 16px; }
+.mobile-ui #catClose { grid-column: 2; grid-row: 1; }
+.mobile-ui #catMain { padding: 0 var(--ui-right) calc(var(--ui-bottom) + 12px) var(--ui-left); }
+.mobile-ui .catGrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); }
+
+body.mobile-ui.fs :is(#mobileTop, #mobileDock) { display: none; }
+body.mobile-ui.fs #fsExit { top: var(--ui-top); right: var(--ui-right); opacity: 1; }
+.mobile-ui #fsExit small { display: none; }
+
+@media (orientation: landscape) and (min-width: 540px) {
+  body.mobile-ui { --left-lane: min(400px, calc((100vw - var(--ui-left) - var(--ui-right) - 8px) * .52)); }
+  .mobile-ui :is(#mobileTop, #mobileDock) { right: auto; width: var(--left-lane); }
+  .mobile-ui :is(#panel, #focus, #sky, #timebar) {
+    top: var(--ui-top);
+    bottom: auto;
+    left: auto;
+    right: var(--ui-right);
+    width: min(390px, calc(100vw - var(--ui-left) - var(--ui-right) - var(--left-lane) - 8px));
+    max-height: calc(var(--mobile-height) - var(--ui-top) - var(--ui-bottom));
+  }
+  .mobile-ui #catHead { grid-template-columns: auto minmax(0, 340px) 1fr auto; }
+  .mobile-ui #catFind { grid-column: 2; grid-row: 1; }
+  .mobile-ui #catClose { grid-column: 4; }
+}
+
+@media (orientation: landscape) and (max-width: 650px) {
+  .mobile-ui .mReadout { padding-inline: 4px; }
+  .mobile-ui #mobileDock { gap: 3px; }
+  .mobile-ui #mObject small { display: none; }
+}
+
+@media (max-width: 355px) {
+  .mobile-ui #mobileDock { gap: 2px; }
+  .mobile-ui .mReadout { padding-inline: 4px; }
+  .mobile-ui #mObject { gap: 5px; }
+}
