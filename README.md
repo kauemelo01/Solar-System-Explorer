@@ -174,7 +174,7 @@ New celestial objects are announced every year; the rules for adding are in [Wha
   - **A [Catalogue Menu](docs/interface.md#the-catalogue-menu)**: a full-screen page, opened from *Reference body*, listing all 703 entries of the catalogue (every body, ring system, sky object and constellation) in its pages and sections, each with a picture drawn in the browser and a short description; double-click one to fly to it.
   - **Constellations fixed**: selecting one from **Find**, going back to it, or (new) double-clicking it in the Catalogue Menu now turns the view towards it, and its boundary is highlighted; in Release 3 its card opened but the view did not turn.
   - **Interface**: a start-up screen that turns into an error message if the app cannot start, a camera position card, orbit outlines for the planets, dwarf planets and the asteroids and comets whose orbits stay the same for decades, switched on per group; smooth, precise trails and orbit outlines up close, even next to a small moon (and trails around perihelion), and *source* links on the object card for any value not from NASA or JPL ([the interface](docs/interface.md)).
-- **Release 3** (tag `v3`, branch `release-2`):
+- **Release 3** (tag `v3`, branch `release-3`):
   - The planets' moons placed by orbits fitted to JPL Horizons over 1800–2050 AD: typically within 1.5°, against about 90° before.
   - A time bar from 1000 to 3000 AD, with an *Estimated positions* alert outside 1800–2050 AD; a trail length slider for each group of bodies.
   - Published spin axes and rotation periods, and the Sun, the planets, the Moon and 58 other bodies turned so the side facing you is the real one.
