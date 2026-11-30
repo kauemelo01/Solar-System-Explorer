@@ -89,6 +89,11 @@ defaults:
       title: "The 88 constellations"
       description: "The 88 IAU constellations with official boundaries, areas and the 13 zodiac constellations the Sun passes through, Ophiuchus included."
   - scope:
+      path: "tools/README.md"
+    values:
+      title: "Solar System Explorer tools"
+      description: "Guides to rebuilding the Solar System Explorer catalogue, orbit data and textures, comparing orbits with JPL Horizons, and checking which bodies qualify for orbit outlines."
+  - scope:
       path: "tools/moon-orbit-fits/README.md"
     values:
       title: "Moon orbit fits"
