@@ -134,7 +134,7 @@ Opening `index.html` directly from disk works, but browsers block the sky map an
 | `tools/moon-orbit-fits/` | Rebuilds `data/moon-orbits.js` from JPL Horizons and checks it ([how to run](tools/moon-orbit-fits/README.md)) |
 | `tools/small-body-orbit-fits/` | Rebuilds `data/sb-orbits.js` from JPL Horizons and checks it ([how to run](tools/small-body-orbit-fits/README.md)) |
 | `tools/catalogue-menu/` | Rebuilds `data/catalogue.js` from the catalogue pages in `docs/catalogue/` ([how to run](tools/catalogue-menu/README.md)) |
-| `docs/` | Documentation and the per-object catalogue |
+| [`docs/`](docs/README.md) | Documentation and the per-object catalogue |
 | `icon.svg`, `favicon-32.png`, `apple-touch-icon.png` | App icon (browser tab and home-screen versions): an orbit, the Sun, and a planet with its own moon |
 | `social-card.png` | Preview image shown when the link is shared (Open Graph / Twitter card) |
 | `_config.yml`, `sitemap.xml` | Search-engine setup for GitHub Pages: page titles and descriptions, and the list of pages for Google Search Console |
