@@ -230,8 +230,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 .catCard[hidden],.catSec[hidden],.catPage[hidden]{display:none}
 @media(max-width:760px){#cat{grid-template-columns:minmax(0,1fr)}#catToc{display:none}#catHead .hint{display:none}#catMain{padding:4px 12px 40px}.catIntro canvas{display:none}}
 /* About opens above the scene and scrolls on short screens. */
-#aboutOpen{display:block;width:100%;min-height:44px;margin-top:12px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--accent);font:600 15px Jost,system-ui,sans-serif;text-align:left;cursor:pointer}
-#aboutOpen:hover{text-decoration:underline}
+#aboutOpen{display:block;width:fit-content;margin:8px auto 0;color:var(--accent);font-size:13px;font-weight:500;text-underline-offset:2px}
+#aboutOpen[hidden]{display:none}
 #about{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 35%,#131e33,var(--bg) 72%);color:var(--ink)}
 #about[open]{display:grid;grid-template-rows:auto 1fr}
 #aboutHead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--bg);font-weight:600}
@@ -242,10 +242,12 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 #aboutFacts{display:grid;gap:10px;margin:18px auto;padding:0;list-style:none;text-align:left}
 #aboutFacts li{border-top:1px solid var(--line);padding-top:10px;color:var(--mute)}
 #aboutFacts strong{color:var(--ink)}
+#aboutCredits{margin:0 0 12px;color:var(--mute);font-size:14px}
+#aboutCredits a{color:var(--accent)}
 #aboutContent nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-#aboutContent a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none}
+#aboutContent nav a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none}
 </style>
-<link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="mobile.css?v=compact-panels">
 </head>
 <body>
 <div id="splash"><div class="box">
@@ -289,7 +291,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 <div id="labels"></div>
 
 <div id="mobileTop" class="mobile-only">
- <img src="icon.svg" alt="Sol In Motion" width="24" height="24">
+ <button id="mAbout" class="btn ib" type="button" aria-label="About Sol In Motion" aria-haspopup="dialog" aria-controls="about" title="About"><img src="icon.svg" alt="" width="24" height="24"></button>
  <div id="mobileSearch"><div id="mobileResults" role="group" aria-label="Search results" hidden></div></div>
  <button id="mCatalogue" class="btn ib" type="button" aria-label="Open the catalogue" aria-haspopup="dialog" title="Catalogue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2.4-2-5.4-2.6-9-1.6v14c3.6-1 6.6-.4 9 1.6 2.4-2 5.4-2.6 9-1.6v-14c-3.6-1-6.6-.4-9 1.6Zm0 0v14"/></svg></button>
 </div>
@@ -301,11 +303,9 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 </div>
 <datalist id="names"></datalist><datalist id="findNames"></datalist>
 
-<aside id="panel" class="card">
+<aside id="panel" class="card" aria-label="Controls">
  <header>
   <h1>Sol In Motion</h1>
-  <h2 class="mobile-only">Controls</h2>
-  <button class="btn ib mDismiss mobile-only" type="button" aria-label="Close controls">×</button>
   <div class="hbtns">
    <button id="fsBtn" class="btn ib" title="Fullscreen mode (F)" aria-label="Fullscreen mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
    <button id="pmin" class="btn ib" aria-expanded="true" aria-controls="pbody" title="Collapse menu" aria-label="Collapse menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -370,7 +370,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <div class="seg seg3" id="skyRes"><button data-v="auto" aria-pressed="true">Auto</button><button data-v="4k" aria-pressed="false">4K</button><button data-v="8k" aria-pressed="false">8K</button></div>
   </details>
    <p class="hint">Drag to orbit, scroll or pinch to zoom, click a name to fly to it, double-click to hold it still. Keys: Space pause, ← → speed, R reverse, T trails, O orbit outlines, C catalogue, Enter hold selected still, Backspace back to the previous selection, / find, F fullscreen.</p>
-   <button id="aboutOpen" type="button" aria-haspopup="dialog" aria-controls="about">About</button>
+   <a id="aboutOpen" href="#about" aria-haspopup="dialog" aria-controls="about">About Sol In Motion</a>
  </div>
 </aside>
 
@@ -411,6 +411,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <li><strong>Spacecraft maps.</strong> See detailed surfaces where imagery is available. Object cards identify real photos, partial maps and painted illustrations.</li>
    <li><strong>Sources you can check.</strong> Object cards link to records such as JPL Horizons, the Small-Body Database and NASA fact sheets. The documentation explains the model's accuracy and limitations.</li>
   </ul>
+  <p id="aboutCredits">Author: Kauê Melo, <a href="https://github.com/kauemelo01/Solar-System-Explorer/blob/HEAD/LICENSE" target="_blank" rel="noopener">Licensed GNU v3</a></p>
   <nav aria-label="Kauê Melo's profiles">
    <a class="btn" href="https://github.com/kauemelo01" target="_blank" rel="noopener">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.68 7.68 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
@@ -430,8 +431,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  <button class="btn mobile-only" id="mSkyReturn" type="button">Return to selected body</button>
 </section>
 
-<footer id="timebar" class="card">
- <div class="mTimeHead mobile-only"><h2>Time controls</h2><button class="btn ib mDismiss mobile-only" type="button" aria-label="Close time controls">×</button></div>
+<footer id="timebar" class="card" aria-label="Time controls">
  <button class="btn ib" id="rev" aria-pressed="false" title="Reverse time (R)" aria-label="Reverse time"><svg viewBox="0 0 24 24"><path d="M11 6v12L2 12zM21 6v12l-9-6z"/></svg></button>
  <button class="btn ib" id="play" title="Pause (space)" aria-label="Pause"><svg viewBox="0 0 24 24" id="playIco"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
  <div class="spd"><input type="range" id="speed" min="0" max="10" step="1" value="5" aria-label="Simulation speed"><div class="spdrow"><output id="speedOut">1 month / s</output><span class="est" title="Outside 1800–2050 AD: positions are estimates (see the documentation’s Accuracy section)">Estimated positions</span></div></div>
@@ -1760,6 +1760,7 @@ function mobileViewport(){
 }
 function syncMobileLayout(){
  const on=mobileView.matches;
+ $('aboutOpen').hidden=on;
  if(document.body.classList.contains('mobile-ui')===on)return;
  document.body.classList.toggle('mobile-ui',on);
  setMobilePanel('');$('campos').style.height='';
@@ -1870,7 +1871,7 @@ function jumpTo(el,final){const t=Date.parse(el.value+'T00:00:00Z');if(isNaN(t))
 $('jump').onchange=e=>jumpTo(e.target,document.activeElement!==e.target);
 $('jump').onblur=e=>jumpTo(e.target,true);
 $('jump').onkeydown=e=>{if(e.key==='Enter')jumpTo(e.target,true)};
-const about=$('about'),aboutOpen=$('aboutOpen');
+const about=$('about'),aboutOpen=$('aboutOpen'),mobileAboutOpen=$('mAbout');
 async function loadAboutUpdated(){
  const row=$('aboutUpdated');
  if(!row.hidden)return;
@@ -1887,8 +1888,13 @@ async function loadAboutUpdated(){
   row.hidden=false;
  }catch{/* The sitemap date is optional, so leave it hidden if it cannot be read. */}
 }
-aboutOpen.onclick=()=>{about.showModal();loadAboutUpdated()};
-about.addEventListener('close',()=>aboutOpen.focus({preventScroll:true}));
+function openAbout(){about.showModal();loadAboutUpdated()}
+aboutOpen.onclick=e=>{e.preventDefault();openAbout()};
+mobileAboutOpen.onclick=openAbout;
+about.addEventListener('close',()=>{
+ const opener=mobileView.matches?mobileAboutOpen:aboutOpen;
+ opener.focus({preventScroll:true});
+});
 addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
  if(about.open)return;
@@ -1904,7 +1910,7 @@ addEventListener('keydown',e=>{
   if(!e.repeat&&!e.target.closest?.('button,a[href],summary')&&S.focus!==S.center){e.preventDefault();setCenter(S.focus)}
   return;
  }
- if(k===' '&&(e.target===aboutOpen||(mobileView.matches&&e.target.closest?.('button,summary,a'))))return;
+ if(mobileView.matches&&k===' '&&e.target.closest?.('button,summary,a'))return;
  if(k==='f'||k==='F'){setFS(!document.body.classList.contains('fs'));return}if(k==='Escape'&&document.body.classList.contains('fs')){setFS(false);return}
  if(k==='Escape'&&mobileView.matches&&document.body.dataset.mobilePanel){setMobilePanel('',true);return}
  if(k===' '){e.preventDefault();S.playing=!S.playing}else if(k==='ArrowRight')S.speed=Math.min(10,S.speed+1);else if(k==='ArrowLeft')S.speed=Math.max(0,S.speed-1);

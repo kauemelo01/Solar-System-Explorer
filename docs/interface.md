@@ -11,7 +11,7 @@ How Sol In Motion is laid out and used: the menu, the time bar, the cards, trail
 - **The time bar** (bottom centre): the date and the speed of time ([The time bar](#the-time-bar)).
 - **The camera position card** (bottom right on wide desktop screens, inside the object panel on phones): where the camera is ([The camera position card](#the-camera-position-card)).
 - **The Catalogue Menu** (full screen, opened from *Reference body*): every object with a picture and a short description ([The Catalogue Menu](#the-catalogue-menu)).
-- **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. It's the last item in the desktop menu and in **Controls** on phones. Use **✕** or `Esc` to return.
+- **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, use **About Sol In Motion** at the bottom of the menu. Use **✕** or `Esc` to return.
 
 On desktop screens at least 1300 px wide, the menu (360 px) runs the full height of the window, the time bar narrows to stay centred beside it, and the camera position card sits to its right. On narrower desktop screens the menu stops above the time bar.
 
@@ -56,7 +56,7 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 
 ## The menu
 
-Each section folds and unfolds when you select its heading. On desktop, the arrow button at the top collapses the menu and leaves **Find and fly to** visible. On a phone, **Controls** opens the sections from the dock and the search field stays in the top bar.
+Each section folds and unfolds when you select its heading. On desktop, the arrow button at the top collapses the menu and leaves **Find and fly to** visible. On a phone, tap **Controls** in the dock to open or close the panel. The search field stays in the top bar.
 
 - **Find and fly to…**: type any object's name to point the camera at it (the camera only: the body held still does not change). Stars, nebulae, galaxies and constellations can be found too.
 - **Reference body**: the **📖 Catalogue Menu** button, which opens the full-screen catalogue ([The Catalogue Menu](#the-catalogue-menu)), then the body held still, the centre of the frame: a button for the Sun, each planet and the Moon, or **Hold any other object still…** to type any other.
@@ -99,7 +99,7 @@ So that pictures are ready before they come into view, entries are drawn about t
 
 ## The time bar
 
-Play / pause, reverse, the speed slider (real time, then 1 hour, 6 hours, 1 day, 1 week, 1 month, 3 months, 1 year, 5, 20 and 100 years per second), the date and time (UTC), a date box to jump to any date, and **Today**. On phones, play / pause is on the dock and tapping the date opens the other time controls.
+Play / pause, reverse, the speed slider (real time, then 1 hour, 6 hours, 1 day, 1 week, 1 month, 3 months, 1 year, 5, 20 and 100 years per second), the date and time (UTC), a date box to jump to any date, and **Today**. On phones, play / pause is on the dock. Tap the date in the dock to open or close the time panel.
 
 - **Range:** 1 January 1000 AD to 1 January 3000 AD (UTC, Gregorian calendar). Playing stops at either end, and a date entered outside the range is moved to the nearest end.
 - **Outside 1800–2050 AD** the date turns amber and the app shows *Estimated positions*. On phones the note appears in the dock and the time panel. [Error and drift over time](sources.md#error-and-drift-over-time)

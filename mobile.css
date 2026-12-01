@@ -32,11 +32,11 @@ body.mobile-ui {
 
 .mobile-ui #mobileTop {
   top: var(--ui-top);
-  grid-template-columns: 24px minmax(0, 1fr) 44px;
-  gap: 8px;
-  padding: 4px 4px 4px 10px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 4px;
+  padding: 4px;
 }
-.mobile-ui #mobileTop img { border-radius: 6px; }
+.mobile-ui #mAbout img { border-radius: 6px; }
 .mobile-ui #find {
   margin: 0;
   padding: 0 9px;
@@ -91,7 +91,7 @@ body.mobile-ui {
   padding: 4px;
 }
 .mobile-ui #mobileDock .btn,
-.mobile-ui #mCatalogue { border-color: transparent; }
+.mobile-ui :is(#mAbout, #mCatalogue) { border-color: transparent; }
 .mobile-ui #mobileDock [aria-expanded="true"] {
   background: var(--hi);
   border-color: #83b1ff80;
@@ -156,24 +156,12 @@ body.mobile-ui {
   font-weight: 400;
   line-height: 1;
 }
-.mobile-ui :is(#panel header, .mTimeHead) h2 {
-  margin: 0;
-  font-weight: 600;
-  font-size: 20px;
-  line-height: 1.15;
-}
 .mobile-ui #panel { overflow: hidden; padding: 0; }
-.mobile-ui #panel header {
-  flex: none;
-  min-height: 0;
-  padding: 8px 12px 3px 14px;
-}
-.mobile-ui #panel header .mobile-only { display: revert; }
-.mobile-ui #panel header .mDismiss { display: grid; }
-.mobile-ui #panel header :is(h1, .hbtns),
+.mobile-ui #panel header,
 .mobile-ui #catMenuBtn { display: none; }
-.mobile-ui #pbody { min-height: 0; padding: 0 14px 14px; }
+.mobile-ui #pbody { min-height: 0; padding: 6px 14px 14px; }
 .mobile-ui details.sec { margin-top: 0; }
+.mobile-ui #referenceControls { border-top: 0; }
 .mobile-ui details.sec > summary { min-height: 46px; }
 .mobile-ui details.sec[open] { padding-bottom: 12px; }
 .mobile-ui #pbody .hint { display: none; }
@@ -217,11 +205,10 @@ body.mobile-ui {
 .mobile-ui #timebar {
   align-items: center;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "title title" "date reverse" "speed speed" "jump today";
+  grid-template-areas: "date reverse" "speed speed" "jump today";
   gap: 8px;
 }
 .mobile-ui #timebar.estm { border-color: var(--warn); }
-.mobile-ui .mTimeHead { grid-area: title; display: flex; align-items: center; }
 .mobile-ui #timebar #play,
 .mobile-ui #timebar .spdrow .est { display: none; }
 .mobile-ui #timebar #date { grid-area: date; margin: 0; text-align: left; font-size: 19px; }
