@@ -1,8 +1,8 @@
 [← Project README](https://github.com/kauemelo01/Solar-System-Explorer#readme) · [Open the app](https://kauemelo01.github.io/Solar-System-Explorer/)
 
-# Solar System Explorer: documentation
+# Sol In Motion: documentation
 
-This folder documents **every object** in Solar System Explorer: the values the app uses and the public NASA/JPL record each value comes from.
+This folder documents **every object** in Sol In Motion: the values the app uses and the public NASA/JPL record each value comes from.
 
 ## Object catalogue (544 solar-system objects, 7 ring systems + the sky)
 

@@ -2,7 +2,7 @@
 
 # The interface
 
-How Solar System Explorer is laid out and used: the menu, the time bar, the cards, trails, and the settings it remembers. Where every value comes from, and how accurate it is, is in [Sources, methodology and accuracy](sources.md).
+How Sol In Motion is laid out and used: the menu, the time bar, the cards, trails, and the settings it remembers. Where every value comes from, and how accurate it is, is in [Sources, methodology and accuracy](sources.md).
 
 ## Layout
 
@@ -11,6 +11,7 @@ How Solar System Explorer is laid out and used: the menu, the time bar, the card
 - **The time bar** (bottom centre): the date and the speed of time ([The time bar](#the-time-bar)).
 - **The camera position card** (bottom right on wide desktop screens, inside the object panel on phones): where the camera is ([The camera position card](#the-camera-position-card)).
 - **The Catalogue Menu** (full screen, opened from *Reference body*): every object with a picture and a short description ([The Catalogue Menu](#the-catalogue-menu)).
+- **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. It's the last item in the desktop menu and in **Controls** on phones. Use **✕** or `Esc` to return.
 
 On desktop screens at least 1300 px wide, the menu (360 px) runs the full height of the window, the time bar narrows to stay centred beside it, and the camera position card sits to its right. On narrower desktop screens the menu stops above the time bar.
 
@@ -38,7 +39,7 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 | Go back to the previously selected object | `Backspace` (repeat to go further back; bodies and sky objects alike) |
 | Read about an object | Select it. On a phone, tap its name in the dock to open the details. [The object card](#the-object-card) |
 
-**Keyboard shortcuts** (not while typing in a box, nor while the Catalogue Menu is open, where `Esc` closes it):
+**Keyboard shortcuts** are available in the main view when you aren't typing in a field. While the Catalogue Menu or About is open, use `Esc` to close it.
 
 | Key | Action |
 |---|---|

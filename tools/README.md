@@ -1,4 +1,4 @@
-# Solar System Explorer tools
+# Sol In Motion tools
 
 These scripts rebuild the catalogue, orbit data and textures, and check the orbit model. The app loads the committed outputs directly. Each tool's guide lists its dependencies and how to run it.
 
