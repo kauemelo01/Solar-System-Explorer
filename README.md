@@ -182,7 +182,7 @@ New celestial objects are announced every year; the rules for adding are in [Wha
   - Every published moon radius, from JPL or a cited publication; Cassini maps of Saturn's six icy moons and a new Callisto map.
   - Documentation checked against the app, with *What's included*, *What's not included*, and how each orbit model's error grows over time.
 - **Release 2** (tag `v2`, branch `release-2`): real spacecraft surface maps, Earth's clouds, the moons menu grouped by parent body, 22 more bodies and 7 ring systems, the *Images* panel, data corrected against NASA/JPL/IAU, and the documentation's *Known issues* and *Limitations* lists. To view it: `git switch release-2`.
-- **Release 1** (tag `v1`, branch `release-1`): the first published version, kept unchanged. To view it: `git switch release-1`. To view it: `git switch release-1`.
+- **Release 1** (tag `v1`, branch `release-1`): the first published version, kept unchanged. To view it: `git switch release-1`.
 
 ## License
 
