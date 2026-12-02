@@ -156,7 +156,8 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #focus .lk a{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;color:var(--accent);text-decoration:none;font-size:13px;white-space:nowrap}
 #focus .lk a:hover,#focus .lk a:focus-visible{background:var(--hi);border-color:var(--accent)}
 #focus dd a.src{color:var(--accent);text-decoration:none;font-size:12px}#focus dd a.src:hover,#focus dd a.src:focus-visible{text-decoration:underline}
-#timebar{left:50%;bottom:16px;transform:translateX(-50%);width:min(448px,calc(100% - 32px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:8px 10px}
+:root{--timebar-width:448px;--camera-card-width:284px}
+#timebar{left:50%;bottom:16px;transform:translateX(-50%);width:min(var(--timebar-width),calc(100% - 32px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:8px 10px}
 .timeTransport,.timeActions{display:flex;align-items:center;gap:4px}
 .timeTransport .ib{width:36px;height:38px;min-height:38px;color:var(--icon-blue)}
 #timebar #play{background:var(--hi);border-color:#8bb8ff55;color:var(--ink)}
@@ -171,21 +172,20 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #date{font-size:15px;font-weight:600}
 #clock{font-size:11px;color:var(--mute)}
 #today{min-height:42px;padding-inline:9px;color:var(--icon-blue)}
-.timeEstimate{display:none;grid-column:1/-1;color:var(--warn);font-size:12px;text-align:center}
+.timeEstimate{display:none;color:var(--warn);font-size:12px;line-height:1.2}
 #timebar.estm{border-color:var(--warn)}
 #timebar.estm #speed{accent-color:var(--warn)}
 #timebar.estm :is(#date,#dateControl svg){color:var(--warn)}
 #timebar.estm .timeEstimate{display:block}
-#dateDialog{width:min(320px,calc(100% - 24px));max-height:calc(100% - 24px);padding:12px;color:var(--ink);background:#0d1625}
+#dateDialog{width:min(280px,calc(100% - 24px));max-height:calc(100% - 24px);padding:10px;color:var(--ink);background:#0d1625;border-radius:14px}
 #dateDialog::backdrop{background:#03050a9c}
-#dateDialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-#dateDialog h2{margin:0;font-size:19px;font-weight:600}
-#dateDialog header .ib{font-size:22px}
-.dateFields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-#jump{width:100%;min-height:44px;padding:0 9px;font:16px Jost,sans-serif;color:var(--ink);background:#080e19;border:1px solid var(--line);border-radius:10px}
-.dateFields button{background:var(--hi);border-color:#8bb8ff55}
-.dateFields button:hover{background:#8bb8ff40}
-#dateRange{margin:6px 0 0;font-size:12px;color:var(--mute)}
+#dateTitle{margin:0 0 6px;font-size:14px;font-weight:500;color:var(--mute)}
+.dateFields{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:44px;gap:6px}
+.dateFields .ib svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#jump{width:100%;height:100%;min-height:0;margin:0;padding:0 9px;font:16px Jost,sans-serif;color:var(--ink);background:#080e19;border:1px solid var(--line);border-radius:10px}
+.dateFields :is(input,button):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dateFields button[type=submit]{background:var(--hi);border-color:#8bb8ff55}
+.dateFields button[type=submit]:hover{background:#8bb8ff40}
 /* start-up splash and early error messages (docs/interface.md#start-up) */
 #splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:var(--bg);text-align:center;transition:opacity .6s ease}
 #splash.gone{opacity:0;pointer-events:none}
@@ -205,15 +205,18 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #splash button{font:inherit;color:var(--ink);background:var(--hi);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
 #splash button:hover{border-color:var(--accent)}
 #splash a{color:var(--accent)}
-@media(min-width:601px){#panel h1{white-space:nowrap;min-width:0;overflow:hidden;flex:1 1 auto}#panel header{gap:4px;padding-right:8px;min-height:60px}body:not(.mobile-ui) #panel.min #pbody>:not(#find){display:none}body:not(.mobile-ui) #panel.min{max-height:none}}
+@media(min-width:681px){#panel h1{white-space:nowrap;min-width:0;overflow:hidden;flex:1 1 auto}#panel header{gap:4px;padding-right:8px;min-height:60px}body:not(.mobile-ui) #panel.min #pbody>:not(#find){display:none}body:not(.mobile-ui) #panel.min{max-height:none}}
 /* Wide screens have room for the sidebar to extend to the bottom beside the time bar. */
 @media(min-width:1300px){#panel{max-height:calc(100% - 32px)}}
 /* camera position: bottom right on wide screens, as wide as the object card (#focus) and as tall as the time bar (docs/interface.md#the-camera-position-card) */
-#campos{right:16px;bottom:16px;width:284px;box-sizing:border-box;display:none;grid-template-columns:minmax(0,1fr) auto auto;align-content:center;gap:2px 10px;padding:10px 14px;font-variant-numeric:tabular-nums}
+#campos{right:16px;bottom:16px;width:var(--camera-card-width);box-sizing:border-box;display:none;grid-template-columns:minmax(0,1fr) auto auto;align-content:center;gap:2px 10px;padding:10px 14px;font-variant-numeric:tabular-nums}
 #campos span{color:var(--mute);font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #campos b{font-weight:500;font-size:15px;line-height:1.3;white-space:nowrap}
-/* Leave 16 px between the right edge of the 448 px time bar and the 284 px camera card. */
-@media(min-width:1080px) and (min-height:540px){#campos{display:grid}}
+/* 780 px fits both cards with 16 px at each edge and between them. */
+@media(min-width:780px) and (min-height:540px){
+ body:not(.mobile-ui) #campos{display:grid}
+ body:not(.mobile-ui) #timebar{left:min(50%,calc(100% - var(--camera-card-width) - 32px - var(--timebar-width)/2))}
+}
 .hbtns{display:flex;align-items:center;gap:6px;flex:none}
 .hbtns .ib{color:var(--icon-blue)}
 #pmin svg{transition:transform .2s}#panel.min #pmin svg{transform:rotate(180deg)}
@@ -277,7 +280,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 #aboutContent nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #aboutContent nav a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none}
 </style>
-<link rel="stylesheet" href="mobile.css?v=compact-time-bar">
+<link rel="stylesheet" href="mobile.css?v=compact-time-panel">
 </head>
 <body>
 <div id="splash"><div class="box">
@@ -447,6 +450,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <li><strong>544 solar system objects.</strong> Explore planets, moons, asteroids, comets and more using orbital data from NASA and JPL. Seven ring systems are drawn at their true radii.</li>
    <li><strong>Spacecraft maps.</strong> See detailed surfaces where imagery is available. Object cards identify real photos, partial maps and painted illustrations.</li>
    <li><strong>Sources you can check.</strong> Object cards link to records such as JPL Horizons, the Small-Body Database and NASA fact sheets. The documentation explains the model's accuracy and limitations.</li>
+   <li><strong>Recommended setup.</strong> Sol In Motion is designed primarily for desktop. A mobile version is also available. For the best experience, use the desktop version on a 4K display.</li>
   </ul>
   <p id="aboutCredits">Author: Kauê Melo, <a href="https://github.com/kauemelo01/Solar-System-Explorer/blob/HEAD/LICENSE" target="_blank" rel="noopener">GPL-3.0 license</a></p>
   <nav aria-label="Kauê Melo's profiles">
@@ -476,6 +480,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  <div class="timeSpeed">
   <output id="speedOut" for="speed">1 month / s</output>
   <input type="range" id="speed" min="0" max="10" step="1" value="5" aria-label="Simulation speed">
+  <small class="timeEstimate" title="Outside 1800–2050 AD: positions are estimates (see the documentation’s Accuracy section)">Estimated positions</small>
  </div>
  <div class="timeActions">
   <button class="btn" id="dateControl" type="button" aria-label="Jump to date" aria-describedby="date clock" aria-haspopup="dialog" aria-controls="dateDialog" title="Jump to date">
@@ -484,16 +489,16 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
   </button>
   <button class="btn" id="today" type="button">Today</button>
  </div>
- <small class="timeEstimate" title="Outside 1800–2050 AD: positions are estimates (see the documentation’s Accuracy section)">Estimated positions</small>
 </footer>
 <dialog id="dateDialog" class="card" aria-labelledby="dateTitle">
+ <h2 id="dateTitle">Jump to date</h2>
  <form id="dateForm" method="dialog" novalidate>
-  <header><h2 id="dateTitle">Jump to date</h2><button class="btn ib" id="dateCancel" type="button" aria-label="Close date picker">×</button></header>
   <div class="dateFields">
    <input type="date" id="jump" min="1000-01-01" max="3000-01-01" required autofocus aria-label="Date (UTC)" aria-describedby="dateRange">
-   <button class="btn" type="submit">Jump</button>
+   <button class="btn ib" type="submit" aria-label="Jump to selected date" title="Jump to selected date"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+   <button class="btn ib" id="dateCancel" type="button" aria-label="Close date picker" title="Close date picker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
-  <p id="dateRange">1 Jan 1000 to 1 Jan 3000 · UTC</p>
+  <span id="dateRange" hidden>1 January 1000 to 1 January 3000 UTC</span>
  </form>
 </dialog>
 <aside id="campos" class="card" aria-label="Camera position">
@@ -516,7 +521,7 @@ const MOONS=[["Io","jupiter",421800,0.004,49.1,330.9,0.0,0.0,1.762732,268.1,64.5
 {
 window.__boot&&__boot.status('Building the solar system…');
 const $=id=>document.getElementById(id);
-const mobileView=matchMedia('(max-width:600px), (max-width:960px) and (max-height:540px), (hover:none) and (pointer:coarse) and (max-width:1024px)');
+const mobileView=matchMedia('(max-width:680px), (max-width:960px) and (max-height:540px), (hover:none) and (pointer:coarse) and (max-width:1024px)');
 if(typeof THREE==='undefined'){window.__boot&&__boot.fail('Part of the app could not be downloaded.','three.js (the 3D library) did not load');throw new Error('THREE missing')}
 const AU=149.5978707,KM=1e-6,DEG=Math.PI/180,TAU=Math.PI*2,CKMS=299792.458,OBL=23.4392911*DEG,J2000=2451545;
 /* Standish & Williams's Keplerian elements for the planets (JPL SSD), J2000 ecliptic: a (AU), e, I, L, long. peri., long. node (deg), then their rates per century.

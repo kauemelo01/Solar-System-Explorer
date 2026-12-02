@@ -6,14 +6,16 @@ How Sol In Motion is laid out and used: the menu, the time bar, the cards, trail
 
 ## Layout
 
+Sol In Motion is designed primarily for desktop. A mobile version is also available. For the best experience, use the desktop version on a 4K display.
+
 - **The menu** (left): every control, in folding sections ([The menu](#the-menu)).
 - **The object card** (top right): the selected body ([The object card](#the-object-card)), or the selected star, nebula, galaxy or constellation.
-- **The time bar** (bottom centre): the date and the speed of time ([The time bar](#the-time-bar)).
+- **The time bar** (along the bottom): the date and the speed of time ([The time bar](#the-time-bar)).
 - **The camera position card** (bottom right on wide desktop screens, inside the object panel on phones): where the camera is ([The camera position card](#the-camera-position-card)).
 - **Catalogue Menu** (full screen, opened with the book icon): every object with a picture and a short description ([Catalogue Menu](#catalogue-menu)).
 - **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, use **About Sol In Motion** at the bottom of the menu. Use **✕** or `Esc` to return.
 
-On desktop screens at least 1300 px wide, the menu (360 px) runs the full height of the window beside the centred time bar. On narrower desktop screens the menu stops above it. The camera position card can appear beside the time bar from 1080 px wide.
+On desktop screens at least 1300 px wide, the menu (360 px) runs the full height of the window beside the centred time bar. On narrower desktop screens the menu stops above it, and the time bar shifts left as needed to make room for the camera position card.
 
 On phones, **Find an object** and **Catalogue** are at the top. The bottom dock has **Play / pause**, the date, the selected object's name and **Controls**. Tap the date, the object name or the controls icon to open a panel. Only one panel opens at a time. It sits above the dock in portrait or to the right on wider landscape screens. The view shifts into the space next to the open panel, and you can still drag or pinch on the exposed scene.
 
@@ -102,7 +104,7 @@ The app prepares cards and section banners in small batches during startup, reus
 
 The time bar has play / pause, reverse and a speed slider (real time, then 1 hour, 6 hours, 1 day, 1 week, 1 month, 3 months, 1 year, 5, 20 and 100 years per second). On desktop, select the date to open the date picker. On phones, play / pause and the UTC date and time are on the dock. Tap the date in the dock to open the time panel, then tap its calendar icon.
 
-Choose or type a date and select **Jump** to go to midnight UTC on that day. **Today** in the time bar or panel returns to the current date and time.
+Choose or type a date and select the checkmark to go to midnight UTC on that day. **Today** in the time bar or panel returns to the current date and time.
 
 - **Range:** 1 January 1000 AD to 1 January 3000 AD (UTC, Gregorian calendar). Playing stops at either end, and a date entered outside the range is moved to the nearest end.
 - **Outside 1800–2050 AD** the date turns amber and the time bar or time panel shows *Estimated positions*. [Error and drift over time](sources.md#error-and-drift-over-time)
@@ -142,7 +144,7 @@ Some notes add a short detail: Earth "No city lights before 1950", Venus "Surfac
 
 ## The camera position card
 
-On desktop screens at least 1080 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it and as tall as the time bar, shows where the camera is:
+On desktop screens at least 780 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it and as tall as the time bar, shows where the camera is:
 
 - **From** the selected object (the one the camera looks at and orbits, named on the card): the camera's distance from it, in metres below 1 km, then in kilometres, megametres (Mm, 1,000 km) and gigametres (Gm, 1 million km) in steps of 1,000, and in AU from 1 AU (149.60 Gm); with two decimals, except for metres.
 - **Ecliptic latitude** (−90° to +90°): the camera's angle above or below the plane of the distance rings, which is the ecliptic (the plane of Earth's orbit) through the body held still. At 0° the camera is in that plane and the rings appear as a single horizontal line; positive values are on the side of the ecliptic north pole.

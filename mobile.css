@@ -200,17 +200,20 @@ body.mobile-ui {
 .mobile-ui #campos b { font-size: 14px; }
 
 .mobile-ui #timebar {
-  gap: 4px 8px;
+  column-gap: 8px;
+  height: var(--bar-height);
   max-width: 448px;
   margin-inline: auto;
-  padding: 6px 8px;
-  border-radius: 14px;
+  padding: 4px 8px;
+  border-radius: 16px;
 }
 .mobile-ui #timebar #play,
 .mobile-ui #timebar .timeReadout { display: none; }
 .mobile-ui #timebar :is(#rev, #dateControl, #today) { min-height: 44px; }
 .mobile-ui #timebar :is(#rev, #dateControl) { width: 44px; justify-content: center; padding: 0; }
 .mobile-ui #speed { min-height: 28px; }
+.mobile-ui #timebar.estm #speed { min-height: 20px; }
+.mobile-ui #timebar .timeEstimate { font-size: 10px; line-height: 1; white-space: nowrap; }
 
 .mobile-ui #cat { grid-template-columns: minmax(0, 1fr); }
 .mobile-ui :is(#catToc, #catHead .hint, .catIntro canvas) { display: none; }
