@@ -10,7 +10,7 @@ How Sol In Motion is laid out and used: the menu, the time bar, the cards, trail
 - **The object card** (top right): the selected body ([The object card](#the-object-card)), or the selected star, nebula, galaxy or constellation.
 - **The time bar** (bottom centre): the date and the speed of time ([The time bar](#the-time-bar)).
 - **The camera position card** (bottom right on wide desktop screens, inside the object panel on phones): where the camera is ([The camera position card](#the-camera-position-card)).
-- **The Catalogue Menu** (full screen, opened with the book icon): every object with a picture and a short description ([The Catalogue Menu](#the-catalogue-menu)).
+- **Catalogue Menu** (full screen, opened with the book icon): every object with a picture and a short description ([Catalogue Menu](#catalogue-menu)).
 - **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, use **About Sol In Motion** at the bottom of the menu. Use **✕** or `Esc` to return.
 
 On desktop screens at least 1300 px wide, the menu (360 px) runs the full height of the window, the time bar narrows to stay centred beside it, and the camera position card sits to its right. On narrower desktop screens the menu stops above the time bar.
@@ -33,7 +33,7 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 |---|---|
 | Rotate / zoom | Drag; scroll or pinch |
 | Fly to an object | Select its name in the scene or in **Find** (`/`). In the **Catalogue Menu**, tap its entry on a phone or double-click it on desktop. |
-| Browse every object | Press `C` or select the book icon next to **Fullscreen** on desktop or next to **Find an object** on a phone. [The Catalogue Menu](#the-catalogue-menu) |
+| Browse every object | Press `C` or select the book icon next to **Fullscreen** on desktop or next to **Find an object** on a phone. [Catalogue Menu](#catalogue-menu) |
 | **Make an object the centre** (hold it still) | Double-click it, pick it under *Reference body*, use the **Hold … still** button on its card, or press `Enter` for the selected one |
 | Look at a star, nebula, galaxy or constellation | Click its label to open its card, or type its name in **Find** (or double-click it in the **Catalogue Menu**) to turn the view towards it; a constellation has its boundary highlighted, and its figure shown unless *Figures* is off, even with the *Constellations* layer off. The card's **✕** goes back to the selected body |
 | Go back to the previously selected object | `Backspace` (repeat to go further back; bodies and sky objects alike) |
@@ -77,9 +77,9 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
   - **Realistic surface textures** (on by default): off, every body uses its painted texture, Saturn's rings the painted ring, the Earth shows no city lights, the surface notes on the cards are hidden, and no map files are downloaded; turning it back on reuses any maps already downloaded ([Surface maps](sources.md#surface-maps));
   - **Sky map detail**: **Auto** (8K on capable devices, otherwise 4K), **4K** or **8K**. Forcing 8K still falls back to 4K if the 8K file fails to load; the 8K option is disabled on devices whose graphics cannot show textures 8192 pixels wide. Each map is downloaded at most once per visit ([Sky map loading](#sky-map-loading)).
 
-## The Catalogue Menu
+## Catalogue Menu
 
-The book icon opens a full-screen page listing **every object in the app**: 703 entries, with a picture and a short description each. It sits next to **Fullscreen** on desktop and next to **Find an object** on a phone. The menu follows the [object catalogue](catalogue/) page by page and section by section, in the same order:
+The book icon opens a full-screen page listing **every object in the app**: 703 entries, with a picture and a short description each. It sits next to **Fullscreen** on desktop and next to **Find an object** on a phone. The menu follows the [object catalogue](README.md) page by page and section by section, in the same order:
 
 - **Pages:** the Sun, planets and the Moon; dwarf planets, asteroids, centaurs and comets; the moons of each planet, of Pluto, and of dwarf planets and asteroids; the ring systems; the sky (nebulae, clusters and galaxies, stars with known planets and named bright stars); and the 88 constellations (the 13 of the zodiac, then the other 75).
 - **Sections** are the catalogue's own groups, such as the moon families (Galilean, Himalia group, Norse group…). Each page and section has a short description and a picture made from a few of its members; a moon page's picture starts with its planet.

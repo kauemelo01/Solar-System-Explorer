@@ -49,7 +49,7 @@ Everything that does not fit the rule above, and why:
 - **Planets of other stars.** Their host stars are labelled, but the planets themselves are not drawn.
 - **Names for most stars.** All 9,096 catalogue stars are drawn, but only 30 have a name label; other bright stars, such as Adhara (ε Canis Majoris), are drawn without one.
 - **Fainter stars as individual objects.** Stars fainter than about magnitude 6.5 appear only in the Milky Way background image.
-- **Reference images in the sky.** The NASA images of nebulae, clusters and galaxies are linked from their cards and the catalogue, not drawn in the sky. The in-app [Catalogue Menu](interface.md#the-catalogue-menu) shows their thumbnails, loaded from NASA.
+- **Reference images in the sky.** The NASA images of nebulae, clusters and galaxies are linked from their cards and the catalogue, not drawn in the sky. The in-app [Catalogue Menu](interface.md#catalogue-menu) shows their thumbnails, loaded from NASA.
 
 ## Watchlist
 
@@ -263,7 +263,7 @@ The main asteroid belt, the Hilda asteroids, the Jupiter and Neptune trojans and
 - **Stars:** *Yale Bright Star Catalogue*, 5th revised ed. (D. Hoffleit & W. H. Warren Jr., 1991; CDS V/50), via the NASA HEASARC table `bsc5p` <https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html>. All 9,096 entries with a position and V magnitude are drawn; colour comes from B−V.
 - **Milky Way and faint stars:** NASA/Goddard Space Flight Center Scientific Visualization Studio, *Deep Star Maps* (2009) <https://svs.gsfc.nasa.gov/3895>. Plate carrée map in J2000 right ascension and declination, built from over 100 million stars in the Bright Star, Tycho-2 and UCAC3 catalogues. The app ships two sizes; see [Sky map loading](interface.md#sky-map-loading).
 - **Deep-sky positions:** CDS SIMBAD and the Sesame name resolver (J2000).
-- **Deep-sky reference images:** NASA Image and Video Library <https://images.nasa.gov/>, linked from each object's card and catalogue entry, and shown as a thumbnail (loaded from NASA, not copied) in the [Catalogue Menu](interface.md#the-catalogue-menu); not drawn in the sky (see [What's not included](#whats-not-included)). Credits are listed with each object in [the sky catalogue](catalogue/sky.md).
+- **Deep-sky reference images:** NASA Image and Video Library <https://images.nasa.gov/>, linked from each object's card and catalogue entry, and shown as a thumbnail (loaded from NASA, not copied) in the [Catalogue Menu](interface.md#catalogue-menu); not drawn in the sky (see [What's not included](#whats-not-included)). Credits are listed with each object in [the sky catalogue](catalogue/sky.md).
 - **Planet-hosting stars:** NASA Exoplanet Archive, `pscomppars` table <https://exoplanetarchive.ipac.caltech.edu/>.
 - **Star names:** IAU Working Group on Star Names.
 - **Constellations:** boundaries from Delporte (1930) via Roman (1987, CDS VI/42) and Davenhall & Leggett (1989, CDS VI/49), precessed from B1875 to J2000 (IAU 1976 model). Stick figures from NASA/Goddard SVS *Deep Star Maps* (figures after Sky & Telescope for the IAU). Off by default. How they were built and checked: [The 88 constellations](catalogue/constellations.md).

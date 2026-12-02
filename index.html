@@ -1549,7 +1549,7 @@ refFind.addEventListener('change',e=>{const o=findObj(e.target.value);if(o){setC
 $('find').addEventListener('change',e=>{if(mobileView.matches)return;const v=e.target.value.trim().toLowerCase();if(!v)return;let o=null,k=null;
  for(const f of[n=>n===v,n=>n.startsWith(v),n=>n.includes(v)]){o=OBJ.find(x=>f(x.name.toLowerCase()));if(o)break;k=SKY.find(x=>f(x.name.toLowerCase()));if(k)break}
  if(o)setFocus(o.id,true);else if(k){selectSky(k.id);turnTo(k)}else return;e.target.value='';e.target.blur()});
-/* ---------- Catalogue Menu (docs/interface.md#the-catalogue-menu) ----------
+/* ---------- Catalogue Menu (docs/interface.md#catalogue-menu) ----------
    A full-screen page with every object, in the pages and sections of docs/catalogue (data/catalogue.js, built by tools/catalogue-menu).
    Each entry has a picture and a short description written from the object's data. Pictures are drawn in the browser, never
    stored: a body as a lit globe from its own map in the app (real or painted), with its rings; small moons as shaded shapes in their

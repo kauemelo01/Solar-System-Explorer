@@ -1,6 +1,6 @@
 # Catalogue Menu
 
-`build.py` writes `data/catalogue.js`, the structure of the app's [Catalogue Menu](../../docs/interface.md#the-catalogue-menu): its pages, sections and objects, in the order of the catalogue pages in [`docs/catalogue/`](../../docs/catalogue/).
+`build.py` writes `data/catalogue.js`, the structure of the app's [Catalogue Menu](../../docs/interface.md#catalogue-menu): its pages, sections and objects, in the order of the catalogue pages in [`docs/catalogue/`](../../docs/catalogue/).
 
 ## What it reads and writes
 
