@@ -1010,16 +1010,88 @@ const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,240,
 
 /* small moons: one instanced mesh */
 const SMALL=OBJ.filter(o=>!o.major);
-const inst=new THREE.InstancedMesh(POT[1],new THREE.MeshLambertMaterial({color:0xffffff}),SMALL.length);inst.frustumCulled=false;scene.add(inst);
-SMALL.forEach((o,j)=>{o.j=j;inst.setColorAt(j,new THREE.Color(o.color))});
-const mtx=new THREE.Matrix4(),pv=new THREE.Vector3(),sv=new THREE.Vector3(),qI=new THREE.Quaternion();
+const bodyColors=OBJ.map(o=>new THREE.Color(o.color));
+const inst=new THREE.InstancedMesh(POT[1],new THREE.MeshLambertMaterial({color:0xffffff}),SMALL.length);
+inst.frustumCulled=false;
+inst.count=0;
+inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+inst.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(SMALL.length*3),3).setUsage(THREE.DynamicDrawUsage);
+scene.add(inst);
+const moonSlots=[],mtx=new THREE.Matrix4();
+
+// Only the occupied part of a batch needs to be sent to the GPU.
+function uploadPrefix(attribute,count){
+ if(!count)return;
+ attribute.updateRange.count=count*attribute.itemSize;
+ attribute.needsUpdate=true;
+}
+
+function updateSmallMoons(originMoved,jd){
+ let count=0,colorsChanged=false,matricesChanged=false;
+ for(const o of SMALL){
+  const show=shownMarker(o);
+  if(o.line){
+   o.line.visible=show;
+   if(show){o.line.position.set(-fv[0],-fv[1],-fv[2]);updateTrail(o,jd)}
+  }
+  if(!show)continue;
+  const slotChanged=moonSlots[count]!==o;
+  if(slotChanged){
+   moonSlots[count]=o;
+   inst.setColorAt(count,bodyColors[o.i]);
+   colorsChanged=true;
+  }
+  if(originMoved||slotChanged||count>=inst.count){
+   const r=dispR(o);
+   mtx.makeScale(r,r,r).setPosition(o.d[0]-fv[0],o.d[1]-fv[1],o.d[2]-fv[2]);
+   inst.setMatrixAt(count,mtx);
+   matricesChanged=true;
+  }
+  count++;
+ }
+ if(colorsChanged)uploadPrefix(inst.instanceColor,count);
+ if(matricesChanged)uploadPrefix(inst.instanceMatrix,count);
+ inst.count=count;
+ inst.visible=count>0;
+}
 
 /* markers: constant-size dots so true-scale bodies stay findable */
-function markerSet(list,px){const n=list.length,pos=new Float32Array(n*3),col=new Float32Array(n*4),g=new THREE.BufferGeometry();
- list.forEach((o,i)=>{const c=new THREE.Color(o.color);col.set([c.r,c.g,c.b,0],i*4)});
- g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,4));
- const pts=new THREE.Points(g,new THREE.PointsMaterial({size:px*PR,sizeAttenuation:false,vertexColors:true,map:dotTex,transparent:true,alphaTest:.4,depthWrite:false}));pts.frustumCulled=false;scene.add(pts);return{list,pos,col,g}}
+function markerSet(list,px){
+ const n=list.length,g=new THREE.BufferGeometry();
+ const positions=new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage);
+ const colors=new THREE.BufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage);
+ g.setAttribute('position',positions);
+ g.setAttribute('color',colors);
+ g.setDrawRange(0,0);
+ const pts=new THREE.Points(g,new THREE.PointsMaterial({size:px*PR,sizeAttenuation:false,vertexColors:true,map:dotTex,transparent:true,alphaTest:.4,depthWrite:false}));
+ pts.frustumCulled=false;
+ scene.add(pts);
+ return{list,positions,colors,pts,slots:[]};
+}
 const MK=[markerSet(OBJ.filter(o=>o.major&&o.cat!=='moon'),6),markerSet(OBJ.filter(o=>o.major&&o.cat==='moon'),5),markerSet(SMALL,3.5)];
+function updateMarkers(batch,originMoved){
+ const {list,positions,colors,pts,slots}=batch,g=pts.geometry;
+ let count=0,colorsChanged=false,positionsChanged=false;
+ for(const o of list){
+  if(!shownMarker(o))continue;
+  const slotChanged=slots[count]!==o;
+  if(slotChanged){
+   slots[count]=o;
+   const c=bodyColors[o.i];
+   colors.setXYZW(count,c.r,c.g,c.b,1);
+   colorsChanged=true;
+  }
+  if(originMoved||slotChanged||count>=g.drawRange.count){
+   positions.setXYZ(count,o.d[0]-fv[0],o.d[1]-fv[1],o.d[2]-fv[2]);
+   positionsChanged=true;
+  }
+  count++;
+ }
+ if(colorsChanged)uploadPrefix(colors,count);
+ if(positionsChanged)uploadPrefix(positions,count);
+ g.setDrawRange(0,count);
+ pts.visible=count>0;
+}
 
 /* ---------- the sky beyond the solar system (true J2000 positions) ---------- */
 const skyDir=(ra,dec,out)=>{ra*=DEG;dec*=DEG;const e=eqToEcl(Math.cos(dec)*Math.cos(ra),Math.cos(dec)*Math.sin(ra),Math.sin(dec));return(out||new THREE.Vector3()).set(e[0],e[2],-e[1])};
@@ -2109,17 +2181,28 @@ $('findNames').innerHTML=$('names').innerHTML+SKY.filter((o,i)=>SKY.findIndex(q=
 /* ---------- loop ---------- */
 let last=performance.now(),infoT=0;const tv=new THREE.Vector3();
 const PERF={js:0,gl:0};
+// A paused date can still change the drawing origin when the reference body changes or the camera flies to a new focus.
+const previousOrigin={jd:NaN,center:null,offset:[0,0,0]};
+let positionRevision=0;
 function frame(now){const t0=performance.now();const dt=Math.min(.1,(now-last)/1000);last=now;
  if(S.playing){S.jd+=S.dir*SPEEDS[S.speed][1]*dt;if(S.jd<JD_MIN||S.jd>JD_MAX){S.jd=Math.min(JD_MAX,Math.max(JD_MIN,S.jd));S.playing=false;renderUI()}}
  const jd=S.jd,C=byId[S.center];
  // positions: parents first (OBJ order guarantees it)
- for(const o of OBJ){o.need=o.orb!=='sat'||vis(o)||o.id===S.focus||o.id===fFrom;if(!o.need)continue;
-  if(o.orb==='sat'){o.h.set(o.par.h);addOffset(o.h,ell(o,jd,_s),1)}else helio(o,jd,o.h)}
+ for(const o of OBJ){o.need=o.orb!=='sat'||vis(o)||o.id===S.focus||o.id===fFrom;if(!o.need||o.positionJD===jd)continue;
+  if(o.orb==='sat'){o.h.set(o.par.h);addOffset(o.h,ell(o,jd,_s),1)}else helio(o,jd,o.h);
+  o.positionJD=jd}
  const ch=C.h;
  for(const o of OBJ){if(!o.need)continue;const x=o.h[0]-ch[0],y=o.h[1]-ch[1],z=o.h[2]-ch[2];
   o.d[0]=x;o.d[1]=z;o.d[2]=-y}
  if(fT<1)fT=Math.min(1,fT+dt/1.1);const e=fT<.5?4*fT**3:1-(-2*fT+2)**3/2,a=byId[fFrom].d,c=byId[S.focus].d;
  for(let i=0;i<3;i++)fv[i]=a[i]+(c[i]-a[i])*e;
+ const originMoved=jd!==previousOrigin.jd||C!==previousOrigin.center||fv.some((v,i)=>v!==previousOrigin.offset[i]);
+ if(originMoved){
+  previousOrigin.jd=jd;
+  previousOrigin.center=C;
+  for(let i=0;i<3;i++)previousOrigin.offset[i]=fv[i];
+  positionRevision++;
+ }
  // camera
  clampD();const kk=1-Math.exp(-dt*7);cam.dist=Math.exp(Math.log(cam.dist)+(Math.log(cam.distT)-Math.log(cam.dist))*kk);
  turnStep(dt);const sp=Math.sin(cam.phi);camera.position.set(cam.dist*sp*Math.sin(cam.theta),cam.dist*Math.cos(cam.phi),cam.dist*sp*Math.cos(cam.theta));camera.lookAt(0,0,0);
@@ -2136,21 +2219,18 @@ function frame(now){const t0=performance.now();const dt=Math.min(.1,(now-last)/1
   o.tg.scale.setScalar(dispR(o));o.mesh.rotation.y=o.pm?pmAngle(o,jd):((jd*24/o.rot)%1)*TAU;
   if(o.line){o.line.position.set(-fv[0],-fv[1],-fv[2]);updateTrail(o,jd)}
   if(o.tail)drawTails(o,jd,ch)}
- // small moons (instanced)
- for(const o of SMALL){const show=vis(o)&&moonOn(o);
-  if(show){pv.set(o.d[0]-fv[0],o.d[1]-fv[1],o.d[2]-fv[2]);const r=dispR(o);sv.set(r,r,r)}else{pv.set(0,0,0);sv.set(0,0,0)}
-  if(o.line){o.line.visible=show;if(show){o.line.position.set(-fv[0],-fv[1],-fv[2]);updateTrail(o,jd)}}
-  mtx.compose(pv,qI,sv);inst.setMatrixAt(o.j,mtx)}
- inst.instanceMatrix.needsUpdate=true;
- // markers
- for(const m of MK){m.list.forEach((o,i)=>{const s=shownMarker(o);m.col[i*4+3]=s?1:0;if(s){m.pos[i*3]=o.d[0]-fv[0];m.pos[i*3+1]=o.d[1]-fv[1];m.pos[i*3+2]=o.d[2]-fv[2]}});m.g.attributes.position.needsUpdate=true;m.g.attributes.color.needsUpdate=true}
+ updateSmallMoons(originMoved,jd);
+ for(const m of MK)updateMarkers(m,originMoved);
  // orbit outlines
  for(const k in OUT){const O=OUT[k],p=O.par,on=S.orbits&&MG.has(k)&&parOn(p)&&(LOD[p.id]||sysOf(byId[S.center])===p.id);O.ls.visible=on;
   if(on&&O.refresh&&(O.any?S.jd!==O.jd:Math.abs(S.jd-O.jd)>0.05&&now-O.t>250)){O.refresh(S.jd);O.jd=S.jd;O.t=now}   // close up: every frame
   if(on){const c=camera.position,E=O.Ec;E[0]=c.x-(p.d[0]-fv[0]);E[1]=c.y-(p.d[1]-fv[1]);E[2]=c.z-(p.d[2]-fv[2]);setEye(O.mat,E[0],E[1],E[2]);   // the camera in the planet's frame
    if(++O.cnt>=6){O.cnt=0;O.check()}if(O.dirty||O.any||O.moved){O.moved=0;O.draw()}}}
  updOrbits(jd,now);
- for(const k in FIELDS)if(S.cat[k])updateField(FIELDS[k],jd,ch,fv);
+ for(const k in FIELDS){
+  const F=FIELDS[k];
+  if(S.cat[k]&&F.positionRevision!==positionRevision){updateField(F,jd,ch,fv);F.positionRevision=positionRevision}
+ }
  earthNightFrame(jd);
  glow.scale.setScalar(dispR(sun)*7);sunLight.position.copy(sun.g.position);ringG.position.set(-fv[0],-fv[1],-fv[2]);
  const t1=performance.now();renderer.clear();renderer.render(starScene,starCam);renderer.clearDepth();renderer.render(scene,camera);const t2=performance.now();
