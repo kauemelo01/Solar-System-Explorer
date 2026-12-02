@@ -79,7 +79,7 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
 
 ## Catalogue Menu
 
-The book icon opens a full-screen page listing **every object in the app**: 703 entries, with a picture and a short description each. It sits next to **Fullscreen** on desktop and next to **Find an object** on a phone. The menu follows the [object catalogue](docs/catalogue) page by page and section by section, in the same order:
+The book icon opens a full-screen page listing **every object in the app**: 703 entries, with a picture and a short description each. It sits next to **Fullscreen** on desktop and next to **Find an object** on a phone. The menu follows the [object catalogue](catalogue) page by page and section by section, in the same order:
 
 - **Pages:** the Sun, planets and the Moon; dwarf planets, asteroids, centaurs and comets; the moons of each planet, of Pluto, and of dwarf planets and asteroids; the ring systems; the sky (nebulae, clusters and galaxies, stars with known planets and named bright stars); and the 88 constellations (the 13 of the zodiac, then the other 75).
 - **Sections** are the catalogue's own groups, such as the moon families (Galilean, Himalia group, Norse group…). Each page and section has a short description and a picture made from a few of its members; a moon page's picture starts with its planet.
