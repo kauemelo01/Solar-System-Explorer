@@ -72,8 +72,7 @@ body.mobile-ui {
 .mobile-ui #mobileResults button:is(:hover, :focus-visible) { background: var(--hi); }
 .mobile-ui #mobileResults p { margin: 8px 12px; color: var(--mute); }
 .mobile-ui #mCatalogue,
-.mobile-ui #mControls { color: #c3d8ff; }
-.mobile-ui #mCatalogue svg,
+.mobile-ui #mControls { color: var(--icon-blue); }
 .mobile-ui #mControls svg {
   width: 20px;
   height: 20px;
@@ -136,7 +135,6 @@ body.mobile-ui {
   padding: 12px 14px 14px;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
   background: rgba(9, 15, 26, .98);
   border: 1px solid var(--mobile-border);
   border-radius: 18px;
@@ -157,8 +155,7 @@ body.mobile-ui {
   line-height: 1;
 }
 .mobile-ui #panel { overflow: hidden; padding: 0; }
-.mobile-ui #panel header,
-.mobile-ui #catMenuBtn { display: none; }
+.mobile-ui #panel header { display: none; }
 .mobile-ui #pbody { min-height: 0; padding: 6px 14px 14px; }
 .mobile-ui details.sec { margin-top: 0; }
 .mobile-ui #referenceControls { border-top: 0; }

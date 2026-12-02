@@ -10,7 +10,7 @@ How Sol In Motion is laid out and used: the menu, the time bar, the cards, trail
 - **The object card** (top right): the selected body ([The object card](#the-object-card)), or the selected star, nebula, galaxy or constellation.
 - **The time bar** (bottom centre): the date and the speed of time ([The time bar](#the-time-bar)).
 - **The camera position card** (bottom right on wide desktop screens, inside the object panel on phones): where the camera is ([The camera position card](#the-camera-position-card)).
-- **The Catalogue Menu** (full screen, opened from *Reference body*): every object with a picture and a short description ([The Catalogue Menu](#the-catalogue-menu)).
+- **The Catalogue Menu** (full screen, opened with the book icon): every object with a picture and a short description ([The Catalogue Menu](#the-catalogue-menu)).
 - **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, use **About Sol In Motion** at the bottom of the menu. Use **✕** or `Esc` to return.
 
 On desktop screens at least 1300 px wide, the menu (360 px) runs the full height of the window, the time bar narrows to stay centred beside it, and the camera position card sits to its right. On narrower desktop screens the menu stops above the time bar.
@@ -21,7 +21,7 @@ On phones, **Find an object** and **Catalogue** are at the top. The bottom dock 
 
 ## Start-up
 
-While the app loads, a splash screen shows its name and what it is doing (*Loading…*, *Building the solar system…*, *Drawing the first frame…*, *Loading the sky map (8K resolution)…* or *Loading the sky map (4K resolution)…*). It disappears once the 3D view has been drawn with the sky map in place ([sky map loading](#sky-map-loading)), so the first view is complete. It does not wait for the sky map when the *Milky Way & faint stars* layer is off or the map cannot be downloaded, and waits at most 30 seconds after the first frame, after which the map appears whenever it arrives. If the app cannot start, the splash turns into an error message instead of leaving an empty view:
+While the app loads, a splash screen shows its name and what it is doing, such as drawing the first frame, loading the sky map or preparing Catalogue previews. The splash waits for the 3D view and sky map ([sky map loading](#sky-map-loading)) and gives local Catalogue previews up to four seconds from the first frame to finish. Any remaining previews continue in the background. The sky map is optional when the *Milky Way & faint stars* layer is off or the map cannot be downloaded. The splash closes at most 30 seconds after the first frame. If the app cannot start, the splash turns into an error message instead of leaving an empty view:
 
 - **When:** before the first frame is drawn, an error stops the app's start-up code; one of its scripts cannot be downloaded; the browser or device cannot show 3D graphics (WebGL); or no frame is drawn within 20 seconds (up to 60 seconds while the page is still downloading, as on a slow connection). Problems after the first frame, or a texture or font that fails to download, do not bring it back.
 - **What it shows:** a short explanation and the error itself, with **Reload**, **Reset saved settings and reload** (which clears the settings the app remembers on this device, in case one of them stops it from starting after an update) and a link to report the problem on GitHub, with the error and the browser's name filled in for review before sending.
@@ -33,7 +33,7 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 |---|---|
 | Rotate / zoom | Drag; scroll or pinch |
 | Fly to an object | Select its name in the scene or in **Find** (`/`). In the **Catalogue Menu**, tap its entry on a phone or double-click it on desktop. |
-| Browse every object | Press `C`, use the book icon next to **Find an object** on a phone, or use **📖 Catalogue Menu** under *Reference body* on desktop. [The Catalogue Menu](#the-catalogue-menu) |
+| Browse every object | Press `C` or select the book icon next to **Fullscreen** on desktop or next to **Find an object** on a phone. [The Catalogue Menu](#the-catalogue-menu) |
 | **Make an object the centre** (hold it still) | Double-click it, pick it under *Reference body*, use the **Hold … still** button on its card, or press `Enter` for the selected one |
 | Look at a star, nebula, galaxy or constellation | Click its label to open its card, or type its name in **Find** (or double-click it in the **Catalogue Menu**) to turn the view towards it; a constellation has its boundary highlighted, and its figure shown unless *Figures* is off, even with the *Constellations* layer off. The card's **✕** goes back to the selected body |
 | Go back to the previously selected object | `Backspace` (repeat to go further back; bodies and sky objects alike) |
@@ -59,7 +59,7 @@ While the app loads, a splash screen shows its name and what it is doing (*Loadi
 Each section folds and unfolds when you select its heading. On desktop, the arrow button at the top collapses the menu and leaves **Find and fly to** visible. On a phone, tap **Controls** in the dock to open or close the panel. The search field stays in the top bar.
 
 - **Find and fly to…**: type any object's name to point the camera at it (the camera only: the body held still does not change). Stars, nebulae, galaxies and constellations can be found too.
-- **Reference body**: the **📖 Catalogue Menu** button, which opens the full-screen catalogue ([The Catalogue Menu](#the-catalogue-menu)), then the body held still, the centre of the frame: a button for the Sun, each planet and the Moon, or **Hold any other object still…** to type any other.
+- **Reference body**: choose the body held still at the centre of the frame. Select the Sun, a planet or the Moon, or type a name in **Hold any body still...**, next to Neptune.
 - **Show**:
   - quick views: **Show everything** or **Planets only**;
   - **Moons**: **Major moons**, **All moons** or **No moons**, or open a planet, *Dwarf planets & candidates* or *Asteroids* and switch moon groups on one at a time (**All** / **None** per group). Switching on a moon of a dwarf planet or asteroid also shows its parent. A planet's moons appear only as you zoom towards it ([When moons appear](#when-moons-appear));
@@ -79,7 +79,7 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
 
 ## The Catalogue Menu
 
-The **📖 Catalogue Menu** button, the first under *Reference body*, opens a full-screen page listing **every object in the app**: 703 entries, with a picture and a short description each. It follows the [object catalogue](catalogue/) page by page and section by section, in the same order:
+The book icon opens a full-screen page listing **every object in the app**: 703 entries, with a picture and a short description each. It sits next to **Fullscreen** on desktop and next to **Find an object** on a phone. The menu follows the [object catalogue](catalogue/) page by page and section by section, in the same order:
 
 - **Pages:** the Sun, planets and the Moon; dwarf planets, asteroids, centaurs and comets; the moons of each planet, of Pluto, and of dwarf planets and asteroids; the ring systems; the sky (nebulae, clusters and galaxies, stars with known planets and named bright stars); and the 88 constellations (the 13 of the zodiac, then the other 75).
 - **Sections** are the catalogue's own groups, such as the moon families (Galilean, Himalia group, Norse group…). Each page and section has a short description and a picture made from a few of its members; a moon page's picture starts with its planet.
@@ -89,14 +89,14 @@ The **📖 Catalogue Menu** button, the first under *Reference body*, opens a fu
 
 **Descriptions** are written from the values the app uses: for a body its kind, radius (marked when it is an estimate), period and distance (from the Sun, from closest to farthest; for a moon, from its planet); for a ring system its extent; for sky objects the type, constellation, distance and apparent size, or the Bayer designation, magnitude and spectral type, or the number of known planets; for a constellation its area, size rank and, in the zodiac, the dates the Sun passes through it.
 
-**Pictures** are drawn in the browser while you browse; none are stored in the project:
+**Pictures** are drawn in the browser during startup:
 
 - **Bodies** as a lit globe from the same surface map the app uses on the body: its real map ([Surface maps](sources.md#surface-maps)) or, where it has none or *Realistic surface textures* is off, its painted texture; with its rings, at their true radii, if it has any. Bodies drawn as plain shapes in the app (most small moons) get a shaded, irregular shape in their own colour.
 - **Comets** illustrated when active, with a glowing coma, a narrow blue ion tail and a broader, curved dust tail.
 - **Stars, stars with planets and deep-sky objects** as a cut of NASA's star map centred on their position; a deep-sky object that has a NASA reference image shows that image's thumbnail from the [NASA Image and Video Library](https://images.nasa.gov/) instead.
 - **Constellations** as a cut of the star map with NASA's constellation figure drawn over it.
 
-So that pictures are ready before they come into view, entries are drawn about two screens ahead of the scroll position, and the rest a few at a time while the page is idle. A real surface map the app has not downloaded yet is downloaded (its smallest file) only when its entry is about to come into view, so opening the catalogue downloads no maps; scrolling through all of it downloads about 11 MB of them, each at most once per visit. The page's structure is built from the catalogue pages by [`tools/catalogue-menu/`](../tools/catalogue-menu/README.md).
+The app prepares cards and section banners in small batches during startup, reusing the surface textures and sky map loaded for the scene. If the menu opens before preparation is finished, entries near the screen are drawn first. NASA image thumbnails load separately and replace the local sky map previews as they arrive. The page's structure is built from the catalogue pages by [`tools/catalogue-menu/`](../tools/catalogue-menu/README.md).
 
 ## The time bar
 
