@@ -151,19 +151,21 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #focus .lk a:hover,#focus .lk a:focus-visible{background:var(--hi);border-color:var(--accent)}
 #focus dd a.src{color:var(--accent);text-decoration:none;font-size:12px}#focus dd a.src:hover,#focus dd a.src:focus-visible{text-decoration:underline}
 #timebar{left:50%;bottom:16px;transform:translateX(-50%);width:min(820px,calc(100% - 32px));display:flex;align-items:center;gap:10px;padding:10px 12px;flex-wrap:wrap}
-#date{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1;flex:0 0 auto;text-align:right;margin-right:auto}
+#date{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1;flex:none;text-align:right;margin-right:auto}
 #date small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:3px}
 /* the slider and the date form one group, centred between the play button and the date picker (auto margins take the spare space) */
 .spd{flex:1 1 150px;max-width:240px;display:flex;flex-direction:column;min-width:0;margin-left:auto}
 .spd output{font-size:13px}
-/* outside 1800-2050 positions are estimates: the time bar turns amber and a note shows (in the speed row on wide screens, after the clock on phones).
-   The note keeps its space when hidden, and the date box has a fixed width (fitDate), so the speed slider never changes length */
+/* The time bar turns amber outside 1800–2050. The estimate note keeps its space when hidden. */
 .spdrow{display:grid;grid-template-columns:auto 1fr;gap:8px;white-space:nowrap;align-items:baseline}
 .spdrow .est{text-align:center}
 .est{color:var(--warn);font-size:13px;visibility:hidden}
 #dsub .est{display:none}
 #timebar.estm{border-color:var(--warn)}#timebar.estm input[type=range]{accent-color:var(--warn)}#timebar.estm #date{color:var(--warn)}#timebar.estm .est{visibility:visible}
-#jump{font:15px Jost,sans-serif;background:#151b29;color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px;color-scheme:dark}
+.dateJump{display:flex;align-items:center;gap:10px;flex:none}
+#jump,#today{min-height:34px}
+#jump{font:13px Jost,sans-serif;background:#151b29;color:var(--ink);border:1px solid var(--line);border-radius:8px;width:120px;flex:none;padding:0 8px;color-scheme:dark}
+#today{font-size:12px;padding:0 9px}
 /* start-up splash: shown until the first frame is drawn, or turned into an error message (docs/interface.md#start-up) */
 #splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:var(--bg);text-align:center;transition:opacity .6s ease}
 #splash.gone{opacity:0;pointer-events:none}
@@ -204,7 +206,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 #cat{position:fixed;inset:0;z-index:900;display:none;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--bg);color:var(--ink);font-family:Jost,sans-serif}
 #cat.open{display:grid}
 #catHead{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
-#catHead h2{margin:0;font-size:20px;font-weight:600;flex:none}
+#catHead h2{display:flex;align-items:center;gap:7px;margin:0;font-size:20px;font-weight:600;flex:none}
+#catHead h2 svg{width:20px;height:20px;flex:none;color:#c3d8ff}
 #catFind{flex:1;max-width:340px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:400 15px Jost,sans-serif;padding:0 12px}
 #catHead .hint{color:var(--mute);font-size:13px;margin-left:auto}
 #catToc{overflow:auto;padding:12px 10px;border-right:1px solid var(--line);font-size:14px}
@@ -246,7 +249,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 #aboutContent nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #aboutContent nav a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none}
 </style>
-<link rel="stylesheet" href="mobile.css?v=compact-panels">
+<link rel="stylesheet" href="mobile.css?v=compact-date-picker">
 </head>
 <body>
 <div id="splash"><div class="box">
@@ -289,10 +292,15 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 <noscript><style>#splash{display:none}</style><p style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#e9edf5">Sol In Motion is an interactive 3D orrery of the solar system in which any body can be the centre. It needs JavaScript and WebGL. <a href="docs/" style="color:#8bb8ff">Read the documentation and object catalogue</a>.</p></noscript>
 <div id="labels"></div>
 
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <symbol id="catalogue-book" viewBox="0 0 24 24">
+  <path d="M12 6c-2.4-2-5.4-2.6-9-1.6v14c3.6-1 6.6-.4 9 1.6 2.4-2 5.4-2.6 9-1.6v-14c-3.6-1-6.6-.4-9 1.6Zm0 0v14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+ </symbol>
+</svg>
 <div id="mobileTop" class="mobile-only">
  <button id="mAbout" class="btn ib" type="button" aria-label="About Sol In Motion" aria-haspopup="dialog" aria-controls="about" title="About"><img src="icon.svg" alt="" width="24" height="24"></button>
  <div id="mobileSearch"><div id="mobileResults" role="group" aria-label="Search results" hidden></div></div>
- <button id="mCatalogue" class="btn ib" type="button" aria-label="Open the catalogue" aria-haspopup="dialog" title="Catalogue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2.4-2-5.4-2.6-9-1.6v14c3.6-1 6.6-.4 9 1.6 2.4-2 5.4-2.6 9-1.6v-14c-3.6-1-6.6-.4-9 1.6Zm0 0v14"/></svg></button>
+ <button id="mCatalogue" class="btn ib" type="button" aria-label="Open the catalogue" aria-haspopup="dialog" title="Catalogue"><svg aria-hidden="true"><use href="#catalogue-book"/></svg></button>
 </div>
 <div id="mobileDock" class="mobile-only" role="group" aria-label="Simulation controls">
  <button id="mPlay" class="btn ib" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" id="mPlayIco" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
@@ -390,8 +398,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  </dl>
  <button class="btn" id="hold">Hold this one still</button>
 </section>
-<section id="cat" role="dialog" aria-modal="true" aria-label="📖 The Catalogue Menu">
- <header id="catHead"><h2>📖 The Catalogue Menu</h2><input id="catFind" type="search" placeholder="Filter by name…" aria-label="Filter the catalogue by name" autocomplete="off"><span class="hint">Double-click an object to fly to it</span><button class="btn ib" id="catClose" title="Close (Esc)" aria-label="Close the catalogue">✕</button></header>
+<section id="cat" role="dialog" aria-modal="true" aria-labelledby="catTitle">
+ <header id="catHead"><h2 id="catTitle"><svg aria-hidden="true"><use href="#catalogue-book"/></svg>The Catalogue Menu</h2><input id="catFind" type="search" placeholder="Filter by name…" aria-label="Filter the catalogue by name" autocomplete="off"><span class="hint">Double-click an object to fly to it</span><button class="btn ib" id="catClose" title="Close (Esc)" aria-label="Close the catalogue">✕</button></header>
  <nav id="catToc" aria-label="Catalogue sections"></nav>
  <div id="catMain"></div>
 </section>
@@ -435,8 +443,10 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  <button class="btn ib" id="play" title="Pause (space)" aria-label="Pause"><svg viewBox="0 0 24 24" id="playIco"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
  <div class="spd"><input type="range" id="speed" min="0" max="10" step="1" value="5" aria-label="Simulation speed"><div class="spdrow"><output id="speedOut">1 month / s</output><span class="est" title="Outside 1800–2050 AD: positions are estimates (see the documentation’s Accuracy section)">Estimated positions</span></div></div>
  <div id="date">—<small id="dsub"><span id="clock">—</span><span class="est" title="Outside 1800–2050 AD: positions are estimates (see the documentation’s Accuracy section)"> · Estimated positions</span></small></div>
- <input type="date" id="jump" aria-label="Jump to date">
- <button class="btn" id="today">Today</button>
+ <div class="dateJump">
+  <input type="date" id="jump" aria-label="Jump to date">
+  <button class="btn" id="today">Today</button>
+ </div>
 </footer>
 <aside id="campos" class="card" aria-label="Camera position">
  <span id="cpFrom" title="Distance of the camera from the selected object">From the Sun</span><span title="Angle of the camera above or below the plane of the distance rings (the ecliptic): 0° in that plane, where the rings appear as one line">Ecliptic lat.</span><span title="Galactic latitude: 0° is the plane of the Milky Way's disk">Galactic lat.</span>
@@ -1512,7 +1522,8 @@ $('find').addEventListener('change',e=>{if(mobileView.matches)return;const v=e.t
    A full-screen page with every object, in the pages and sections of docs/catalogue (data/catalogue.js, built by tools/catalogue-menu).
    Each entry has a picture and a short description written from the object's data. Pictures are drawn while you browse, never
    stored: a body as a lit globe from its own map in the app (real or painted), with its rings; small moons as shaded shapes in their
-   colour; stars, nebulae and galaxies cut from the app's NASA star map (with NASA's own image for the deep-sky objects that have one);
+   colour; active comets with a glowing coma and two tails; stars, nebulae and galaxies cut from the app's NASA star map
+   (with NASA's own image for the deep-sky objects that have one);
    constellations from NASA's figure art over the star map. Entries near the screen are drawn first, and the rest a few at a time in
    idle moments, so pictures are ready before you scroll to them. Double-clicking an entry (or Enter) closes the page and flies there. */
 const CATD=window.CATALOGUE||[],CAT_PX=Math.round(72*Math.min(2,devicePixelRatio||1)),catEl=$('cat'),catMain=$('catMain');
@@ -1562,24 +1573,62 @@ function ringProfile(o){const R=RINGSYS[o.id];if(R){const lo=R.b[0][0],hi=R.b.fi
  const d=(real&&sampleImg(real,512,1))||sampleImg((o.ring.texPaint||(o.ring.texPaint=o.ring.paint())).image,512,1);
  const ri=74658/o.R,ro=136780/o.R;return{ri,ro,at:rho=>{if(!d)return null;const i=Math.min(511,Math.max(0,(rho-ri)/(ro-ri)*512|0))*4;return[d[i],d[i+1],d[i+2],d[i+3]/255]}}}
 function drawGlobe(cv,o){const smp=bodySample(o),rings=ringProfile(o);if(smp===undefined||rings===undefined)return false;const N=cv.width,g=cv.getContext('2d'),im=g.createImageData(N,N),D=im.data,c=N/2;
- const sun=o.id==='sun',comet=o.cat==='comet',lumpy=!o.mesh||(o.tex&&o.tex.p)||comet,h=cHash(o.id),p1=(h%628)/100,p2=((h>>8)%628)/100,base=new THREE.Color(o.color);
+ const sun=o.id==='sun',lumpy=!o.mesh||(o.tex&&o.tex.p),h=cHash(o.id),p1=(h%628)/100,p2=((h>>8)%628)/100,base=new THREE.Color(o.color);
  const tilt=(rings?24:10)*DEG,ct=Math.cos(tilt),st=Math.sin(tilt),Lx=-.55,Ly=.5,Lz=.67,ext=rings?Math.max(1,rings.ro):lumpy?1.15:1;
- const R=c*(comet?.42:.92)/ext,cx=comet?c*.62:c,ay=o.id==='haumea'?.62:1;
+ const R=c*.92/ext,ay=o.id==='haumea'?.62:1;
  const rr=t=>lumpy?1+.09*Math.sin(3*t+p1)+.05*Math.sin(5*t+p2):1;
- for(let py=0;py<N;py++)for(let px=0;px<N;px++){const x=(px+.5-cx)/R,y=(c-(py+.5))/R/ay,k=(py*N+px)*4,r2=x*x+y*y,rad=rr(Math.atan2(y,x)),q=Math.sqrt(r2);
+ for(let py=0;py<N;py++)for(let px=0;px<N;px++){const x=(px+.5-c)/R,y=(c-(py+.5))/R/ay,k=(py*N+px)*4,r2=x*x+y*y,rad=rr(Math.atan2(y,x)),q=Math.sqrt(r2);
   let col=null,a=0;
   if(q<rad){const nx=x/rad,ny=y/rad,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),by=ny*ct+nz*st,bz=-ny*st+nz*ct;
    let cr,cg,cb;if(smp.d){let u=(Math.atan2(nx,bz)/TAU+.5)%1,v=.5-Math.asin(Math.max(-1,Math.min(1,by)))/Math.PI;if(smp.flip){u=1-u;v=1-v}
     const i=((Math.min(255,v*256|0))*512+(Math.min(511,(u<0?u+1:u)*512|0)))*4;cr=smp.d[i];cg=smp.d[i+1];cb=smp.d[i+2]}
    else{const n=.85+.15*Math.sin(nx*9+p1)*Math.sin(ny*7+p2);cr=base.r*255*n;cg=base.g*255*n;cb=base.b*255*n}
-   const sh=sun?.55+.45*Math.sqrt(nz):.07+.93*Math.max(0,nx*Lx+ny*Ly+nz*Lz),f=comet?sh*.55:sh;col=[cr*f,cg*f,cb*f];a=Math.min(1,(rad-q)*R)}
+   const sh=sun?.55+.45*Math.sqrt(nz):.07+.93*Math.max(0,nx*Lx+ny*Ly+nz*Lz);col=[cr*sh,cg*sh,cb*sh];a=Math.min(1,(rad-q)*R)}
   if(rings){const X=x,Z=-y*ay/st,rho=Math.hypot(X,Z),tol=.6/R/Math.max(st,Math.abs(X)/(rho||1));if(rho>=rings.ri-tol&&rho<=rings.ro+tol){const rc=rings.at(rho,tol);
     if(rc&&(Z>0||!col)){const lit=Z>0?1:.85,ra=rc[3];col=col?[col[0]*(1-ra)+rc[0]*lit*ra,col[1]*(1-ra)+rc[1]*lit*ra,col[2]*(1-ra)+rc[2]*lit*ra]:[rc[0]*lit,rc[1]*lit,rc[2]*lit];a=col&&a?Math.max(a,ra):ra}}}
   if(col){D[k]=col[0];D[k+1]=col[1];D[k+2]=col[2];D[k+3]=a*255}}
  g.putImageData(im,0,0);
  if(sun){const gr=g.createRadialGradient(c,c,R*.9,c,c,c);gr.addColorStop(0,'rgba(255,200,110,.55)');gr.addColorStop(1,'rgba(255,170,60,0)');g.globalCompositeOperation='destination-over';g.fillStyle=gr;g.fillRect(0,0,N,N);g.globalCompositeOperation='source-over'}
- if(comet){g.globalCompositeOperation='lighter';const t=g.createLinearGradient(cx,0,N,0);t.addColorStop(0,'rgba(170,210,255,.55)');t.addColorStop(1,'rgba(170,210,255,0)');g.fillStyle=t;
-  g.beginPath();g.moveTo(cx,c-R*.5);g.lineTo(N,c-R*1.3);g.lineTo(N,c+R*.9);g.lineTo(cx,c+R*.5);g.fill();const cm=g.createRadialGradient(cx,c,0,cx,c,R*2.2);cm.addColorStop(0,'rgba(200,255,220,.5)');cm.addColorStop(1,'rgba(120,200,160,0)');g.fillStyle=cm;g.fillRect(0,0,N,N);g.globalCompositeOperation='source-over'}return true}
+ return true}
+// An active comet: a compact, greenish coma, a straight ion tail and a curved dust fan.
+// Vary the illustrative silhouette by object, with smooth falloff along and across each tail.
+function drawComet(cv,o){
+ const size=cv.width,g=cv.getContext('2d'),image=g.createImageData(size,size),pixels=image.data;
+ const seed=cHash(o.id),angle=(-30+seed%15)*DEG;
+ const cos=Math.cos(angle),sin=Math.sin(angle),phase=(seed>>>24)/256*TAU;
+ const dustLength=.60+((seed>>>8)&15)*.005,ionLength=.72+((seed>>>12)&15)*.004;
+ const curl=.15+((seed>>>16)&15)*.007;
+ const fade=x=>Math.exp(-x*x);
+ for(let py=0;py<size;py++)for(let px=0;px<size;px++){
+  const x=(px+.5)/size-.22,y=(py+.5)/size-.66;
+  const along=x*cos+y*sin,across=y*cos-x*sin;
+  const core=1.35*fade(along/.024)*fade(across/.024);
+  const coma=.42*fade((along+.009)/.095)*fade(across/.076);
+  const rise=Math.min(1,along/.055);
+  let dust=0,ion=0;
+  if(along>0&&along<dustLength){
+   const t=along/dustLength;
+   const band=(across-curl*t*t)/(.020+.115*t);
+   const rays=.74+.17*Math.cos(6*band+2*t+phase)+.09*Math.cos(13*band-4*t);
+   dust=.95*rise*(1-t)**1.35*fade(band*1.2)*rays;
+  }
+  if(along>0&&along<ionLength){
+   const t=along/ionLength;
+   const band=across/(.013+.022*t);
+   const filament=band+.7+.24*Math.sin(19*t+phase);
+   ion=.8*rise*(1-t)**1.3*(.73*fade(band*1.5)+.27*fade(filament*2.3));
+  }
+  const light=core+coma+dust+ion;
+  if(light<1/255)continue;
+  const p=(py*size+px)*4;
+  pixels[p]=(255*core+120*coma+255*dust+105*ion)/light;
+  pixels[p+1]=(252*core+227*coma+214*dust+177*ion)/light;
+  pixels[p+2]=(233*core+183*coma+157*dust+255*ion)/light;
+  pixels[p+3]=255*Math.min(1,light);
+ }
+ g.putImageData(image,0,0);
+ return true;
+}
 // the sky pictures: a cut of the NASA star map (and figure art for constellations), loaded when first needed
 const catSky={};
 function catSkyImg(){const t=skyTex['8k']||skyTex['4k'];if(t&&t.image)return t.image;if(catSky.img)return catSky.img.complete&&catSky.img.naturalWidth?catSky.img:null;
@@ -1594,7 +1643,9 @@ function drawSky(cv,k){const N=cv.width,g=cv.getContext('2d'),img=catSkyImg(),fi
  skyCut(g,img,k.ra,k.dec,k.k==='dso'?Math.min(40,Math.max(5,(k.size||30)/60*2.4)):8,N);
  if(k.k!=='dso'){g.strokeStyle='rgba(139,184,255,.75)';g.lineWidth=N/72;g.beginPath();g.arc(N/2,N/2,N*.14,0,TAU);g.stroke()}return true}
 function catDraw(card){if(card.done)return true;const id=card.id,o=byId[id.startsWith('ring:')?id.slice(5):id],k=skyById[id];
- card.done=o?drawGlobe(card.cv,o):k?drawSky(card.cv,k):true;if(!card.done)catWait.add(()=>catDraw(card));return card.done}
+ if(o)card.done=o.cat==='comet'?drawComet(card.cv,o):drawGlobe(card.cv,o);
+ else card.done=k?drawSky(card.cv,k):true;
+ if(!card.done)catWait.add(()=>catDraw(card));return card.done}
 // a section's picture: a few of its members side by side
 function catBanner(cv,cards){const W=cv.width,H=cv.height,n=Math.min(5,cards.length),pick=cards.slice(0,n);
  if(!pick.map(catDraw).every(Boolean))return catWait.add(()=>catBanner(cv,cards));const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);
@@ -1817,14 +1868,13 @@ $('pmin').onclick=()=>{setMin(!S.pmin);save()};setMin(!!S.pmin);
 // keep the menu title on one line at its full size when it fits; shrink it only as much as needed when it does not
 function fitTitle(){const h=$('panel').querySelector('h1');h.style.fontSize='';if(mobileView.matches)return;let f=22;while(h.scrollWidth>h.clientWidth+1&&f>15){f-=.5;h.style.fontSize=f+'px'}}
 fitTitle();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTitle);addEventListener('resize',fitTitle);
-// give the date box at least the width of the longest date it can show, so the speed slider does not change length as the date changes (wide screens only).
-// It is a minimum, not a fixed width, so the date can never spill over the date picker.
-function fitDate(){const d=$('date');d.style.minWidth='';if(mobileView.matches)return;const m=document.createElement('span'),cs=getComputedStyle(d);
+// Reserve enough space for the longest desktop date without changing how its text is laid out.
+function fitDate(){const d=$('date');d.style.width='';if(mobileView.matches)return;const m=document.createElement('span'),cs=getComputedStyle(d);
  m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font-variant-numeric:tabular-nums';
  m.style.fontFamily=cs.fontFamily;m.style.fontSize=cs.fontSize;m.style.fontWeight=cs.fontWeight;m.style.letterSpacing=cs.letterSpacing;document.body.appendChild(m);let w=0;
  for(let k=0;k<12;k++){m.textContent=new Date(Date.UTC(2888,k,28)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});w=Math.max(w,m.getBoundingClientRect().width)}
- m.remove();d.style.minWidth=Math.ceil(w+4)+'px'}
-fitDate();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitDate);addEventListener('resize',fitDate);
+ m.remove();d.style.width=Math.ceil(w+4)+'px'}
+fitDate();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitDate);
 // fullscreen mode: hides menus, cards and the time bar; also asks the browser for full screen when allowed
 let peekT=0;
 function setFS(on){if(mobileView.matches)setMobilePanel('');document.body.classList.toggle('fs',on);

@@ -86,7 +86,7 @@ body.mobile-ui {
 
 .mobile-ui #mobileDock {
   bottom: calc(var(--ui-bottom) + var(--mobile-keyboard));
-  grid-template-columns: 44px minmax(84px, auto) minmax(0, 1fr) 44px;
+  grid-template-columns: 44px 7rem minmax(0, 1fr) 44px;
   gap: 4px;
   padding: 4px;
 }
@@ -205,7 +205,7 @@ body.mobile-ui {
 .mobile-ui #timebar {
   align-items: center;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "date reverse" "speed speed" "jump today";
+  grid-template-areas: "date reverse" "speed speed" "jump jump";
   gap: 8px;
 }
 .mobile-ui #timebar.estm { border-color: var(--warn); }
@@ -215,8 +215,10 @@ body.mobile-ui {
 .mobile-ui #timebar #dsub { white-space: normal; }
 .mobile-ui #timebar #dsub .est { display: inline; }
 .mobile-ui #timebar #rev { grid-area: reverse; justify-self: end; }
-.mobile-ui #timebar #jump { grid-area: jump; width: 100%; font-size: 16px; }
-.mobile-ui #timebar #today { grid-area: today; }
+.mobile-ui #timebar .dateJump { grid-area: jump; gap: 8px; }
+.mobile-ui #timebar :is(#jump, #today) { min-height: 38px; }
+.mobile-ui #timebar #jump { width: 124px; font-size: 14px; }
+.mobile-ui #timebar #today { font-size: 13px; }
 .mobile-ui #timebar .spd { grid-area: speed; max-width: none; margin: 0; }
 .mobile-ui #timebar .spd output { padding-left: 2px; }
 .mobile-ui #timebar input[type="range"] { margin: 0; }

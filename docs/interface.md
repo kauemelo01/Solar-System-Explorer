@@ -91,7 +91,8 @@ The **📖 Catalogue Menu** button, the first under *Reference body*, opens a fu
 
 **Pictures** are drawn in the browser while you browse; none are stored in the project:
 
-- **Bodies** as a lit globe from the same surface map the app uses on the body: its real map ([Surface maps](sources.md#surface-maps)) or, where it has none or *Realistic surface textures* is off, its painted texture; with its rings, at their true radii, if it has any. Bodies drawn as plain shapes in the app (most small moons) get a shaded, irregular shape in their own colour; comets a small nucleus with a tail.
+- **Bodies** as a lit globe from the same surface map the app uses on the body: its real map ([Surface maps](sources.md#surface-maps)) or, where it has none or *Realistic surface textures* is off, its painted texture; with its rings, at their true radii, if it has any. Bodies drawn as plain shapes in the app (most small moons) get a shaded, irregular shape in their own colour.
+- **Comets** illustrated when active, with a glowing coma, a narrow blue ion tail and a broader, curved dust tail.
 - **Stars, stars with planets and deep-sky objects** as a cut of NASA's star map centred on their position; a deep-sky object that has a NASA reference image shows that image's thumbnail from the [NASA Image and Video Library](https://images.nasa.gov/) instead.
 - **Constellations** as a cut of the star map with NASA's constellation figure drawn over it.
 
