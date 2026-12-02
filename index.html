@@ -36,7 +36,7 @@
    PICTURE: the live 3D system itself, full bleed, with starfield
    COLOUR and TYPE: deep space ground, starlight ink, each body's own colour as its key; Jost
    LAYOUT: canvas full screen; controls top-left, focused body top-right, time bar at the foot.
-   On screens >= 1300 px the controls run to the bottom and the centred time bar narrows to clear them. Mobile layout is in mobile.css. */
+   On screens >= 1300 px the controls run to the bottom beside the compact time bar. Mobile layout is in mobile.css. */
 :root{color-scheme:dark;--bg:#03050a;--ink:#e9edf5;--mute:#98a3b8;--line:rgba(255,255,255,.1);--card:rgba(8,12,21,.8);--accent:#8bb8ff;--icon-blue:#c3d8ff;--warn:#ffb454;--hi:rgba(139,184,255,.16);--scroll-thumb:#5878a6;--scroll-track:#141e32;scrollbar-color:var(--scroll-thumb) var(--scroll-track)}
 *{box-sizing:border-box;min-width:0;scrollbar-width:thin}
 @supports not (scrollbar-color:auto){
@@ -156,22 +156,36 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #focus .lk a{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;color:var(--accent);text-decoration:none;font-size:13px;white-space:nowrap}
 #focus .lk a:hover,#focus .lk a:focus-visible{background:var(--hi);border-color:var(--accent)}
 #focus dd a.src{color:var(--accent);text-decoration:none;font-size:12px}#focus dd a.src:hover,#focus dd a.src:focus-visible{text-decoration:underline}
-#timebar{left:50%;bottom:16px;transform:translateX(-50%);width:min(820px,calc(100% - 32px));display:flex;align-items:center;gap:10px;padding:10px 12px;flex-wrap:wrap}
-#date{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1;flex:none;text-align:right;margin-right:auto}
-#date small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:3px}
-/* the slider and the date form one group, centred between the play button and the date picker (auto margins take the spare space) */
-.spd{flex:1 1 150px;max-width:240px;display:flex;flex-direction:column;min-width:0;margin-left:auto}
-.spd output{font-size:13px}
-/* The time bar turns amber outside 1800–2050. The estimate note keeps its space when hidden. */
-.spdrow{display:grid;grid-template-columns:auto 1fr;gap:8px;white-space:nowrap;align-items:baseline}
-.spdrow .est{text-align:center}
-.est{color:var(--warn);font-size:13px;visibility:hidden}
-#dsub .est{display:none}
-#timebar.estm{border-color:var(--warn)}#timebar.estm input[type=range]{accent-color:var(--warn)}#timebar.estm #date{color:var(--warn)}#timebar.estm .est{visibility:visible}
-.dateJump{display:flex;align-items:center;gap:10px;flex:none}
-#jump,#today{min-height:34px}
-#jump{font:13px Jost,sans-serif;background:#151b29;color:var(--ink);border:1px solid var(--line);border-radius:8px;width:120px;flex:none;padding:0 8px;color-scheme:dark}
-#today{font-size:12px;padding:0 9px}
+#timebar{left:50%;bottom:16px;transform:translateX(-50%);width:min(448px,calc(100% - 32px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:8px 10px}
+.timeTransport,.timeActions{display:flex;align-items:center;gap:4px}
+.timeTransport .ib{width:36px;height:38px;min-height:38px;color:var(--icon-blue)}
+#timebar #play{background:var(--hi);border-color:#8bb8ff55;color:var(--ink)}
+#timebar #play:hover{background:#8bb8ff40}
+.timeSpeed{display:grid;align-content:center}
+#speedOut{font-size:12px;line-height:1.15;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+#speed{margin:0;min-height:24px}
+#dateControl{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 9px;background:#8bb8ff0d}
+#dateControl:hover{background:var(--hi)}
+#dateControl svg{width:18px;height:18px;flex:none;color:var(--icon-blue)}
+.timeReadout{display:grid;gap:2px;inline-size:6.5rem;text-align:left;line-height:1.1;font-variant-numeric:tabular-nums}
+#date{font-size:15px;font-weight:600}
+#clock{font-size:11px;color:var(--mute)}
+#today{min-height:42px;padding-inline:9px;color:var(--icon-blue)}
+.timeEstimate{display:none;grid-column:1/-1;color:var(--warn);font-size:12px;text-align:center}
+#timebar.estm{border-color:var(--warn)}
+#timebar.estm #speed{accent-color:var(--warn)}
+#timebar.estm :is(#date,#dateControl svg){color:var(--warn)}
+#timebar.estm .timeEstimate{display:block}
+#dateDialog{width:min(320px,calc(100% - 24px));max-height:calc(100% - 24px);padding:12px;color:var(--ink);background:#0d1625}
+#dateDialog::backdrop{background:#03050a9c}
+#dateDialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#dateDialog h2{margin:0;font-size:19px;font-weight:600}
+#dateDialog header .ib{font-size:22px}
+.dateFields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#jump{width:100%;min-height:44px;padding:0 9px;font:16px Jost,sans-serif;color:var(--ink);background:#080e19;border:1px solid var(--line);border-radius:10px}
+.dateFields button{background:var(--hi);border-color:#8bb8ff55}
+.dateFields button:hover{background:#8bb8ff40}
+#dateRange{margin:6px 0 0;font-size:12px;color:var(--mute)}
 /* start-up splash and early error messages (docs/interface.md#start-up) */
 #splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:var(--bg);text-align:center;transition:opacity .6s ease}
 #splash.gone{opacity:0;pointer-events:none}
@@ -192,13 +206,14 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #splash button:hover{border-color:var(--accent)}
 #splash a{color:var(--accent)}
 @media(min-width:601px){#panel h1{white-space:nowrap;min-width:0;overflow:hidden;flex:1 1 auto}#panel header{gap:4px;padding-right:8px;min-height:60px}body:not(.mobile-ui) #panel.min #pbody>:not(#find){display:none}body:not(.mobile-ui) #panel.min{max-height:none}}
-/* wide screens: the panel runs to the bottom of the screen; the time bar stays centred and narrows so it clears the panel (16 px edge + 360 px panel + 16 px gap, mirrored on the right) */
-@media(min-width:1300px){#panel{max-height:calc(100% - 32px)}#timebar{width:min(820px,calc(100% - 784px))}}
+/* Wide screens have room for the sidebar to extend to the bottom beside the time bar. */
+@media(min-width:1300px){#panel{max-height:calc(100% - 32px)}}
 /* camera position: bottom right on wide screens, as wide as the object card (#focus) and as tall as the time bar (docs/interface.md#the-camera-position-card) */
-#campos{right:16px;bottom:16px;width:min(284px,calc((100% - min(820px,calc(100% - 784px)))/2 - 32px));box-sizing:border-box;display:none;grid-template-columns:minmax(0,1fr) auto auto;align-content:center;gap:2px 10px;padding:10px 14px;font-variant-numeric:tabular-nums}
+#campos{right:16px;bottom:16px;width:284px;box-sizing:border-box;display:none;grid-template-columns:minmax(0,1fr) auto auto;align-content:center;gap:2px 10px;padding:10px 14px;font-variant-numeric:tabular-nums}
 #campos span{color:var(--mute);font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #campos b{font-weight:500;font-size:15px;line-height:1.3;white-space:nowrap}
-@media(min-width:1300px){#campos{display:grid}}   /* after the base rule, so it wins */
+/* Leave 16 px between the right edge of the 448 px time bar and the 284 px camera card. */
+@media(min-width:1080px) and (min-height:540px){#campos{display:grid}}
 .hbtns{display:flex;align-items:center;gap:6px;flex:none}
 .hbtns .ib{color:var(--icon-blue)}
 #pmin svg{transition:transform .2s}#panel.min #pmin svg{transform:rotate(180deg)}
@@ -262,7 +277,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 #aboutContent nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #aboutContent nav a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none}
 </style>
-<link rel="stylesheet" href="mobile.css?v=shared-interface-styles">
+<link rel="stylesheet" href="mobile.css?v=compact-time-bar">
 </head>
 <body>
 <div id="splash"><div class="box">
@@ -317,7 +332,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 </div>
 <div id="mobileDock" class="mobile-only" role="group" aria-label="Simulation controls">
  <button id="mPlay" class="btn ib" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" id="mPlayIco" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
- <button id="mTime" class="btn mReadout" type="button" data-sheet="time" aria-label="Time controls" aria-expanded="false" aria-controls="timebar"><span id="mDate">—</span><small id="mClock">—</small></button>
+ <button id="mTime" class="btn mReadout" type="button" data-sheet="time" aria-label="Time controls" aria-describedby="mDate mClock" aria-expanded="false" aria-controls="timebar"><span id="mDate">—</span><small id="mClock">—</small></button>
  <button id="mObject" class="btn mReadout" type="button" data-sheet="object" aria-expanded="false" aria-controls="focus"><i aria-hidden="true"></i><span><b id="mObjectName">Sun</b><small id="mObjectHint">Reference body</small></span></button>
  <button id="mControls" class="btn ib" type="button" data-sheet="controls" aria-label="Controls" aria-expanded="false" aria-controls="panel" title="Controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3m4 0h9M4 12h9m4 0h3M4 18h3m4 0h9M7 4v4m10 2v4M7 16v4"/></svg></button>
 </div>
@@ -454,15 +469,33 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 </section>
 
 <footer id="timebar" class="card" aria-label="Time controls">
- <button class="btn ib" id="rev" aria-pressed="false" title="Reverse time (R)" aria-label="Reverse time"><svg viewBox="0 0 24 24"><path d="M11 6v12L2 12zM21 6v12l-9-6z"/></svg></button>
- <button class="btn ib" id="play" title="Pause (space)" aria-label="Pause"><svg viewBox="0 0 24 24" id="playIco"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
- <div class="spd"><input type="range" id="speed" min="0" max="10" step="1" value="5" aria-label="Simulation speed"><div class="spdrow"><output id="speedOut">1 month / s</output><span class="est" title="Outside 1800–2050 AD: positions are estimates (see the documentation’s Accuracy section)">Estimated positions</span></div></div>
- <div id="date">—<small id="dsub"><span id="clock">—</span><span class="est" title="Outside 1800–2050 AD: positions are estimates (see the documentation’s Accuracy section)"> · Estimated positions</span></small></div>
- <div class="dateJump">
-  <input type="date" id="jump" aria-label="Jump to date">
-  <button class="btn" id="today">Today</button>
+ <div class="timeTransport">
+  <button class="btn ib" id="rev" aria-pressed="false" title="Reverse time (R)" aria-label="Reverse time"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6v12L2 12zM21 6v12l-9-6z"/></svg></button>
+  <button class="btn ib" id="play" title="Pause (space)" aria-label="Pause"><svg viewBox="0 0 24 24" id="playIco" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
  </div>
+ <div class="timeSpeed">
+  <output id="speedOut" for="speed">1 month / s</output>
+  <input type="range" id="speed" min="0" max="10" step="1" value="5" aria-label="Simulation speed">
+ </div>
+ <div class="timeActions">
+  <button class="btn" id="dateControl" type="button" aria-label="Jump to date" aria-describedby="date clock" aria-haspopup="dialog" aria-controls="dateDialog" title="Jump to date">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4m9-4v4m-13 3h17"/></svg>
+   <span class="timeReadout"><span id="date">—</span><small id="clock">—</small></span>
+  </button>
+  <button class="btn" id="today" type="button">Today</button>
+ </div>
+ <small class="timeEstimate" title="Outside 1800–2050 AD: positions are estimates (see the documentation’s Accuracy section)">Estimated positions</small>
 </footer>
+<dialog id="dateDialog" class="card" aria-labelledby="dateTitle">
+ <form id="dateForm" method="dialog" novalidate>
+  <header><h2 id="dateTitle">Jump to date</h2><button class="btn ib" id="dateCancel" type="button" aria-label="Close date picker">×</button></header>
+  <div class="dateFields">
+   <input type="date" id="jump" min="1000-01-01" max="3000-01-01" required autofocus aria-label="Date (UTC)" aria-describedby="dateRange">
+   <button class="btn" type="submit">Jump</button>
+  </div>
+  <p id="dateRange">1 Jan 1000 to 1 Jan 3000 · UTC</p>
+ </form>
+</dialog>
 <aside id="campos" class="card" aria-label="Camera position">
  <span id="cpFrom" title="Distance of the camera from the selected object">From the Sun</span><span title="Angle of the camera above or below the plane of the distance rings (the ecliptic): 0° in that plane, where the rings appear as one line">Ecliptic lat.</span><span title="Galactic latitude: 0° is the plane of the Milky Way's disk">Galactic lat.</span>
  <b id="cpDist">—</b><b id="cpL">—</b><b id="cpB">—</b>
@@ -1893,22 +1926,19 @@ function renderCam(){const el=$('campos');if(!el||!el.getClientRects().length)re
  $('cpFrom').textContent='From '+byId[S.focus].name;$('cpDist').textContent=fmtCam(c.u);
  const sg=v=>{v=Math.abs(v)<.05?0:v;return(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'°'};$('cpL').textContent=sg(c.e);$('cpB').textContent=sg(c.b)}
 const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-const dateReadout=$('date'),dateText=dateReadout.firstChild,clockReadout=$('clock'),datePicker=$('jump'),timebar=$('timebar');
+const dateReadout=$('date'),clockReadout=$('clock'),timebar=$('timebar');
 const dockDate=$('mDate'),dockClock=$('mClock');
 let displayedDay;
 function renderTime(date,estimated){
  const stamp=date.toISOString(),day=stamp.slice(0,10),clock=stamp.slice(11,16)+' UTC';
- if(day!==displayedDay){displayedDay=day;dateText.nodeValue=dateFormat.format(date)}
+ if(day!==displayedDay){displayedDay=day;dateReadout.textContent=dateFormat.format(date)}
  if(clockReadout.textContent!==clock)clockReadout.textContent=clock;
  timebar.classList.toggle('estm',estimated);
  if(mobileView.matches){
-  const detail=estimated?'Estimated positions':clock;
-  if(dockDate.textContent!==dateText.nodeValue)dockDate.textContent=dateText.nodeValue;
-  if(dockClock.textContent!==detail)dockClock.textContent=detail;
+  if(dockDate.textContent!==dateReadout.textContent)dockDate.textContent=dateReadout.textContent;
+  if(dockClock.textContent!==clock)dockClock.textContent=clock;
   mobileDock.classList.toggle('estm',estimated);
  }
- // Keep the picker in sync without interrupting edits.
- if(document.activeElement!==datePicker&&datePicker.value!==day)datePicker.value=day;
 }
 function renderInfo(){renderCam();const f=byId[S.focus];helio(f,S.jd,_h);helio(byId[S.center],S.jd,_hc);
  const d=Math.hypot(_h[0]-_hc[0],_h[1]-_hc[1],_h[2]-_hc[2]),ds=Math.hypot(..._h);
@@ -2012,7 +2042,7 @@ mobileTabs.forEach(b=>b.onclick=()=>setMobilePanel(document.body.dataset.mobileP
 document.querySelectorAll('.mDismiss').forEach(b=>b.onclick=()=>setMobilePanel('',true));
 $('catMenuBtn').onclick=$('mCatalogue').onclick=openCat;
 $('mPlay').onclick=()=>$('play').click();$('mSkyReturn').onclick=clearSky;
-mobileView.addEventListener('change',()=>{syncMobileLayout();renderUI();renderInfo();fitTitle();fitDate()});
+mobileView.addEventListener('change',()=>{syncMobileLayout();renderUI();renderInfo();fitTitle()});
 window.visualViewport?.addEventListener('resize',mobileViewport);
 window.visualViewport?.addEventListener('scroll',mobileViewport);
 const mobilePanelSize=new ResizeObserver(frameMobileScene);
@@ -2023,18 +2053,6 @@ $('pmin').onclick=()=>{setMin(!S.pmin);save()};setMin(!!S.pmin);
 // keep the menu title on one line at its full size when it fits; shrink it only as much as needed when it does not
 function fitTitle(){const h=$('panel').querySelector('h1');h.style.fontSize='';if(mobileView.matches)return;let f=22;while(h.scrollWidth>h.clientWidth+1&&f>15){f-=.5;h.style.fontSize=f+'px'}}
 fitTitle();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTitle);addEventListener('resize',fitTitle);
-// Reserve enough space for the longest desktop date without changing how its text is laid out.
-function fitDate(){
- dateReadout.style.width='';if(mobileView.matches)return;
- const sample=document.createElement('span'),style=getComputedStyle(dateReadout);
- sample.style.cssText='position:absolute;visibility:hidden;width:max-content;white-space:pre;font-variant-numeric:tabular-nums';
- for(const property of ['fontFamily','fontSize','fontWeight','letterSpacing'])sample.style[property]=style[property];
- sample.textContent=Array.from({length:12},(_,month)=>dateFormat.format(Date.UTC(2888,month,28))).join('\n');
- document.body.appendChild(sample);
- const width=sample.getBoundingClientRect().width;
- sample.remove();dateReadout.style.width=Math.ceil(width+4)+'px';
-}
-fitDate();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitDate);
 // fullscreen mode: hides menus, cards and the time bar; also asks the browser for full screen when allowed
 let peekT=0;
 function setFS(on){if(mobileView.matches)setMobilePanel('');document.body.classList.toggle('fs',on);
@@ -2068,18 +2086,20 @@ $('hold').onclick=()=>setCenter(S.focus);
 $('speed').oninput=e=>{S.speed=+e.target.value;renderUI();syncTrails();save()};
 $('play').onclick=()=>{S.playing=!S.playing;renderUI()};
 $('rev').onclick=()=>{S.dir=-S.dir;renderUI()};
-$('today').onclick=()=>{S.jd=nowJD()};
-// supported dates: 1 Jan 1000 to 1 Jan 3000 (UTC). Playing stops at either end, and the date box keeps to the same range (docs/sources.md#accuracy)
-const JD_MIN=Date.UTC(1000,0,1)/864e5+2440587.5,JD_MAX=Date.UTC(3000,0,1)/864e5+2440587.5;
-datePicker.min='1000-01-01';datePicker.max='3000-01-01';
-// While the box has focus, a date outside the range is ignored rather than clamped: typing a year passes through partial values
-// (2500 is typed as 0002, 0025, 0250, 2500), and clamping those would rewrite the box mid-typing. On Enter or leaving the box it is clamped.
-function jumpTo(el,final){const t=Date.parse(el.value+'T00:00:00Z');if(isNaN(t))return;const jd=t/864e5+2440587.5;
- if(jd>=JD_MIN&&jd<=JD_MAX){S.jd=jd;return}if(!final)return;
- S.jd=Math.min(JD_MAX,Math.max(JD_MIN,jd));el.value=new Date((S.jd-2440587.5)*864e5).toISOString().slice(0,10)}
-datePicker.onchange=e=>jumpTo(e.target,document.activeElement!==e.target);
-datePicker.onblur=e=>jumpTo(e.target,true);
-datePicker.onkeydown=e=>{if(e.key==='Enter')jumpTo(e.target,true)};
+$('today').onclick=()=>{S.jd=nowJD();renderInfo()};
+const dateControl=$('dateControl'),dateDialog=$('dateDialog'),datePicker=$('jump');
+const JD_MIN=Date.parse(datePicker.min)/864e5+2440587.5,JD_MAX=Date.parse(datePicker.max)/864e5+2440587.5;
+dateControl.onclick=()=>{
+ datePicker.value=new Date((S.jd-2440587.5)*864e5).toISOString().slice(0,10);
+ dateDialog.showModal();
+};
+$('dateCancel').onclick=()=>dateDialog.close();
+$('dateForm').onsubmit=e=>{
+ const dateMs=datePicker.valueAsNumber;
+ if(!Number.isFinite(dateMs)){e.preventDefault();datePicker.reportValidity();return}
+ S.jd=Math.min(JD_MAX,Math.max(JD_MIN,dateMs/864e5+2440587.5));
+ renderInfo();
+};
 const about=$('about'),aboutOpen=$('aboutOpen'),mobileAboutOpen=$('mAbout');
 async function loadAboutUpdated(){
  const row=$('aboutUpdated');
@@ -2106,7 +2126,7 @@ about.addEventListener('close',()=>{
 });
 addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
- if(about.open)return;
+ if(about.open||dateDialog.open)return;
  if(catOpen){if(e.key==='Escape')closeCat();return}
  if(e.target.closest?.('input,select,textarea,[contenteditable]'))return;
  const k=e.key;
@@ -2119,7 +2139,7 @@ addEventListener('keydown',e=>{
   if(!e.repeat&&!e.target.closest?.('button,a[href],summary')&&S.focus!==S.center){e.preventDefault();setCenter(S.focus)}
   return;
  }
- if(mobileView.matches&&k===' '&&e.target.closest?.('button,summary,a'))return;
+ if(k===' '&&(e.target===dateControl||(mobileView.matches&&e.target.closest?.('button,summary,a'))))return;
  if(k==='f'||k==='F'){setFS(!document.body.classList.contains('fs'));return}if(k==='Escape'&&document.body.classList.contains('fs')){setFS(false);return}
  if(k==='Escape'&&mobileView.matches&&document.body.dataset.mobilePanel){setMobilePanel('',true);return}
  if(k===' '){e.preventDefault();S.playing=!S.playing}else if(k==='ArrowRight')S.speed=Math.min(10,S.speed+1);else if(k==='ArrowLeft')S.speed=Math.max(0,S.speed-1);
