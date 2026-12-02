@@ -15,7 +15,7 @@ Sol In Motion is designed primarily for desktop. A mobile version is also availa
 - **Catalogue Menu** (full screen, opened with the book icon): every object with a picture and a short description ([Catalogue Menu](#catalogue-menu)).
 - **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, use **About Sol In Motion** at the bottom of the menu. Use **✕** or `Esc` to return.
 
-On desktop screens at least 1300 px wide, the menu (360 px) runs the full height of the window beside the centred time bar. On narrower desktop screens the menu stops above it, and the time bar shifts left as needed to make room for the camera position card.
+On desktop screens at least 1280 px wide, the menu (360 px) runs the full height of the window beside the centred time bar. On narrower desktop screens the menu stops above it, and the time bar shifts left as needed to make room for the camera position card.
 
 On phones, **Find an object** and **Catalogue** are at the top. The bottom dock has **Play / pause**, the date, the selected object's name and **Controls**. Tap the date, the object name or the controls icon to open a panel. Only one panel opens at a time. It sits above the dock in portrait or to the right on wider landscape screens. The view shifts into the space next to the open panel, and you can still drag or pinch on the exposed scene.
 
@@ -33,7 +33,7 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 
 | Action | How |
 |---|---|
-| Rotate / zoom | Drag; scroll or pinch |
+| Rotate / zoom | Drag to rotate. Scroll or pinch to zoom. The maximum distance is 2,000 AU. |
 | Fly to an object | Select its name in the scene or in **Find** (`/`). In the **Catalogue Menu**, tap its entry on a phone or double-click it on desktop. |
 | Browse every object | Press `C` or select the book icon next to **Fullscreen** on desktop or next to **Find an object** on a phone. [Catalogue Menu](#catalogue-menu) |
 | **Make an object the centre** (hold it still) | Double-click it, pick it under *Reference body*, use the **Hold … still** button on its card, or press `Enter` for the selected one |
@@ -66,8 +66,8 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
   - quick views: **Show everything** or **Planets only**;
   - **Moons**: **Major moons**, **All moons** or **No moons**, or open a planet, *Dwarf planets & candidates* or *Asteroids* and switch moon groups on one at a time (**All** / **None** per group). Switching on a moon of a dwarf planet or asteroid also shows its parent. A planet's moons appear only as you zoom towards it ([When moons appear](#when-moons-appear));
   - **Small bodies**: **Dwarf planets**, **Candidates**, **Asteroids & centaurs**, **Comets**, or **All** / **None**;
-  - **Belts**: **Main asteroid belt**, **Hilda asteroids**, **Jupiter trojans**, **Neptune trojans**, **Kuiper belt** (statistical clouds, not catalogued objects; [Belts](sources.md#belts)), or **All** / **None**;
-  - **Orbit outlines**: **Moons** (on by default), **Planets**, **Dwarf planets**, **Candidates**, **Asteroids & centaurs** and **Comets** (off by default). An outline shows the orbit on the date shown and is redrawn as the date moves on. It appears for a body that is shown and is not the one held still, drawn faintly in the body's own colour (the moons' in pale blue).
+  - **Belts**: **Main asteroid belt**, **Hilda asteroids**, **Jupiter trojans**, **Neptune trojans**, **Kuiper belt** (statistical clouds, not catalogued objects; [Belts](sources.md#belts)), or **All** / **None**. Beyond 10 AU of camera zoom, the app draws fewer points to keep the view clear. The wider Neptune trojan and Kuiper belt clouds thin more gradually.
+  - **Orbit outlines**: **Moons** (on by default), **Planets**, **Dwarf planets**, **Candidates**, **Asteroids & centaurs** and **Comets** (off by default), or **All** / **None**. The link beside the heading explains how bodies are selected for outlines. An outline shows the orbit on the date shown and is redrawn as the date moves on. It appears for a body that is shown and is not the one held still, drawn faintly in the body's own colour (the moons' in pale blue).
     - **Which bodies:** every moon, and of the bodies that orbit the Sun only those whose orbit stays the same for decades: the planets and Pluto, all the dwarf planets and candidates, 16 asteroids and 2 comets ([Orbit outlines](sources.md#orbit-outlines), where the rule and the list are). The others, whose orbits planets reshape within a few decades (Apophis, Bennu, the Jupiter trojans, most comets) keep their trail, which shows the path they really took.
     - **Earth, Pluto, Orcus and Eris:** these outlines show the paths of the pairs' barycentres around the Sun. To see the offset up close, keep the Sun as the reference body, select a primary with **Find and fly to**, and turn on the outline for that group (**Dwarf planets** for Pluto and Eris, **Candidates** for Orcus). Patroclus and Menoetius also move around a [shared barycentre](sources.md#binary-system-barycentres). Patroclus's path is shown by its trail since its solar orbit changes too much for an outline.
     - **Moons:** each moon's orbit relative to its primary (the Moon's, its actual path over the month around the date).

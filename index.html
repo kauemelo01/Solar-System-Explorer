@@ -36,7 +36,7 @@
    PICTURE: the live 3D system itself, full bleed, with starfield
    COLOUR and TYPE: deep space ground, starlight ink, each body's own colour as its key; Jost
    LAYOUT: canvas full screen; controls top-left, focused body top-right, time bar at the foot.
-   On screens >= 1300 px the controls run to the bottom beside the compact time bar. Mobile layout is in mobile.css. */
+   On screens >= 1280 px the controls run to the bottom beside the compact time bar. Mobile layout is in mobile.css. */
 :root{color-scheme:dark;--bg:#03050a;--ink:#e9edf5;--mute:#98a3b8;--line:rgba(255,255,255,.1);--card:rgba(8,12,21,.8);--accent:#8bb8ff;--icon-blue:#c3d8ff;--warn:#ffb454;--hi:rgba(139,184,255,.16);--scroll-thumb:#5878a6;--scroll-track:#141e32;scrollbar-color:var(--scroll-thumb) var(--scroll-track)}
 *{box-sizing:border-box;min-width:0;scrollbar-width:thin}
 @supports not (scrollbar-color:auto){
@@ -68,6 +68,7 @@ details.sec>summary::after,details.mp>summary::after{content:"";width:8px;height
 details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
 h3{font-size:13px;font-weight:500;color:var(--mute);margin:12px 0 6px}
 h3 span{font-weight:400;opacity:.8}
+#olRule{color:var(--accent);text-underline-offset:2px}
 .sub{margin:0 0 8px;color:var(--mute);font-size:13px}
 .note{margin:6px 0 0;color:var(--mute);font-size:13px}
 .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -207,7 +208,7 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #splash a{color:var(--accent)}
 @media(min-width:681px){#panel h1{white-space:nowrap;min-width:0;overflow:hidden;flex:1 1 auto}#panel header{gap:4px;padding-right:8px;min-height:60px}body:not(.mobile-ui) #panel.min #pbody>:not(#find){display:none}body:not(.mobile-ui) #panel.min{max-height:none}}
 /* Wide screens have room for the sidebar to extend to the bottom beside the time bar. */
-@media(min-width:1300px){#panel{max-height:calc(100% - 32px)}}
+@media(min-width:1280px){#panel{max-height:calc(100% - 32px)}}
 /* camera position: bottom right on wide screens, as wide as the object card (#focus) and as tall as the time bar (docs/interface.md#the-camera-position-card) */
 #campos{right:16px;bottom:16px;width:var(--camera-card-width);box-sizing:border-box;display:none;grid-template-columns:minmax(0,1fr) auto auto;align-content:center;gap:2px 10px;padding:10px 14px;font-variant-numeric:tabular-nums}
 #campos span{color:var(--mute);font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -266,9 +267,11 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 #aboutOpen{display:block;width:fit-content;margin:8px auto 0;color:var(--accent);font-size:13px;font-weight:500;text-underline-offset:2px}
 #aboutOpen[hidden]{display:none}
 #about{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 35%,#131e33,var(--bg) 72%);color:var(--ink)}
-#about[open]{display:grid;grid-template-rows:auto 1fr}
-#aboutHead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--bg);font-weight:600}
-#aboutContent{place-self:center;max-width:38rem;padding:clamp(16px,5vmin,40px) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center}
+#about[open]{display:grid}
+#aboutClose{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:1}
+#aboutClose .btn{background:var(--bg)}
+#aboutClose .btn:hover{border-color:var(--accent)}
+#aboutContent{place-self:start center;max-width:38rem;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center}
 #aboutContent img{display:block;width:clamp(64px,14vmin,96px);height:auto;margin:0 auto 12px}
 #aboutTitle{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.1}
 #aboutUpdated{margin:8px 0 0;color:var(--mute);font-size:14px}
@@ -370,14 +373,17 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <h3>Belts <span>· illustrative distributions</span></h3>
    <div class="qrow"><button class="g q" data-bulk="belts-all">All</button><button class="g q" data-bulk="belts-none">None</button></div>
    <div id="beltUI"></div>
-   <h3>Orbit outlines</h3>
+   <h3>Orbit outlines <span>· see <a id="olRule" target="_blank" rel="noopener">bodies criteria and selection</a></span></h3>
+   <div class="qrow" role="group" aria-label="Orbit outlines">
+    <button class="g q" id="outlinesAll" type="button">All</button>
+    <button class="g q" id="outlinesNone" type="button">None</button>
+   </div>
    <label class="sw"><input type="checkbox" id="orbits" checked> Moons</label>
    <label class="sw"><input type="checkbox" data-ol="p"> Planets</label>
    <label class="sw"><input type="checkbox" data-ol="dwarf"> Dwarf planets</label>
    <label class="sw"><input type="checkbox" data-ol="candidate"> Candidates</label>
    <label class="sw"><input type="checkbox" data-ol="asteroid"> Asteroids &amp; centaurs</label>
    <label class="sw"><input type="checkbox" data-ol="comet"> Comets</label>
-   <p class="note">See <a id="olRule" target="_blank" rel="noopener">bodies criteria and selection</a></p>
   </details>
   <details class="sec" open><summary>Beyond the solar system</summary>
    <p class="sub">Real stars, the Milky Way and famous objects at their true positions in the sky.</p>
@@ -437,10 +443,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  <div id="catMain"></div>
 </section>
 <dialog id="about" aria-labelledby="aboutTitle">
- <header id="aboutHead">
-  <span>About</span>
-  <form method="dialog"><button class="btn ib" autofocus title="Close (Esc)" aria-label="Close About">✕</button></form>
- </header>
+ <form id="aboutClose" method="dialog"><button class="btn ib" autofocus title="Close (Esc)" aria-label="Close About">✕</button></form>
  <div id="aboutContent">
   <img src="icon.svg" alt="" width="96" height="96">
   <h2 id="aboutTitle">Sol In Motion</h2>
@@ -1324,9 +1327,12 @@ function outFill(O,draw){for(;;){let n=0;const G=O.G,cap=G.cap,seg2=(ax,ay,az,bx
  O.refresh(J2000);O.ls=new THREE.LineSegments(O.G.g,O.mat);O.ls.frustumCulled=false;O.ls.visible=false;scene.add(O.ls);O.draw();OUT['earth:main']=O}
 
 /* illustrative belts */
-function makeField(n,seed,color,gen){const R=rng(seed),F={n,a:new Float32Array(n),e:new Float32Array(n),M0:new Float32Array(n),nn:new Float32Array(n),P:new Float32Array(n*3),Q:new Float32Array(n*3)};
+const BELT_FULL_DETAIL_AU=10;
+function makeField(n,seed,color,gen,detailFalloffAU=10){const R=rng(seed),F={n,detailFalloffAU,positionCount:0,a:new Float32Array(n),e:new Float32Array(n),M0:new Float32Array(n),nn:new Float32Array(n),P:new Float32Array(n*3),Q:new Float32Array(n*3)};
  for(let i=0;i<n;i++){const o=gen(R);F.a[i]=o.a*AU;F.e[i]=o.e;F.M0[i]=o.M*DEG;F.nn[i]=(o.n||0.9856076686/Math.pow(o.a,1.5))*DEG;const[P,Q]=PQ(o.om,o.i,o.w);F.P.set(P,i*3);F.Q.set(Q.map(x=>x*Math.sqrt(1-o.e*o.e)),i*3)}
- F.pos=new Float32Array(n*3);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(F.pos,3));
+ F.pos=new Float32Array(n*3);const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(F.pos,3).setUsage(THREE.DynamicDrawUsage));
+ g.setDrawRange(0,0);
  F.pts=new THREE.Points(g,new THREE.PointsMaterial({color,size:1.7*PR,sizeAttenuation:false,map:dotTex,transparent:true,opacity:.7,depthWrite:false}));F.pts.frustumCulled=false;F.pts.visible=false;scene.add(F.pts);F.g=g;return F}
 const ray=(R,s)=>s*Math.sqrt(-2*Math.log(1-R()*.999));
 // rejection sampling of an (unnormalised) density f on [lo, hi]
@@ -1342,13 +1348,24 @@ const FIELDS={
   return{a:3.9705,e:Math.hypot(ex,ey),i:Math.asin(si)/DEG,om,w:vp-om,M:lam-vp,n:1.5*0.0830853}}),
  // Neptune trojans at L4 and L5: libration amplitude Rayleigh 15°, e Rayleigh 0.045, i sin(i) × Gaussian 14° (Lin et al. 2021, Icarus 361, 114391, OSSOS)
  ntrojans:makeField(800,13,0x86a9cf,R=>{const lam=-55.12003+(R()<.5?60:-60)+ray(R,15)*Math.sin(R()*TAU),om=R()*360,w=R()*360;let i;do{i=ray(R,14)}while(R()>Math.sin(i*DEG)/(i*DEG));
-  return{a:30.06992,e:ray(R,.045),i,om,w,M:lam-om-w,n:0.00598110}}),
- kuiper:makeField(3500,9,0x8fb0d6,R=>{const t=R();if(t<.25)return{a:39.4+(R()-.5)*.6,e:.1+R()*.2,i:ray(R,10),om:R()*360,w:R()*360,M:R()*360};const hot=R()<.4;return{a:42+R()*6,e:ray(R,.05),i:hot?ray(R,14):ray(R,2),om:R()*360,w:R()*360,M:R()*360}})};
-function updateField(F,jd,ch,fv){const dt=jd-J2000,p=F.pos;
- for(let i=0;i<F.n;i++){const e=F.e[i],M=wrapPi(F.M0[i]+F.nn[i]*dt);let E=M+e*Math.sin(M);E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  return{a:30.06992,e:ray(R,.045),i,om,w,M:lam-om-w,n:0.00598110}},40),
+ kuiper:makeField(3500,9,0x8fb0d6,R=>{const t=R();if(t<.25)return{a:39.4+(R()-.5)*.6,e:.1+R()*.2,i:ray(R,10),om:R()*360,w:R()*360,M:R()*360};const hot=R()<.4;return{a:42+R()*6,e:ray(R,.05),i:hot?ray(R,14):ray(R,2),om:R()*360,w:R()*360,M:R()*360}},40)};
+function updateField(F,jd,ch,fv,zoomBeyondDetail,revision){
+ // Keep a stable subset as zoom changes. The larger outer clouds thin more gradually.
+ const scale=F.detailFalloffAU/(F.detailFalloffAU+zoomBeyondDetail);
+ const count=Math.round(F.n*scale*scale);
+ if(count!==F.g.drawRange.count)F.g.setDrawRange(0,count);
+ // At a paused date and fixed origin, zooming in only needs to fill newly visible points.
+ const start=F.positionRevision===revision?F.positionCount:0;
+ if(start>=count)return;
+ const dt=jd-J2000,p=F.pos;
+ for(let i=start;i<count;i++){const e=F.e[i],M=wrapPi(F.M0[i]+F.nn[i]*dt);let E=M+e*Math.sin(M);E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
   const a=F.a[i],c=a*(Math.cos(E)-e),s=a*Math.sin(E),j=i*3;let x=F.P[j]*c+F.Q[j]*s-ch[0],y=F.P[j+1]*c+F.Q[j+1]*s-ch[1],z=F.P[j+2]*c+F.Q[j+2]*s-ch[2];
   p[j]=x-fv[0];p[j+1]=z-fv[1];p[j+2]=-y-fv[2]}
- F.g.attributes.position.needsUpdate=true}
+ uploadPrefix(F.g.attributes.position,count);
+ F.positionRevision=revision;
+ F.positionCount=count;
+}
 
 /* ---------- trails (analytic history, shifted incrementally) ---------- */
 const trailMat=precMat({r:1,g:1,b:1},1),EYE=[0,0,0];
@@ -1528,10 +1545,13 @@ function updOrbits(jd,now){const sun=byId.sun;
 
 /* ---------- camera ---------- */
 const cam={theta:.7,phi:1.05,dist:1,distT:1};
+const MAX_ZOOM_DISTANCE=2000*AU;
 const fitDist=au=>au*AU/Math.tan(25*DEG)*1.25/(mobileView.matches?Math.min(1,innerWidth/innerHeight):1);
-const minD=()=>Math.max(dispR(byId[S.focus])*1.3,2e-6),maxD=()=>fitDist(1500);
-const clampD=()=>{cam.distT=Math.min(maxD(),Math.max(minD(),cam.distT))};
-cam.dist=cam.distT=fitDist(S.center==='sun'?1.9:3);
+const minD=()=>Math.max(dispR(byId[S.focus])*1.3,2e-6);
+const clampD=()=>{cam.distT=Math.min(MAX_ZOOM_DISTANCE,Math.max(minD(),cam.distT))};
+cam.distT=fitDist(S.center==='sun'?1.9:3);
+clampD();
+cam.dist=cam.distT;
 const ptrs=new Map();let downAt=null,moved=0,pinch=0;
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){downAt={x:e.clientX,y:e.clientY};moved=0}canvas.classList.add('drag')});
 canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
@@ -1912,7 +1932,8 @@ function renderUI(){
  $('play').setAttribute('aria-label',S.playing?'Pause':'Play');
  if(mobileView.matches){$('mPlayIco').innerHTML=$('playIco').innerHTML;$('mPlay').ariaLabel=$('play').ariaLabel;syncMobileObject()}
  syncTrailUI();$('lbls').checked=S.labels;$('realTex').checked=S.realTex;
- $('skyRes').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===S.skyRes);if(b.dataset.v==='8k'){b.disabled=!SKY8_OK;b.title=SKY8_OK?'':'This device\'s graphics cannot show 8K textures'}});$('rings').checked=S.rings;$('orbits').checked=S.orbits;document.querySelectorAll('[data-ol]').forEach(c=>c.checked=!!S.ol[c.dataset.ol]);ringG.visible=S.rings}
+ $('skyRes').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===S.skyRes);if(b.dataset.v==='8k'){b.disabled=!SKY8_OK;b.title=SKY8_OK?'':'This device\'s graphics cannot show 8K textures'}});
+ $('rings').checked=S.rings;ringG.visible=S.rings;syncOutlineUI()}
 const _h=[0,0,0],_hc=[0,0,0];
 // camera position (docs/interface.md#the-camera-position-card): distance and galactic latitude relative to the selected object, ecliptic latitude
 // relative to the plane of the distance rings; the scene is the J2000 ecliptic as (x, z, -y),
@@ -2071,21 +2092,42 @@ $('lbls').onchange=e=>{S.labels=e.target.checked;save()};
 $('rings').onchange=e=>{S.rings=e.target.checked;renderUI();save()};
 $('realTex').onchange=e=>{S.realTex=e.target.checked;applyTextures();refreshCatalogueTextures();renderUI();save()};
 $('skyRes').onclick=e=>{const v=e.target.dataset.v;if(!v||e.target.disabled||v===S.skyRes)return;S.skyRes=v;loadSky();renderUI();save()};
+const moonOutlineInput=$('orbits'),outlineInputs=document.querySelectorAll('[data-ol]');
+const outlinesAll=$('outlinesAll'),outlinesNone=$('outlinesNone');
+const outlineGroups=Object.keys(S.ol);
 let outlinePrev=null;
+function syncOutlineUI(){
+ moonOutlineInput.checked=S.orbits;
+ for(const input of outlineInputs)input.checked=!!S.ol[input.dataset.ol];
+ outlinesAll.setAttribute('aria-pressed',S.orbits&&outlineGroups.every(k=>S.ol[k]));
+ outlinesNone.setAttribute('aria-pressed',!S.orbits&&!outlineGroups.some(k=>S.ol[k]));
+}
+function saveOutlineChoice(){
+ outlinePrev=null;
+ syncOutlineUI();
+ save();
+}
+function setAllOutlines(on){
+ S.orbits=on;
+ for(const k of outlineGroups)S.ol[k]=on;
+ saveOutlineChoice();
+}
 function toggleOutlines(){
- const groups=Object.keys(S.ol);
- if(S.orbits||groups.some(k=>S.ol[k])){
+ if(S.orbits||outlineGroups.some(k=>S.ol[k])){
   outlinePrev={moons:S.orbits,groups:{...S.ol}};
   S.orbits=false;
-  groups.forEach(k=>S.ol[k]=false);
+  outlineGroups.forEach(k=>S.ol[k]=false);
  }else{
   S.orbits=outlinePrev?.moons??true;
-  groups.forEach(k=>S.ol[k]=outlinePrev?.groups[k]??true);
+  outlineGroups.forEach(k=>S.ol[k]=outlinePrev?.groups[k]??true);
  }
- renderUI();save();
+ syncOutlineUI();save();
 }
-$('orbits').onchange=e=>{S.orbits=e.target.checked;outlinePrev=null;save()};
-document.querySelectorAll('[data-ol]').forEach(c=>c.onchange=()=>{S.ol[c.dataset.ol]=c.checked;outlinePrev=null;save()});$('olRule').href=DOCS_SRC+'sources.md#orbit-outlines';
+outlinesAll.onclick=()=>setAllOutlines(true);
+outlinesNone.onclick=()=>setAllOutlines(false);
+moonOutlineInput.onchange=e=>{S.orbits=e.target.checked;saveOutlineChoice()};
+for(const input of outlineInputs)input.onchange=()=>{S.ol[input.dataset.ol]=input.checked;saveOutlineChoice()};
+$('olRule').href=DOCS_SRC+'sources.md#orbit-outlines';
 $('fitIn').onclick=()=>{cam.distT=fitDist(1.9);clampD();if(mobileView.matches)setMobilePanel('')};$('fitAll').onclick=()=>{cam.distT=fitDist(S.cat.dwarf||S.cat.candidate||S.cat.kuiper?55:36);clampD();if(mobileView.matches)setMobilePanel('')};
 $('hold').onclick=()=>setCenter(S.focus);
 $('speed').oninput=e=>{S.speed=+e.target.value;renderUI();syncTrails();save()};
@@ -2252,9 +2294,9 @@ function frame(now){const t0=performance.now();const dt=Math.min(.1,(now-last)/1
   if(on){const c=camera.position,E=O.Ec;E[0]=c.x-(p.d[0]-fv[0]);E[1]=c.y-(p.d[1]-fv[1]);E[2]=c.z-(p.d[2]-fv[2]);setEye(O.mat,E[0],E[1],E[2]);   // the camera in the planet's frame
    if(++O.cnt>=6){O.cnt=0;O.check()}if(O.dirty||O.any||O.moved){O.moved=0;O.draw()}}}
  updOrbits(jd,now);
+ const zoomBeyondDetail=Math.max(0,cam.dist/AU-BELT_FULL_DETAIL_AU);
  for(const k in FIELDS){
-  const F=FIELDS[k];
-  if(S.cat[k]&&F.positionRevision!==positionRevision){updateField(F,jd,ch,fv);F.positionRevision=positionRevision}
+  if(S.cat[k])updateField(FIELDS[k],jd,ch,fv,zoomBeyondDetail,positionRevision);
  }
  earthNightFrame(jd);
  glow.scale.setScalar(dispR(sun)*7);sunLight.position.copy(sun.g.position);ringG.position.set(-fv[0],-fv[1],-fv[2]);
