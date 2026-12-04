@@ -9,6 +9,9 @@ def jd(iso):
 # usual blend would show as a bend (twice the usual length; against Horizons, within a year of the boundary, the rms error grows by 0.6 and
 # 0.2 degrees and the largest error by at most 0.04 degrees)
 BLEND={'S/2023 S 18':{2743.9:247},'S/2020 S 38':{10048.9:183}}
+# single-orbit moons whose drift in speed (M'') is real and goes on beyond the fitted span: Phobos, which tides pull inward, so it speeds up
+# (its fitted M'' matches its published tidal acceleration). The app carries every other moon on at its edge speed.
+KEEP_DRIFT={'Phobos'}
 out={};stats={}
 for f in sorted(glob.glob('fits1800/*.json')):
     v=json.load(open(f))
@@ -36,10 +39,13 @@ for n,B in BLEND.items():
     ends={w[1] for w in out[n]['w'][:-1]};miss=[t for t in B if t not in ends]
     if miss:print(f'BLEND: {n} has no window boundary at {miss} (refitted?): its blend is left as usual');continue
     out[n]['b']={str(t):d for t,d in B.items()}
+for n in KEEP_DRIFT:
+    if n in out and 'g' in out[n]:out[n]['k']=1
 js=("// Moon orbits fitted to JPL Horizons ephemerides over 1800-2050, or the part of it Horizons covers (tools/moon-orbit-fits; docs/sources.md#moon-orbits).\n"
     "// g: [M0, n, w0, w', node0, node', M'', (A, f, phase)...] in the plane with pole f (RA, Dec; J2000 ecliptic if null); s: [a km, e, i]; t: fitted span [t0, t1];\n"
     "// c: along-track corrections [t0, step, deg...] added to M, linearly interpolated; w: time windows [t0, t1, M0, n, w0, w', node0, node', M'', a km, e, i] in the J2000 ecliptic frame;\n"
-    "// b: blend lengths at some window boundaries {boundary t: days each side}. t in days from J2000 (TDB), angles in degrees.\n"
+    "// b: blend lengths at some window boundaries {boundary t: days each side}; k: 1 where M'' is a real speed-up that goes on beyond t (Phobos).\n"
+    "// t in days from J2000 (TDB), angles in degrees.\n"
     "window.MOON_FIT="+json.dumps(out,separators=(',',':'),ensure_ascii=False)+";\n")
 with open(sys.argv[1], 'w', encoding='utf-8', newline='\n') as output:
     output.write(js)

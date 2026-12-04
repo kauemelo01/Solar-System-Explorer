@@ -697,6 +697,10 @@ function moonGeo(jd,o){
 // 'g': one orbit for the whole span (phase, mean motion, apsidal and nodal precession, slow drift and periodic terms) in the plane with pole f
 // (J2000 ecliptic if none), with an optional table 'c' of along-track corrections for moons in resonances; 'w': consecutive time windows in the J2000 ecliptic frame, each with its own ellipse [t0,t1,M0,n,w0,w',node0,node',M'',a km,e,i].
 // Outside a moon's fitted span the single orbit, or the nearest window, is extended: positions there are estimates. Moons without a fit keep JPL's mean elements.
+// A single orbit's drift in speed (M'') is not carried on beyond its span either: it mostly stands for long-period effects, such as resonances,
+// that do not go on growing (as a parabola it put Saturn's resonant inner moons hundreds of orbits off by 1000 and 3000 AD). The moon carries on at
+// the speed it has at the edge, with its precession and periodic terms. Only where the drift is real, flagged 'k' (Phobos, which tides pull
+// inward, so it speeds up), does it go on.
 const _mo={P:null,Q:null,M:0,a:0,e:0,b:0};
 const winOf=(W,t)=>{let k=0;while(k<W.length-1&&t>W[k][1])k++;return k};
 // Beyond the first or last window of a fit (outside the span it was fitted to; for most bodies, outside 1800-2050 AD) the orbit carries on
@@ -743,7 +747,9 @@ function moonOrbit(o,jd,kw){const f=o.fit,t=jd-J2000;let q,a=o.a,e=o.e,inc=o.inc
      sm=v*v*v*(v*(6*v-15)+10),S=Te*(x<1?x*x*x-.5*x*x*x*x:x-.5)*(d<0?-1:1);   // the rates by a smoothstep (the angles by its integral, S), the shape by a smootherstep (sm)
     if(O){M=O.M+O.n*d+(A[0]-O.n)*S;om=O.w+A[1]*S;no=O.node+A[2]*S;a=(O.a+(A[3]*KM-O.a)*sm);e=O.e+(A[4]-O.e)*sm;inc=O.i+(A[5]-O.i)*sm}   // ...from the osculating orbit
     else{M+=(A[0]-ne)*S;om+=(A[1]-q[3])*S;no+=(A[2]-q[5])*S;a=(q[7]+(A[3]-q[7])*sm)*KM;e=q[8]+(A[4]-q[8])*sm;inc=q[9]+(A[5]-q[9])*sm}}}}
- else{q=f.g;M=q[0]+q[1]*t+.5*q[6]*t*t;for(let k=7;k+2<q.length;k+=3)M+=q[k]*Math.sin(q[k+1]*t+q[k+2]);om=q[2]+q[3]*t;no=q[4]+q[5]*t}
+ else{q=f.g;const te=f.k||!f.t?null:t<f.t[0]?f.t[0]:t>f.t[1]?f.t[1]:null;   // beyond the span: on at the edge's speed, unless the drift is real (k)
+  M=te===null?q[0]+q[1]*t+.5*q[6]*t*t:q[0]+q[1]*te+.5*q[6]*te*te+(q[1]+q[6]*te)*(t-te);
+  for(let k=7;k+2<q.length;k+=3)M+=q[k]*Math.sin(q[k+1]*t+q[k+2]);om=q[2]+q[3]*t;no=q[4]+q[5]*t}
  if(f.c){const c=f.c,nv=c.length-2,x=Math.min(Math.max((t-c[0])/c[1],0),nv-1),k=Math.min(nv-2,Math.floor(x));M+=c[k+2]+(c[k+3]-c[k+2])*(x-k)} // along-track corrections (resonant moons)
  [_mo.P,_mo.Q]=PQ(no,inc,om,ra,dec);_mo.M=M;_mo.a=a;_mo.e=e;_mo.b=a*Math.sqrt(1-e*e);return _mo}
 // windowed fits: near a boundary, blend the two windows' positions smoothly so the moon never jumps or turns sharply;
