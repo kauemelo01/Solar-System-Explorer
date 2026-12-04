@@ -7,10 +7,15 @@
 // 2. Believability over the whole range (1000-3000 AD), from quantities that stay the same all along an orbit, so that no part of it can be
 //    missed between sample dates: the orbit's size and eccentricity (the app's own orbit for the date, orbParts) and the body's angular
 //    momentum about that orbit's axis (position and velocity from its planet for a moon, from the Sun otherwise; a binary's barycentre).
-//    At 200 dates outside 1800-2050, the angular momentum must keep the sign it has in 1800-2050 (the body keeps moving the same way along
-//    its orbit), and all three must stay within the range they have there, with a margin. Within one easing past a moon's fit edges, while it
-//    moves from the orbit of its edge window to its average orbit, the margin is a factor of 2 either way: wide enough for that change, narrow
-//    enough to catch a runaway. (The Moon's own theory has no fitted span, and is not checked here.)
+//    At 200 dates outside 1800-2050, and 60 more across each moon's easing and as long again after it, the angular momentum must keep the
+//    sign it has in 1800-2050 (the body keeps moving the same way along its orbit), and all three must stay within the range they have
+//    there, with a margin. Within a moon's easing, while it moves from the orbit it has at the edge to its average orbit, the range also
+//    takes in the orbit it starts from, with a margin of a factor of 2 either way, and the direction of motion is judged about its usual
+//    orbit's axis (the orbit it is easing between changes too fast to be a reference). At every one of those dates, too, the body must be
+//    no more than 15% farther from its planet (or the Sun) than the farthest point of its orbits in 1800-2050 (their apocentres): this is
+//    what catches a moon carried far out.
+//    For a moon fitted in 3 windows or more, "in 1800-2050" leaves out its first and last windows: a short edge window can hold an orbit far
+//    from the moon's usual one, which must not count as usual. (The Moon's own theory has no fitted span, and is not checked here.)
 // Prints one line per problem; exit code 1 if there is any.
 // node edges.js [from to]   (a slice of the body list, to run in parallel; default: all)
 const T = require('./app.js'), J = T.J2000, OBJ = T.OBJ.filter(o => o.id !== 'sun');
@@ -29,7 +34,10 @@ for (const o of OBJ.slice(i0, i1)) {
   const P = Math.abs(o.P) || 365.25, st = Math.min(1, P / 400), f = o.fit, W = f && f.w;
   // 1. continuity
   const edges = [];
-  if (W) { edges.push(W[0][0] + J, W[W.length - 1][1] + J); if (o.cat === 'moon' && !f.sb) { const te = Math.min(T.MOON_EASE, Math.max(30, P)); edges.push(W[0][0] + J - te, W[W.length - 1][1] + J + te); } }
+  // a moon's easing past its first and last windows, as moonOrbit times it (none for small bodies, which keep their edge orbit)
+  const moonW = W && o.cat === 'moon' && !f.sb;
+  const e0 = moonW ? Math.min(T.MOON_EASE, Math.max(30, P)) : 0, e1 = e0;   // as moonOrbit
+  if (W) { edges.push(W[0][0] + J, W[W.length - 1][1] + J); if (moonW) edges.push(W[0][0] + J - e0, W[W.length - 1][1] + J + e1); }
   else if (f && f.t) edges.push(f.t[0] + J, f.t[1] + J);
   if (o.orb === 'pl' || o.orb === 'em' || (o.par && (o.par.orb === 'pl' || o.par.orb === 'em'))) edges.push(D1800, D2051, D1800 - T.PL_FADE, D2051 + T.PL_FADE);
   for (const e of edges) {
@@ -45,22 +53,33 @@ for (const o of OBJ.slice(i0, i1)) {
   // 2. believability
   if (o.id === 'moon') continue;
   const vel = t => sub(rel(o, t + st / 2), rel(o, t - st / 2)).map(x => x / st);
-  const state = t => { const c = T.orbParts(o, t)[0], n = cross(c.P, c.Q), nl = len(n), r = rel(o, t), w = vel(t);
-    return { a: c.a, e: c.e, h: cross(r, w).reduce((acc, x, k) => acc + x * n[k] / nl, 0) }; };
-  const ref = []; for (let i = 0; i < 240; i++) ref.push(state(D1800 + (D2051 - D1800) * (i < 120 ? i / 119 : rnd())));
+  const state = (t, axis) => { const c = T.orbParts(o, t)[0], n = axis || cross(c.P, c.Q), nl = len(n), r = rel(o, t), w = vel(t);
+    return { a: c.a, e: c.e, apo: c.a * (1 + c.e), r: len(r), n: cross(c.P, c.Q).map(x => x / len(cross(c.P, c.Q))), h: cross(r, w).reduce((acc, x, k) => acc + x * n[k] / nl, 0) }; };
+  const r0 = moonW && W.length >= 3 ? W[0][1] + J : D1800, r1 = moonW && W.length >= 3 ? W[W.length - 1][0] + J : D2051;   // the usual: without edge windows
+  const ref = []; for (let i = 0; i < 240; i++) ref.push(state(r0 + (r1 - r0) * (i < 120 ? i / 119 : rnd())));
   const sign = Math.sign(ref.reduce((acc, x) => acc + Math.sign(x.h), 0)) || 1;   // the way it moves in 1800-2050
   for (const x of ref) x.h = Math.abs(x.h);
-  const rng = k => [Math.min(...ref.map(x => x[k])), Math.max(...ref.map(x => x[k]))], A = rng('a'), E = rng('e'), H = rng('h');
-  let back = 0, size = 0, ecc = 0, mom = 0, first = null;
-  for (let i = 0; i < 200; i++) {
-    let t = T.JD_MIN + (T.JD_MAX - T.JD_MIN - (D2051 - D1800)) * (i < 100 ? i / 99 : rnd()); if (t > D1800) t += D2051 - D1800;   // outside 1800-2050
-    const x = state(t), b = Math.sign(x.h) !== sign; x.h = Math.abs(x.h);
-    const easing = W && o.cat === 'moon' && !f.sb && (t < W[0][0] + J && t > W[0][0] + J - Math.min(T.MOON_EASE, Math.max(30, P)) || t > W[W.length - 1][1] + J && t < W[W.length - 1][1] + J + Math.min(T.MOON_EASE, Math.max(30, P)));
-    const lo = easing ? LOW_E : LOW, hi = easing ? HIGH_E : HIGH, de = easing ? .5 : DE;
-    const s = x.a < lo * A[0] || x.a > hi * A[1], c = x.e < E[0] - de || x.e > E[1] + de, m = !b && (x.h < lo * H[0] || x.h > hi * H[1]);
-    back += b; size += s; ecc += c; mom += m; if ((b || s || c || m) && first === null) first = t;
+  const rng = k => [Math.min(...ref.map(x => x[k])), Math.max(...ref.map(x => x[k]))], A = rng('a'), E = rng('e'), H = rng('h'), FAR = Math.max(...ref.map(x => x.apo));
+  const AXIS = ref.reduce((acc, x) => acc.map((y, k) => y + x.n[k]), [0, 0, 0]);   // its usual orbit's axis
+  // the orbits a moon's easing starts from (just outside each edge)
+  const edgeState = moonW ? [state(W[0][0] + J - .5, AXIS), state(W[W.length - 1][1] + J + .5, AXIS)] : null;
+  if (edgeState) for (const x of edgeState) x.h *= sign;
+  // test dates: 200 across the range outside 1800-2050, and 60 across each easing and as long again after it
+  const dates = [];
+  for (let i = 0; i < 200; i++) { let t = T.JD_MIN + (T.JD_MAX - T.JD_MIN - (D2051 - D1800)) * (i < 100 ? i / 99 : rnd()); if (t > D1800) t += D2051 - D1800; dates.push(t); }
+  if (moonW) for (let i = 1; i <= 60; i++) dates.push(W[0][0] + J - 2 * e0 * i / 60, W[W.length - 1][1] + J + 2 * e1 * i / 60);
+  let back = 0, size = 0, ecc = 0, mom = 0, far = 0, first = null;
+  for (const t of dates) {
+    if (t < T.JD_MIN || t > T.JD_MAX) continue;
+    const side = moonW ? (t < W[0][0] + J && t > W[0][0] + J - e0 ? 0 : t > W[W.length - 1][1] + J && t < W[W.length - 1][1] + J + e1 ? 1 : -1) : -1, easing = side >= 0;
+    const x = state(t, easing ? AXIS : null), b = Math.sign(x.h) !== sign; x.h = Math.abs(x.h);
+    // the range: in 1800-2050; while easing, also the orbit the easing starts from, with a wider margin
+    const g0 = easing ? edgeState[side] : null, span = (lo2, hi2, k) => easing ? [Math.min(lo2, g0[k]), Math.max(hi2, g0[k])] : [lo2, hi2];
+    const As = span(A[0], A[1], 'a'), Es = span(E[0], E[1], 'e'), Hs = span(H[0], H[1], 'h'), lo = easing ? LOW_E : LOW, hi = easing ? HIGH_E : HIGH;
+    const s = x.a < lo * As[0] || x.a > hi * As[1], c = x.e < Es[0] - DE || x.e > Es[1] + DE, m = !b && (x.h < lo * Hs[0] || x.h > hi * Hs[1]), d = x.r > HIGH * FAR;
+    back += b; size += s; ecc += c; mom += m; far += d; if ((b || s || c || m || d) && first === null) first = t;
   }
-  if (back || size || ecc || mom) say(`${o.id}: outside what it does in 1800-2050 at some of 200 dates (moving backwards ${back}, orbit size ${size}, eccentricity ${ecc}, angular momentum ${mom}), first ${T.yr(first)}`);
+  if (back || size || ecc || mom || far) say(`${o.id}: outside what it does in 1800-2050 at some dates (moving backwards ${back}, orbit size ${size}, eccentricity ${ecc}, angular momentum ${mom}, too far out ${far}), first ${T.yr(first)}`);
 }
 console.log(`edges and believability: bodies ${i0}-${Math.min(i1, OBJ.length)} of ${OBJ.length} checked, ${bad} problems`);
 process.exitCode = bad ? 1 : 0;

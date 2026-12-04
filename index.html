@@ -703,13 +703,15 @@ const winOf=(W,t)=>{let k=0;while(k<W.length-1&&t>W[k][1])k++;return k};
 // smoothly from the window's edge, with no jump in position or speed. A window's drift in mean motion (M'') holds only over the few years it
 // was fitted to and is not carried on (extended as a parabola, it made some moons slow down, stop and turn back by 3000 AD).
 // - A small body keeps the orbit and speed it had at the edge: its latest real orbit (after a planetary encounter, the new one).
-// - A moon's orbit eases, over one orbit past the edge (at least 30 days, at most 30 years: MOON_EASE), to its average over the half of its fit
-//   nearest that edge (fitHalves): its speed along the orbit and the drifts of its pericentre and node (a smoothstep in the rates), and its
-//   size, eccentricity and inclination (a smootherstep, so its acceleration does not jump either). Speed and size ease together, as they go
-//   together (Kepler's third law). The edge window can hold an orbit far from the moon's usual one: a short window fitted to a few months of a
-//   distant moon's motion, which the Sun pulls on hard (S/2011 J 2's last, 2050.0-2050.9: 117 million km and e 0.95, against 23 million and
-//   0.38 before it); followed for long, it would take the moon far out. Dimorphos, fitted before and after the DART impact, keeps its orbit
-//   from before going back and from after going on.
+// - A moon carries on from its actual position and velocity at the edge, on the orbit they define (its osculating orbit, with the planet's
+//   pull taken from the moon's own average orbit by Kepler's third law: oscEdge), and eases over one orbit (at least 30 days, at most 30
+//   years: MOON_EASE) to its average orbit over the half of its fit nearest that edge (fitHalves): speed along the orbit, size, eccentricity
+//   and inclination, and the drifts of its pericentre and node. Speed is eased by a smoothstep in the rates, the shape by a smootherstep, so
+//   position, velocity and acceleration all join smoothly. Starting from the actual motion, not from the edge window's numbers, matters: a
+//   short window fitted to a few months of a distant moon's motion reproduces its positions but need not describe a real orbit (S/2011 J 2's
+//   last, 2050.0-2050.9, reads 117 million km and e 0.95, with almost no speed along it, while its position and velocity there describe an
+//   orbit of about 20 million km, near its usual 24 million). Dimorphos, fitted before and after the DART impact, keeps its orbit from
+//   before going back and from after going on.
 const MOON_EASE=10957.5;
 // a windowed fit's averages over the half of its windows nearest each edge, weighted by window length: [mean motion at each window's
 // middle, pericentre drift, node drift (degrees per day), a (km), e, inclination (degrees)]; [start half, end half] (a single window is both)
@@ -717,14 +719,30 @@ function fitHalves(f){if(f.halves)return f.halves;const W=f.w,mid=(W[0][0]+W[W.l
  const av=side=>{const s=[0,0,0,0,0,0];let L=0;for(const w of W){const m=(w[0]+w[1])/2,l=w[1]-w[0];if(W.length>1&&(side?m<mid:m>mid))continue;
   s[0]+=(w[3]+w[8]*m)*l;s[1]+=w[5]*l;s[2]+=w[7]*l;s[3]+=w[9]*l;s[4]+=w[10]*l;s[5]+=w[11]*l;L+=l}return s.map(x=>x/L)};
  return f.halves=[av(0),av(1)]}
+// the osculating orbit of a moon at the start (side 0) or end (side 1) of its windowed fit, from its position and velocity there (the edge
+// window's own model, just inside), with GM from its average orbit over that half of the fit (n^2 a^3): {a (display units), e, i, node, w
+// (degrees), M (degrees), n (degrees per day)}; null if that orbit is not a closed one (then the edge window's numbers are carried on)
+const _oA=[0,0,0],_oB=[0,0,0],_oC=[0,0,0];
+function oscEdge(o,f,side){const c=f.osc||(f.osc=[undefined,undefined]);if(c[side]!==undefined)return c[side];
+ const W=f.w,k=side?W.length-1:0,te=side?W[k][1]:W[0][0],sg=side?-1:1,dl=Math.min(.5,Math.abs(o.P)/2000),A=fitHalves(f)[side];
+ ell1(o,J2000+te,_oA,k);ell1(o,J2000+te+sg*dl,_oB,k);ell1(o,J2000+te+2*sg*dl,_oC,k);
+ const r=_oA.slice(),v=[0,1,2].map(i=>-sg*(3*_oA[i]-4*_oB[i]+_oC[i])/(2*dl)),nr=A[0]*DEG,am=A[3]*KM,mu=nr*nr*am*am*am;
+ const cr=(x,y)=>[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],dt=(x,y)=>x[0]*y[0]+x[1]*y[1]+x[2]*y[2],L=x=>Math.sqrt(dt(x,x));
+ const h=cr(r,v),hn=L(h),rn=L(r),vh=cr(v,h),ev=[0,1,2].map(i=>vh[i]/mu-r[i]/rn),e=L(ev),a=1/(2/rn-dt(v,v)/mu);
+ if(!(a>0&&e<.97&&hn>0))return c[side]=null;
+ const N=[-h[1],h[0],0],Nn=L(N)||1e-30,inc=Math.acos(Math.max(-1,Math.min(1,h[2]/hn))),node=Math.atan2(h[0],-h[1]);
+ let w=Math.acos(Math.max(-1,Math.min(1,dt(N,ev)/(Nn*(e||1e-30)))));if(ev[2]<0)w=TAU-w;
+ const E=Math.atan2(dt(r,v)/((e||1e-30)*Math.sqrt(mu*a)),(1-rn/a)/(e||1e-30)),M=E-e*Math.sin(E);
+ return c[side]={a,e,i:inc/DEG,node:node/DEG,w:w/DEG,M:M/DEG,n:Math.sqrt(mu/(a*a*a))/DEG}}
 function moonOrbit(o,jd,kw){const f=o.fit,t=jd-J2000;let q,a=o.a,e=o.e,inc=o.inc,ra=f.f?f.f[0]:null,dec=f.f?f.f[1]:null,M,om,no;
  if(f.w){const W=f.w,k=kw==null?winOf(W,t):kw;q=W[k].slice(2);a=q[7]*KM;e=q[8];inc=q[9];ra=dec=null;
   const te=k===0&&t<W[0][0]?W[0][0]:k===W.length-1&&t>W[k][1]?W[k][1]:null;om=q[2]+q[3]*t;no=q[4]+q[5]*t;
   if(te===null)M=q[0]+q[1]*t+.5*q[6]*t*t;
   else{const d=t-te,ne=q[1]+q[6]*te;M=q[0]+q[1]*te+.5*q[6]*te*te+ne*d;   // beyond the edge: on at the edge's speed...
-   if(!f.sb){const A=fitHalves(f)[d<0?0:1],Te=Math.min(MOON_EASE,Math.max(30,Math.abs(o.P))),x=Math.abs(d)/Te,v=Math.min(1,x),sm=v*v*v*(v*(6*v-15)+10),   // ...then (moons) eased:
-     S=Te*(x<1?x*x*x-.5*x*x*x*x:x-.5)*(d<0?-1:1);   // the rates by a smoothstep (the angles by its integral, S), the shape by a smootherstep (sm)
-    M+=(A[0]-ne)*S;om+=(A[1]-q[3])*S;no+=(A[2]-q[5])*S;a=(q[7]+(A[3]-q[7])*sm)*KM;e=q[8]+(A[4]-q[8])*sm;inc=q[9]+(A[5]-q[9])*sm}}}
+   if(!f.sb){const side=d<0?0:1,A=fitHalves(f)[side],O=oscEdge(o,f,side),Te=Math.min(MOON_EASE,Math.max(30,Math.abs(o.P))),x=Math.abs(d)/Te,v=Math.min(1,x),
+     sm=v*v*v*(v*(6*v-15)+10),S=Te*(x<1?x*x*x-.5*x*x*x*x:x-.5)*(d<0?-1:1);   // the rates by a smoothstep (the angles by its integral, S), the shape by a smootherstep (sm)
+    if(O){M=O.M+O.n*d+(A[0]-O.n)*S;om=O.w+A[1]*S;no=O.node+A[2]*S;a=(O.a+(A[3]*KM-O.a)*sm);e=O.e+(A[4]-O.e)*sm;inc=O.i+(A[5]-O.i)*sm}   // ...from the osculating orbit
+    else{M+=(A[0]-ne)*S;om+=(A[1]-q[3])*S;no+=(A[2]-q[5])*S;a=(q[7]+(A[3]-q[7])*sm)*KM;e=q[8]+(A[4]-q[8])*sm;inc=q[9]+(A[5]-q[9])*sm}}}}
  else{q=f.g;M=q[0]+q[1]*t+.5*q[6]*t*t;for(let k=7;k+2<q.length;k+=3)M+=q[k]*Math.sin(q[k+1]*t+q[k+2]);om=q[2]+q[3]*t;no=q[4]+q[5]*t}
  if(f.c){const c=f.c,nv=c.length-2,x=Math.min(Math.max((t-c[0])/c[1],0),nv-1),k=Math.min(nv-2,Math.floor(x));M+=c[k+2]+(c[k+3]-c[k+2])*(x-k)} // along-track corrections (resonant moons)
  [_mo.P,_mo.Q]=PQ(no,inc,om,ra,dec);_mo.M=M;_mo.a=a;_mo.e=e;_mo.b=a*Math.sqrt(1-e*e);return _mo}
