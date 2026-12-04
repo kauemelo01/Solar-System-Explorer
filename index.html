@@ -699,9 +699,13 @@ function moonGeo(jd,o){
 // Outside a moon's fitted span the single orbit, or the nearest window, is extended: positions there are estimates. Moons without a fit keep JPL's mean elements.
 const _mo={P:null,Q:null,M:0,a:0,e:0,b:0};
 const winOf=(W,t)=>{let k=0;while(k<W.length-1&&t>W[k][1])k++;return k};
-function moonOrbit(o,jd,kw){const f=o.fit,t=jd-J2000;let q,a=o.a,e=o.e,inc=o.inc,ra=f.f?f.f[0]:null,dec=f.f?f.f[1]:null;
- if(f.w){const W=f.w,k=kw==null?winOf(W,t):kw;q=W[k].slice(2);a=q[7]*KM;e=q[8];inc=q[9];ra=dec=null}else q=f.g;
- let M=q[0]+q[1]*t+.5*q[6]*t*t;if(!f.w)for(let k=7;k+2<q.length;k+=3)M+=q[k]*Math.sin(q[k+1]*t+q[k+2]);
+// A window's drift in mean motion (M'') holds over the few years it was fitted to. Beyond the first or last window (outside 1800-2050 AD), the
+// mean anomaly goes on at the window's mean motion at its edge, so a moon or small body keeps its speed for centuries instead of drifting:
+// extended as a parabola, some moons' speed changed thousands of times over by 3000 AD, or turned negative. (tq: t held at the window's edge)
+function moonOrbit(o,jd,kw){const f=o.fit,t=jd-J2000;let q,a=o.a,e=o.e,inc=o.inc,ra=f.f?f.f[0]:null,dec=f.f?f.f[1]:null,tq=t;
+ if(f.w){const W=f.w,k=kw==null?winOf(W,t):kw;q=W[k].slice(2);a=q[7]*KM;e=q[8];inc=q[9];ra=dec=null;
+  if(k===0&&t<W[0][0])tq=W[0][0];else if(k===W.length-1&&t>W[k][1])tq=W[k][1]}else q=f.g;
+ let M=q[0]+q[1]*t+.5*q[6]*tq*tq+q[6]*tq*(t-tq);if(!f.w)for(let k=7;k+2<q.length;k+=3)M+=q[k]*Math.sin(q[k+1]*t+q[k+2]);
  if(f.c){const c=f.c,nv=c.length-2,x=Math.min(Math.max((t-c[0])/c[1],0),nv-1),k=Math.min(nv-2,Math.floor(x));M+=c[k+2]+(c[k+3]-c[k+2])*(x-k)} // along-track corrections (resonant moons)
  [_mo.P,_mo.Q]=PQ(q[4]+q[5]*t,inc,q[2]+q[3]*t,ra,dec);_mo.M=M;_mo.a=a;_mo.e=e;_mo.b=a*Math.sqrt(1-e*e);return _mo}
 // windowed fits: near a boundary, blend the two windows' positions smoothly so the moon never jumps or turns sharply;
@@ -1335,12 +1339,24 @@ function outFill(O,draw){for(;;){let n=0;const G=O.G,cap=G.cap,seg2=(ax,ay,az,bx
 
 /* illustrative belts */
 const BELT_FULL_DETAIL_AU=10;
-function makeField(n,seed,color,gen,detailFalloffAU=10){const R=rng(seed),F={n,detailFalloffAU,positionCount:0,a:new Float32Array(n),e:new Float32Array(n),M0:new Float32Array(n),nn:new Float32Array(n),P:new Float32Array(n*3),Q:new Float32Array(n*3)};
- for(let i=0;i<n;i++){const o=gen(R);F.a[i]=o.a*AU;F.e[i]=o.e;F.M0[i]=o.M*DEG;F.nn[i]=(o.n||0.9856076686/Math.pow(o.a,1.5))*DEG;const[P,Q]=PQ(o.om,o.i,o.w);F.P.set(P,i*3);F.Q.set(Q.map(x=>x*Math.sqrt(1-o.e*o.e)),i*3)}
- F.pos=new Float32Array(n*3);const g=new THREE.BufferGeometry();
- g.setAttribute('position',new THREE.BufferAttribute(F.pos,3).setUsage(THREE.DynamicDrawUsage));
+// Each dot's orbit is sent to the graphics card once (position: the orbit's P axis; q: its Q axis times sqrt(1 - e^2); ka: a, e, mean
+// anomaly at J2000, mean motion), and the card solves Kepler's equation for every dot each frame (BELT_VERT). Only the date and the drawing
+// origin change from frame to frame, as uniforms. The date is split (dtHi, a multiple of 1024 days, and dtLo) so the mean anomaly keeps
+// single-precision detail far from 2000 AD.
+const BELT_PARS='attribute vec3 q;attribute vec4 ka;uniform float dtHi;uniform float dtLo;uniform vec3 oHi;uniform vec3 oLo;\n',
+ BELT_VERT=`float M=mod(ka.z+ka.w*dtHi,6.2831853)+ka.w*dtLo,e=ka.y,E=M+e*sin(M);
+ E-=(E-e*sin(E)-M)/(1.0-e*cos(E));E-=(E-e*sin(E)-M)/(1.0-e*cos(E));
+ vec3 h=position*(ka.x*(cos(E)-e))+q*(ka.x*sin(E));
+ vec3 transformed=(vec3(h.x,h.z,-h.y)-oHi)-oLo;`;
+function makeField(n,seed,color,gen,detailFalloffAU=10){const R=rng(seed),F={n,detailFalloffAU},pa=new Float32Array(n*3),qa=new Float32Array(n*3),ka=new Float32Array(n*4);
+ for(let i=0;i<n;i++){const o=gen(R),[P,Q]=PQ(o.om,o.i,o.w),b=Math.sqrt(1-o.e*o.e);pa.set(P,i*3);qa.set(Q.map(x=>x*b),i*3);
+  ka.set([o.a*AU,o.e,o.M*DEG,(o.n||0.9856076686/Math.pow(o.a,1.5))*DEG],i*4)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pa,3));g.setAttribute('q',new THREE.BufferAttribute(qa,3));g.setAttribute('ka',new THREE.BufferAttribute(ka,4));
  g.setDrawRange(0,0);
- F.pts=new THREE.Points(g,new THREE.PointsMaterial({color,size:1.7*PR,sizeAttenuation:false,map:dotTex,transparent:true,opacity:.7,depthWrite:false}));F.pts.frustumCulled=false;F.pts.visible=false;scene.add(F.pts);F.g=g;return F}
+ const u=F.u={dtHi:{value:0},dtLo:{value:0},oHi:{value:new THREE.Vector3()},oLo:{value:new THREE.Vector3()}},
+  mat=new THREE.PointsMaterial({color,size:1.7*PR,sizeAttenuation:false,map:dotTex,transparent:true,opacity:.7,depthWrite:false});
+ mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);sh.vertexShader=BELT_PARS+sh.vertexShader.replace('#include <begin_vertex>',BELT_VERT)};
+ F.pts=new THREE.Points(g,mat);F.pts.frustumCulled=false;F.pts.visible=false;scene.add(F.pts);F.g=g;return F}
 const ray=(R,s)=>s*Math.sqrt(-2*Math.log(1-R()*.999));
 // rejection sampling of an (unnormalised) density f on [lo, hi]
 function pdf(R,lo,hi,f){let m=0;for(let k=0;k<=400;k++)m=Math.max(m,f(lo+(hi-lo)*k/400));for(;;){const x=lo+(hi-lo)*R();if(R()*m*1.02<=f(x))return x}}
@@ -1357,25 +1373,63 @@ const FIELDS={
  ntrojans:makeField(800,13,0x86a9cf,R=>{const lam=-55.12003+(R()<.5?60:-60)+ray(R,15)*Math.sin(R()*TAU),om=R()*360,w=R()*360;let i;do{i=ray(R,14)}while(R()>Math.sin(i*DEG)/(i*DEG));
   return{a:30.06992,e:ray(R,.045),i,om,w,M:lam-om-w,n:0.00598110}},40),
  kuiper:makeField(3500,9,0x8fb0d6,R=>{const t=R();if(t<.25)return{a:39.4+(R()-.5)*.6,e:.1+R()*.2,i:ray(R,10),om:R()*360,w:R()*360,M:R()*360};const hot=R()<.4;return{a:42+R()*6,e:ray(R,.05),i:hot?ray(R,14):ray(R,2),om:R()*360,w:R()*360,M:R()*360}},40)};
-function updateField(F,jd,ch,fv,zoomBeyondDetail,revision){
+function updateField(F,jd,ch,fv,zoomBeyondDetail){
  // Keep a stable subset as zoom changes. The larger outer clouds thin more gradually.
  const scale=F.detailFalloffAU/(F.detailFalloffAU+zoomBeyondDetail);
  const count=Math.round(F.n*scale*scale);
  if(count!==F.g.drawRange.count)F.g.setDrawRange(0,count);
- // At a paused date and fixed origin, zooming in only needs to fill newly visible points.
- const start=F.positionRevision===revision?F.positionCount:0;
- if(start>=count)return;
- const dt=jd-J2000,p=F.pos;
- for(let i=start;i<count;i++){const e=F.e[i],M=wrapPi(F.M0[i]+F.nn[i]*dt);let E=M+e*Math.sin(M);E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
-  const a=F.a[i],c=a*(Math.cos(E)-e),s=a*Math.sin(E),j=i*3;let x=F.P[j]*c+F.Q[j]*s-ch[0],y=F.P[j+1]*c+F.Q[j+1]*s-ch[1],z=F.P[j+2]*c+F.Q[j+2]*s-ch[2];
-  p[j]=x-fv[0];p[j+1]=z-fv[1];p[j+2]=-y-fv[2]}
- uploadPrefix(F.g.attributes.position,count);
- F.positionRevision=revision;
- F.positionCount=count;
+ // the date, and the drawing origin (the body held still plus the camera's offset, in the scene's axes), split for single precision
+ const dt=jd-J2000,hi=Math.round(dt/1024)*1024,u=F.u;u.dtHi.value=hi;u.dtLo.value=dt-hi;
+ const ox=ch[0]+fv[0],oy=ch[2]+fv[1],oz=fv[2]-ch[1],hx=Math.fround(ox),hy=Math.fround(oy),hz=Math.fround(oz);u.oHi.value.set(hx,hy,hz);u.oLo.value.set(ox-hx,oy-hy,oz-hz);
 }
 
 /* ---------- trails (analytic history, shifted incrementally) ---------- */
-const trailMat=precMat({r:1,g:1,b:1},1),EYE=[0,0,0];
+// Trails are drawn with their own shader. Each trail has its own material, for its colour, its fade and the body's own point (bodyHi,
+// bodyLo: moving the body sends nothing but these to the GPU); the camera's position (eyeHi, eyeLo) is shared by all of them, through trailMat.
+// Each vertex has an index k: its slot in the trail's buffer, or, near the camera, its place along the trail (a fraction between samples).
+// fade: x the k where the fade starts, y 1/(its length in k), z the k of the body's point (taken from bodyHi/bodyLo), w the trail's opacity.
+const TRAIL_VS=`#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec3 plo;attribute float k;uniform vec3 eyeHi;uniform vec3 eyeLo;uniform vec3 bodyHi;uniform vec3 bodyLo;uniform vec4 fade;varying float vA;
+void main(){vec3 r=k>=fade.z-.5?(bodyHi-eyeHi)+(bodyLo-eyeLo):(position-eyeHi)+(plo-eyeLo);vA=.05+pow(max(k-fade.x,0.0)*fade.y,1.4)*fade.w;
+gl_Position=projectionMatrix*vec4((viewMatrix*vec4(r,0.0)).xyz,1.0);
+#include <logdepthbuf_vertex>
+}`,TRAIL_FS=`uniform vec3 col;varying float vA;
+#include <logdepthbuf_pars_fragment>
+void main(){gl_FragColor=vec4(col,vA);
+#include <logdepthbuf_fragment>
+}`;
+const trailMat={uniforms:{eyeHi:{value:new THREE.Vector3()},eyeLo:{value:new THREE.Vector3()}}},EYE=[0,0,0];
+function trailMaterial(color){const c=new THREE.Color(color);return new THREE.ShaderMaterial({uniforms:{eyeHi:trailMat.uniforms.eyeHi,eyeLo:trailMat.uniforms.eyeLo,
+ bodyHi:{value:new THREE.Vector3()},bodyLo:{value:new THREE.Vector3()},fade:{value:new THREE.Vector4()},col:{value:new THREE.Vector3(c.r,c.g,c.b)}},
+ vertexShader:TRAIL_VS,fragmentShader:TRAIL_FS,transparent:true,depthWrite:false})}
+// A trail's buffer is a ring: N + 1 + slack slots (k = the slot), of which N + 1 in a row, from slot s, are drawn: the N samples, oldest first,
+// then the body. New samples are written after the newest (or, with time running backwards, before the oldest), so each new sample sends
+// one point to the GPU; when the window reaches the end of the buffer it is written again from the other end (every slack samples).
+function ringGeo(N){const slack=Math.max(64,Math.ceil(N/2)),cap=N+1+slack,g=new THREE.BufferGeometry(),hi=new Float32Array(cap*3),lo=new Float32Array(cap*3),k=new Float32Array(cap);
+ for(let i=0;i<cap;i++)k[i]=i;g.setAttribute('position',new THREE.BufferAttribute(hi,3));g.setAttribute('plo',new THREE.BufferAttribute(lo,3));g.setAttribute('k',new THREE.BufferAttribute(k,1));
+ g.setDrawRange(0,0);return{g,hi,lo,cap,s:0}}
+// near the camera, a trail is drawn again every frame with extra points (see trailDraw), in a buffer of its own: k is the place along the trail
+function curveGeo(n){const g=new THREE.BufferGeometry(),hi=new Float32Array(n*3),lo=new Float32Array(n*3),k=new Float32Array(n);
+ g.setAttribute('position',new THREE.BufferAttribute(hi,3));g.setAttribute('plo',new THREE.BufferAttribute(lo,3));g.setAttribute('k',new THREE.BufferAttribute(k,1));return{g,hi,lo,k,cap:n}}
+// Fewer samples for a trail that is small on screen: a circle of radius r pixels drawn as a polygon of n sides is off by r (pi/n)^2 / 2 at
+// most, under a quarter of a pixel when n >= 4.5 sqrt(r). So a trail keeps its full 180 samples per orbit (TRAIL_LV[0] = 1) while the radius
+// of its orbit on screen exceeds 400 pixels, and uses half as many below 400, a quarter below 100 and an eighth below 25 (TRAIL_RPX). A trail
+// moves to a coarser level only below 70% of that level's limit, so one near a limit is not rebuilt back and forth. This applies to moons
+// (their orbit around their planet) and, with the Sun held still, to bodies around the Sun; the other cases keep the full detail. Eccentric
+// orbits (e >= 0.3, sampled U times per orbit evenly in eccentric anomaly) are judged at pericentre, where the orbit bends tightest (radius
+// a (1 - e^2)) and each sample spans sqrt((1 + e)/(1 - e)) times more of the orbit: their limits shrink accordingly, so a comet keeps its full
+// detail unless it is tiny on screen. Near the camera, trailDraw adds points wherever straight lines would show, whatever the level.
+const TRAIL_LV=[1,.5,.25,.125],TRAIL_RPX=[Infinity,400,100,25];
+function trailLevel(o,cur){const C=byId[S.center];let c;
+ if(o.cat==='moon')c=o.par;else if(C.id==='sun'&&!(o.binary&&LOD[o.id]))c=C;else return 0;
+ const d=Math.hypot(o.h[0]-c.h[0],o.h[1]-c.h[1],o.h[2]-c.h[2]);let r=d,ext=d,g=1;
+ if(o.e>=.3&&o.P>0&&o.a>0&&(o.orb==='sb'||o.orb==='sat')){const L=S.tl[tlKey(o)],U=Math.max(24,Math.min(SPEEDS[S.speed][1]>365?60:240,Math.floor((o.major?6000:2000)*.6/(Math.floor(L/o.P)+2))));
+  r=o.a*(1-o.e*o.e);ext=Math.max(d,o.a*(1+o.e));g=Math.pow(U*Math.sqrt((1-o.e)/(1+o.e))/180,2)}
+ const Db=Math.hypot(EYE[0]-o.d[0],EYE[1]-o.d[1],EYE[2]-o.d[2]),Dc=Math.hypot(EYE[0]-c.d[0],EYE[1]-c.d[1],EYE[2]-c.d[2])-1.2*ext,D=Math.min(Db,Dc);   // the nearest the trail can be to the camera
+ if(!(D>0&&r>0))return 0;const px=r*PXR/D;
+ for(let j=TRAIL_LV.length-1;j>0;j--)if(px<TRAIL_RPX[j]*g*(j>cur?.7:1))return j;return 0}
+let trailRebuilds=0;   // trails rebuilt this frame for a change of level (at most 8 a frame)
 const LOD={};for(const k in SYS)LOD[k]=false;
 const sysOf=o=>o.cat==='moon'?o.parent:o.id,inCenterSys=o=>sysOf(o)===sysOf(byId[S.center]);
 function effP(o,other){if(o.id==='sun')return Infinity;
@@ -1401,19 +1455,24 @@ document.querySelectorAll('[data-tlrow]').forEach(r=>{const k=r.dataset.tlrow,in
  inp.onchange=()=>{syncTrails(true);save()}});
 function toggleTrails(){if(TLG.some(([k])=>S.tl[k]>0)){tlPrev={...S.tl};TLG.forEach(([k])=>S.tl[k]=0)}else if(tlPrev)S.tl=tlPrev;else Object.assign(S.tl,{p:10957.5,m:365.25,dwarf:10957.5,candidate:10957.5,asteroid:10957.5,comet:10957.5});syncTrailUI();syncTrails(true)}
 function wantTrail(o){return S.tl[tlKey(o)]>0&&vis(o)&&o.id!==S.center&&(o.cat!=='moon'||LOD[o.parent]||inCenterSys(o))&&!(o.cat==='moon'&&SPEEDS[S.speed][1]>o.P*15)}
-function syncTrails(force){const C=byId[S.center];
- OBJ.forEach(o=>{const L=S.tl[tlKey(o)];
-  if(!wantTrail(o)){if(o.line){scene.remove(o.line);o.line.geometry.dispose();o.line=null;o.tr=null}return}
-  let step=Math.min(Math.min(effP(o,C),effP(C,o))/180,L/240);if(o.cat==='comet')step=Math.min(step,3);step=Math.min(Math.max(step,SPEEDS[S.speed][1]/1200),L/240);
-  const cap=o.major?6000:2000,warp=o.e>=.3&&o.P>0&&(o.orb==='sb'||o.orb==='sat');let N,dt0=step,U=SPEEDS[S.speed][1]>365?60:240;
-  if(warp){const orbits=Math.floor(L/o.P)+2;U=Math.max(24,Math.min(U,Math.floor(cap*.6/orbits)));dt0=Math.max(step,L/Math.max(1,cap-orbits*U));N=Math.min(cap,orbits*U+Math.ceil(L/dt0)+2)}
-  else N=Math.min(cap,Math.ceil(L/step));
-  const key=[S.center,step,N,warp?'w'+U+'|'+dt0:''].join('|');
-  if(o.tr&&o.tr.key===key&&!force)return;
-  if(o.line){scene.remove(o.line);o.line.geometry.dispose()}
-  const G=precGeo(N+1);o.line=new THREE.Line(G.g,trailMat);o.line.frustumCulled=false;scene.add(o.line);
-  o.tr={N,step,K:null,arr:new Float64Array((N+1)*3),tg:new Float64Array((N+1)*3),vf:new Uint8Array(N+1),key,c:new THREE.Color(o.color),al:o.cat==='moon'?.6:.86,G,st:0,near:0,cnt:0,full:1,cf:1,quiet:0};
-  if(warp)Object.assign(o.tr,{w:1,dt0,U,L,tm:new Float64Array(N+1)})})}
+function dropTrail(o){const t=o.tr;scene.remove(o.line);if(t){t.R.g.dispose();if(t.C)t.C.g.dispose()}else o.line.geometry.dispose();o.line.material.dispose();o.line=null;o.tr=null}
+function syncTrail(o,C,force){const L=S.tl[tlKey(o)];
+ if(!wantTrail(o)){if(o.line)dropTrail(o);return}
+ const lv=trailLevel(o,o.tr?o.tr.lv:0),f=TRAIL_LV[lv];
+ let step=Math.min(Math.min(effP(o,C),effP(C,o))/(180*f),L/(240*f));if(o.cat==='comet')step=Math.min(step,3);step=Math.min(Math.max(step,SPEEDS[S.speed][1]/1200),L/(240*f));
+ // at most 6,000 points (2,000 for minor moons) at full detail, and as many fewer as the level takes, so a trail that loops many times shows
+ // the same number of loops at every level
+ const cap=o.major?6000:2000,capF=Math.max(32,Math.round(cap*f)),warp=o.e>=.3&&o.P>0&&(o.orb==='sb'||o.orb==='sat');let N,dt0=step,U=SPEEDS[S.speed][1]>365?60:240;
+ if(warp){const orbits=Math.floor(L/o.P)+2;U=Math.max(24,Math.min(U,Math.floor(cap*.6/orbits)));U=Math.max(6,Math.round(U*f));dt0=Math.max(step,L/Math.max(1,capF-orbits*U));N=Math.min(capF,orbits*U+Math.ceil(L/dt0)+2)}
+ else N=Math.min(capF,Math.ceil(L/step));
+ const key=[S.center,step,N,warp?'w'+U+'|'+dt0:''].join('|');
+ if(o.tr&&o.tr.key===key&&!force)return;
+ const mat=o.line?o.line.material:trailMaterial(o.color);
+ if(o.line){scene.remove(o.line);o.tr.R.g.dispose();if(o.tr.C)o.tr.C.g.dispose()}
+ const R=ringGeo(N);o.line=new THREE.Line(R.g,mat);o.line.frustumCulled=false;scene.add(o.line);
+ o.tr={N,step,K:null,arr:new Float64Array((N+1)*3),tg:new Float64Array((N+1)*3),vf:new Uint8Array(N+1),key,al:o.cat==='moon'?.6:.86,R,C:null,mat,st:0,near:0,cnt:0,full:1,quiet:0,lv,lc:o.i%20};
+ if(warp)Object.assign(o.tr,{w:1,dt0,U,L,tm:new Float64Array(N+1)})}
+function syncTrails(force){const C=byId[S.center];OBJ.forEach(o=>syncTrail(o,C,force))}
 // Drawn trails: the samples above (o.tr.arr, at times trailT) are joined by straight lines, except where the camera is close enough for
 // them to show: there each gap is drawn as a cubic Hermite curve through its two samples with their true velocities (o.tr.tg, from the
 // computed path a moment either side, found only for the gaps drawn so), with extra points near the camera (gapWalk). Mercury's trail,
@@ -1434,39 +1493,43 @@ function trailStats(t,jd){const P=t.arr;let b=0,c=0;for(let i=0;i<t.N;i++){const
 // the camera when sample i is D away, and none can show beyond R = bM (2 PXR + 1): so whole stretches are skipped.
 function trailNear(t,jd){if(!(t.ns++<30&&t.cM>0))trailStats(t,jd);const P=t.arr,N=t.N,R=t.bM*1.5*(2*PXR+1),cm=t.cM*1.5;let i=Math.max(0,t.st);
  while(i<N){const j=i*3,D=Math.hypot(P[j]-EYE[0],P[j+1]-EYE[1],P[j+2]-EYE[2]);if(D-R>cm){i+=Math.floor((D-R)/cm);continue}if(gapShows(t,i,jd))return 1;i++}return 0}
-// draw: straight lines (each sample one point, kept up to date incrementally), or, near the camera, every gap walked again each frame
-function trailDraw(o,jd,m,n0,n1){const t=o.tr,N=t.N,P=t.arr;let G=t.G;
- if(N>=3&&++t.cnt>=6){t.cnt=0;if(!t.near){if(trailNear(t,jd)){t.near=1;t.quiet=0;t.vf.fill(0)}}else if(t.quiet>=6){t.near=0;t.full=t.cf=1}}
- const st=Math.max(0,t.st),al=t.al,cr=t.c.r,cg=t.c.g,cb=t.c.b,span=Math.max(1,N-st);
+// draw: straight lines (each sample one point, kept up to date incrementally in the trail's ring), or, near the camera, every gap walked
+// again each frame into the trail's curve buffer
+function trailDraw(o,jd,m,n0,n1){const t=o.tr,N=t.N,P=t.arr,R=t.R,u=t.mat.uniforms;
+ if(N>=3&&++t.cnt>=6){t.cnt=0;if(!t.near){if(trailNear(t,jd)){t.near=1;t.quiet=0;t.vf.fill(0)}}else if(t.quiet>=6){t.near=0;t.full=1}}
+ const st=Math.max(0,t.st),span=Math.max(1,N-st),j=N*3,bx=P[j],by=P[j+1],bz=P[j+2],hx=Math.fround(bx),hy=Math.fround(by),hz=Math.fround(bz);
+ u.bodyHi.value.set(hx,hy,hz);u.bodyLo.value.set(bx-hx,by-hy,bz-hz);   // the body's own point
  if(t.near){const V=t.vf;   // velocities are kept (and shifted with their samples) only while the trail is drawn as curves
   if(t.full){V.fill(0);t.full=0;t.ns=99}else{if(m>0){V.copyWithin(0,m,N);t.tg.copyWithin(0,m*3,N*3)}else if(m<0){V.copyWithin(-m,0,N+m);t.tg.copyWithin(-m*3,0,(N+m)*3)}for(let i=n0;i<n1;i++)V[i]=0}
-  V[N]=0;
-  if(!(t.ns++<30&&t.cM>0))trailStats(t,jd);const R=t.bM*1.5*(2*PXR+1),cm=t.cM*1.5;   // as in trailNear: stretches too far away to show are not tested
-  for(;;){let n=0,any=false,skip=0;const cap=G.cap,emit=(x,y,z,f)=>{if(n<cap){putP(G,n,x,y,z);const c=n*4;G.c[c]=cr;G.c[c+1]=cg;G.c[c+2]=cb;G.c[c+3]=.05+Math.pow(Math.max(0,f-st)/span,1.4)*al}n++};
+  V[N]=0;let G=t.C||(t.C=curveGeo(N+64));
+  if(!(t.ns++<30&&t.cM>0))trailStats(t,jd);const Rn=t.bM*1.5*(2*PXR+1),cm=t.cM*1.5;   // as in trailNear: stretches too far away to show are not tested
+  for(;;){let n=0,any=false,skip=0;const cap=G.cap,emit=(x,y,z,f)=>{if(n<cap){putP(G,n,x,y,z);G.k[n]=f}n++};
    for(let i=st;i<N;i++){const j=i*3;
-    if(i>=skip){const D=Math.hypot(P[j]-EYE[0],P[j+1]-EYE[1],P[j+2]-EYE[2]);if(D-R>cm)skip=i+Math.floor((D-R)/cm)}
+    if(i>=skip){const D=Math.hypot(P[j]-EYE[0],P[j+1]-EYE[1],P[j+2]-EYE[2]);if(D-Rn>cm)skip=i+Math.floor((D-Rn)/cm)}
     if(i<skip||n>4*N+200000||!gapShows(t,i,jd)){emit(P[j],P[j+1],P[j+2],i);continue}
     trailVel(o,t,i,jd);trailVel(o,t,i+1,jd);const h=trailT(t,i+1,jd)-trailT(t,i,jd);for(let k=0;k<3;k++){_tA[k]=t.tg[j+k]*h;_tB[k]=t.tg[j+3+k]*h}
     if(gapWalk(P,j,j+3,_tA,_tB,EYE,(x,y,z,u)=>emit(x,y,z,i+u)))any=true}
    emit(P[N*3],P[N*3+1],P[N*3+2],N);
    if(n<=cap){t.quiet=any?0:t.quiet+1;G.g.setDrawRange(0,n);break}
-   const ng=precGeo(Math.ceil(n*1.5)+64);o.line.geometry.dispose();o.line.geometry=ng.g;t.G=G=ng}   // more points than room: a larger buffer, and again
-  G.g.attributes.position.needsUpdate=G.g.attributes.plo.needsUpdate=G.g.attributes.rgba.needsUpdate=true;t.cf=1;return}
- // straight lines. Only what changed goes to the GPU: the whole buffer after a rewrite or a shift (whole), else just the last point,
- // the body itself, and only if it moved (lc). This relies on updateTrail running only for trails drawn this frame, so each upload
- // requested here is made before the next one is.
- let whole=0;
- if(G.cap!==N+1){const ng=precGeo(N+1);o.line.geometry.dispose();o.line.geometry=ng.g;t.G=G=ng;t.full=t.cf=1}
- if(t.full){whole=1;t.full=0;t.ns=99;for(let i=0;i<N;i++)putP(G,i,P[i*3],P[i*3+1],P[i*3+2])}
- else if(m>0){whole=1;G.hi.copyWithin(0,m*3,N*3);G.lo.copyWithin(0,m*3,N*3);for(let i=n0;i<n1;i++)putP(G,i,P[i*3],P[i*3+1],P[i*3+2])}
- else if(m<0){whole=1;G.hi.copyWithin(-m*3,0,(N+m)*3);G.lo.copyWithin(-m*3,0,(N+m)*3);for(let i=n0;i<n1;i++)putP(G,i,P[i*3],P[i*3+1],P[i*3+2])}
- const lc=whole||t.lx!==P[N*3]||t.ly!==P[N*3+1]||t.lz!==P[N*3+2];t.lx=P[N*3];t.ly=P[N*3+1];t.lz=P[N*3+2];
- putP(G,N,P[N*3],P[N*3+1],P[N*3+2]);
- if(t.cf||t.st!==t.cst){t.cf=0;t.cst=t.st;const c=G.c;for(let i=0;i<=N;i++){c[i*4]=cr;c[i*4+1]=cg;c[i*4+2]=cb;c[i*4+3]=.05+Math.pow(Math.max(0,i-st)/span,1.4)*al}
-  G.g.setDrawRange(st,N+1-st);G.g.attributes.rgba.needsUpdate=true}
- const pa=G.g.attributes.position,pl=G.g.attributes.plo;
- if(whole){pa.updateRange.count=pl.updateRange.count=-1;pa.needsUpdate=pl.needsUpdate=true}
- else if(lc){pa.updateRange.offset=pl.updateRange.offset=N*3;pa.updateRange.count=pl.updateRange.count=3;pa.needsUpdate=pl.needsUpdate=true}}
+   G.g.dispose();G=t.C=curveGeo(Math.ceil(n*1.5)+64)}   // more points than room: a larger buffer, and again
+  if(o.line.geometry!==G.g)o.line.geometry=G.g;
+  const a=G.g.attributes;a.position.needsUpdate=a.plo.needsUpdate=a.k.needsUpdate=true;
+  u.fade.value.set(st,1/span,1e9,t.al);return}   // (the body is the last point written)
+ // straight lines, from the ring. Only what changed goes to the GPU: after a rewrite (full: a new trail, a jump in date, the return from
+ // curves) or when the window reaches the end of the buffer, all N samples; otherwise the new samples alone (slots a0 to a1-1), and nothing
+ // when there are none. This relies on updateTrail running only for trails drawn this frame, so each upload requested here is made before
+ // the next one is.
+ if(t.C){t.C.g.dispose();t.C=null}
+ if(o.line.geometry!==R.g)o.line.geometry=R.g;
+ let whole=0,a0=0,a1=0;const room=R.cap-1-N;
+ if(t.full){t.full=0;t.ns=99;R.s=S.dir<0?room:0;whole=1}
+ else if(m>0){if(R.s+m>room){R.s=0;whole=1}else{R.s+=m;a0=R.s+n0;a1=R.s+n1}}
+ else if(m<0){if(R.s+m<0){R.s=room;whole=1}else{R.s+=m;a0=R.s+n0;a1=R.s+n1}}
+ if(whole){a0=R.s;a1=R.s+N}
+ for(let i=a0;i<a1;i++){const q=(i-R.s)*3;putP(R,i,P[q],P[q+1],P[q+2])}
+ R.g.setDrawRange(R.s+st,N+1-st);u.fade.value.set(R.s+st,1/span,R.s+N,t.al);
+ const pa=R.g.attributes.position,pl=R.g.attributes.plo;
+ if(a1>a0){pa.updateRange.offset=pl.updateRange.offset=a0*3;pa.updateRange.count=pl.updateRange.count=(a1-a0)*3;pa.needsUpdate=pl.needsUpdate=true}}
 // Eccentric orbits (e >= 0.3): trail samples are spaced evenly in u = t/dt0 + TRU*(orbits since a reference + E/2pi), where E is the
 // eccentric anomaly between the body's actual closest approaches to its primary (the Sun, or its planet), found from its computed path.
 // The points crowd near pericentre, where the body is fast and the path bends, and keep at least the uniform spacing dt0 elsewhere.
@@ -1475,18 +1538,39 @@ function rPri(o,t){helio(o,t,_pa);if(o.cat==='moon'){helio(o.par,t,_pb);_pa[0]-=
 function periScan(o,a,b){const h=o.P/48,out=[];let r0=rPri(o,a-h),r1=rPri(o,a);
  for(let t=a;t<=b;t+=h){const r2=rPri(o,t+h);if(r1<=r0&&r1<r2){let lo=t-h,hi=t+h;for(let i=0;i<40;i++){const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;if(rPri(o,m1)<rPri(o,m2))hi=m2;else lo=m1}out.push((lo+hi)/2)}r0=r1;r1=r2}
  return out}
+// The perihelia found (W.T, W.k0 the number of the first) cover t0 to t1 with a margin, and include one at or before t0 and one after t1:
+// the scan is extended, 3 periods at a time, until it does. A period can differ from P, the present one: Hale-Bopp's was about 4,200 years
+// before Jupiter shortened it in 1996, so its previous perihelion is 4,200 years before 1997, beyond 1.5 P. After 8 extensions on a side
+// without one (W.b, W.f), that side is no longer searched for it, and warpU assumes perihelia every P beyond the last one found.
 function periCover(o,t0,t1){let W=o.pw;const P=o.P;
- if(!W){const T=periScan(o,t0-1.5*P,t1+1.5*P);W=o.pw={T,k0:0,lo:t0-1.5*P,hi:t1+1.5*P};return W}
- if(t0-1.2*P<W.lo){const a=t0-3*P,T=periScan(o,a,W.lo).filter(x=>!W.T.length||x<W.T[0]-P/4);W.T=T.concat(W.T);W.k0-=T.length;W.lo=a}
- if(t1+1.2*P>W.hi){const b=t1+3*P,T=periScan(o,W.hi,b).filter(x=>!W.T.length||x>W.T[W.T.length-1]+P/4);W.T=W.T.concat(T);W.hi=b}
+ if(!W){const T=periScan(o,t0-1.5*P,t1+1.5*P);W=o.pw={T,k0:0,lo:t0-1.5*P,hi:t1+1.5*P,b:0,f:0}}
+ for(let i=0;t0-1.2*P<W.lo||(W.b<8&&!(W.T.length&&W.T[0]<=t0));i++){const a=Math.min(t0,W.lo)-3*P,T=periScan(o,a,W.lo).filter(x=>!W.T.length||x<W.T[0]-P/4);
+  W.T=T.concat(W.T);W.k0-=T.length;W.lo=a;W.b=W.T.length&&W.T[0]<=t0?0:W.b+1}
+ for(let i=0;t1+1.2*P>W.hi||(W.f<8&&!(W.T.length&&W.T[W.T.length-1]>t1));i++){const b=Math.max(t1,W.hi)+3*P,T=periScan(o,W.hi,b).filter(x=>!W.T.length||x>W.T[W.T.length-1]+P/4);
+  W.T=W.T.concat(T);W.hi=b;W.f=W.T.length&&W.T[W.T.length-1]>t1?0:W.f+1}
  return W}
-function warpU(o,t,dt0,U,d){const W=periCover(o,t,t),T=W.T;let lo=0,hi=T.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=t)lo=m;else hi=m}
- const k=T[lo]<=t?lo:lo-1,Pk=T[k+1]-T[k],M=TAU*(t-T[k])/Pk,E0=solveE(wrapPi(M),o.e),E=E0<0?E0+TAU:E0,u=t/dt0+U*(W.k0+k+E/TAU);
+// u at time t (and du/dt in d[0]): between perihelia k and k+1, E from the mean anomaly over that interval. Before the first perihelion found or
+// after the last, perihelia are taken every P (see periCover), so u stays defined and increasing.
+function warpU(o,t,dt0,U,d){const W=periCover(o,t,t),T=W.T,n=T.length,P=o.P,Tk=j=>!n?j*P:j<0?T[0]+j*P:j>=n?T[n-1]+(j-n+1)*P:T[j];let k;
+ if(!n)k=Math.floor(t/P);else if(t<T[0])k=-Math.ceil((T[0]-t)/P);else if(t>=T[n-1])k=n-1+Math.floor((t-T[n-1])/P);
+ else{let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=t)lo=m;else hi=m}k=lo}
+ const T0=Tk(k),Pk=Tk(k+1)-T0,M=TAU*(t-T0)/Pk,E0=solveE(wrapPi(M),o.e),E=E0<0?E0+TAU:E0,u=t/dt0+U*(W.k0+k+E/TAU);
  if(d)d[0]=1/dt0+U/Pk/(1-o.e*Math.cos(E));return u}
 const _du=[0];
-function invU(o,u,g,dt0,U){let t=g;for(let i=0;i<30;i++){const f=warpU(o,t,dt0,U,_du)-u;if(Math.abs(f)<1e-9)break;t-=f/_du[0]}return t}
+// the time t at which warpU is u, from the guess g. u grows with t by at least 1/dt0 per day, so the first step brackets t (within |f| dt0 of
+// the guess). Newton steps are used while they at least halve the error and stay in the bracket; otherwise the bracket is halved. (Plain
+// Newton steps could overshoot, or bounce from side to side, where u changes steeply near pericentre, and stop at a wrong time: a stray
+// point in the trail.) Converged within a billionth of u (u can reach tens of millions, where double precision allows no better).
+function invU(o,u,g,dt0,U){let t=g,a,b,fo=Infinity;const tol=1e-9*Math.max(1,Math.abs(u));
+ for(let i=0;i<100;i++){const f=warpU(o,t,dt0,U,_du)-u;if(Math.abs(f)<=tol)break;
+  if(f<0){a=t;if(b===undefined)b=t-f*dt0}else{b=t;if(a===undefined)a=t-f*dt0}
+  let n=t-f/_du[0];if(!(n>a&&n<b)||Math.abs(f)>.5*fo)n=(a+b)/2;fo=Math.abs(f);if(n===t)break;t=n}
+ return t}
 // after the samples shift (by m), the new ones are n0 to n1-1; the last sample (index N) is the body itself, taken every frame
-function updateTrail(o,jd){const t=o.tr;if(t.w)return updateWarped(o,jd);const N=t.N,a=t.arr,K=Math.floor(jd/t.step);let m=0,n0=N,n1=N;
+function updateTrail(o,jd){let t=o.tr;
+ // every 20 frames: has the trail's size on screen changed enough for another level of detail? (trailLevel; at most 8 rebuilt a frame)
+ if(++t.lc>=20&&trailRebuilds<8){t.lc=0;const lv=trailLevel(o,t.lv);if(lv!==t.lv){trailRebuilds++;syncTrail(o,byId[S.center],true);if(!o.tr)return;o.line.position.set(-fv[0],-fv[1],-fv[2]);t=o.tr}}
+ if(t.w)return updateWarped(o,jd);const N=t.N,a=t.arr,K=Math.floor(jd/t.step);let m=0,n0=N,n1=N;
  if(t.K===null||Math.abs(K-t.K)>=N){for(let i=0;i<N;i++)sample(o,(K-N+1+i)*t.step,a,i);t.full=1}
  else if(K>t.K){m=K-t.K;a.copyWithin(0,m*3,N*3);for(let j=0;j<m;j++)sample(o,(t.K+1+j)*t.step,a,N-m+j);n0=N-m}
  else if(K<t.K){m=K-t.K;a.copyWithin(-m*3,0,(N+m)*3);for(let j=0;j<-m;j++)sample(o,(K-N+1+j)*t.step,a,j);n0=0;n1=-m}
@@ -2293,7 +2377,7 @@ function perfHud(now){const H=PERF_HUD,I=renderer.info.render,A=H.acc;
 // A paused date can still change the drawing origin when the reference body changes or the camera flies to a new focus.
 const previousOrigin={jd:NaN,center:null,offset:[0,0,0]};
 let positionRevision=0;
-function frame(now){const t0=performance.now();const dt=Math.min(.1,(now-last)/1000);last=now;
+function frame(now){const t0=performance.now();trailRebuilds=0;const dt=Math.min(.1,(now-last)/1000);last=now;
  if(S.playing){S.jd+=S.dir*SPEEDS[S.speed][1]*dt;if(S.jd<JD_MIN||S.jd>JD_MAX){S.jd=Math.min(JD_MAX,Math.max(JD_MIN,S.jd));S.playing=false;renderUI()}}
  const jd=S.jd,C=byId[S.center];
  // positions: parents first (OBJ order guarantees it)
@@ -2336,9 +2420,11 @@ function frame(now){const t0=performance.now();const dt=Math.min(.1,(now-last)/1
   if(on){const c=camera.position,E=O.Ec;E[0]=c.x-(p.d[0]-fv[0]);E[1]=c.y-(p.d[1]-fv[1]);E[2]=c.z-(p.d[2]-fv[2]);setEye(O.mat,E[0],E[1],E[2]);   // the camera in the planet's frame
    if(++O.cnt>=6){O.cnt=0;O.check()}if(O.dirty||O.any||O.moved){O.moved=0;O.draw()}}}
  updOrbits(jd,now);
- const zoomBeyondDetail=Math.max(0,cam.dist/AU-BELT_FULL_DETAIL_AU);
+ // belts thin out with the camera's distance from the Sun, where they are all centred (not from the object selected: from near Pluto the
+ // main belt is as far away as from 48 AU above the Sun, and should look the same)
+ const sunD=byId.sun.d,zoomBeyondDetail=Math.max(0,Math.hypot(sunD[0]-fv[0]-camera.position.x,sunD[1]-fv[1]-camera.position.y,sunD[2]-fv[2]-camera.position.z)/AU-BELT_FULL_DETAIL_AU);
  for(const k in FIELDS){
-  if(S.cat[k])updateField(FIELDS[k],jd,ch,fv,zoomBeyondDetail,positionRevision);
+  if(S.cat[k])updateField(FIELDS[k],jd,ch,fv,zoomBeyondDetail);
  }
  earthNightFrame(jd);
  glow.scale.setScalar(dispR(sun)*7);sunLight.position.copy(sun.g.position);ringG.position.set(-fv[0],-fv[1],-fv[2]);
