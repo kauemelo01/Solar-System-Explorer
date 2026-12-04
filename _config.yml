@@ -128,15 +128,3 @@ defaults:
     values:
       title: "Catalogue Menu"
       description: "How Sol In Motion builds its in-app Catalogue Menu from the catalogue pages: the pages, sections and 703 objects it lists, and how to rebuild it."
-  # Copies of two JPL pages, kept for the moon-orbit tools. They have no front matter, so Jekyll copies them unchanged and they keep
-  # JPL's own titles; these entries record what they are, and take effect only if front matter is ever added.
-  - scope:
-      path: "tools/moon-orbit-fits/jpl-sat-elements.html"
-    values:
-      title: "JPL Planetary Satellite Mean Elements (copy)"
-      description: "A copy of JPL's Planetary Satellite Mean Elements table, used by Sol In Motion's moon-orbit tools; the original is at ssd.jpl.nasa.gov/sats/elem/."
-  - scope:
-      path: "tools/moon-orbit-fits/jpl-sat-physical-parameters.html"
-    values:
-      title: "JPL Planetary Satellite Physical Parameters (copy)"
-      description: "A copy of JPL's Planetary Satellite Physical Parameters table, kept for reference by Sol In Motion's moon-orbit tools; the original is at ssd.jpl.nasa.gov/sats/phys_par/."
