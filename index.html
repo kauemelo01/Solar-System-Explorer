@@ -264,7 +264,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 .catCard[hidden],.catSec[hidden],.catPage[hidden]{display:none}
 @media(max-width:760px){#cat{grid-template-columns:minmax(0,1fr)}#catToc{display:none}#catHead .hint{display:none}#catMain{padding:4px 12px 40px}.catIntro canvas{display:none}}
 /* About opens above the scene and scrolls on short screens. */
-#aboutOpen{display:block;width:fit-content;margin:8px auto 0;color:var(--accent);font-size:13px;font-weight:500;text-underline-offset:2px}
+#aboutOpen{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-color:transparent}
+#aboutOpen img{display:block;border-radius:6px}
 #aboutOpen[hidden]{display:none}
 #about{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 35%,#131e33,var(--bg) 72%);color:var(--ink)}
 #about[open]{display:grid}
@@ -274,7 +275,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 #aboutContent{place-self:start center;max-width:38rem;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center}
 #aboutContent img{display:block;width:clamp(64px,14vmin,96px);height:auto;margin:0 auto 12px}
 #aboutTitle{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.1}
-#aboutUpdated{margin:8px 0 0;color:var(--mute);font-size:14px}
+#aboutUpdated{margin:8px 0 24px;color:var(--mute);font-size:14px}
 #aboutFacts{display:grid;gap:10px;margin:18px auto;padding:0;list-style:none;text-align:left}
 #aboutFacts li{border-top:1px solid var(--line);padding-top:10px;color:var(--mute)}
 #aboutFacts strong{color:var(--ink)}
@@ -346,6 +347,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 
 <aside id="panel" class="card" aria-label="Controls">
  <header>
+  <button id="aboutOpen" class="btn ib" type="button" aria-label="About Sol In Motion" aria-haspopup="dialog" aria-controls="about" title="About"><img src="icon.svg" alt="" width="24" height="24"></button>
   <h1>Sol In Motion</h1>
   <div class="hbtns">
    <button id="catMenuBtn" class="btn ib" type="button" title="Catalogue (C)" aria-label="Open the catalogue" aria-haspopup="dialog" aria-controls="cat"><svg aria-hidden="true"><use href="#catalogue-book"/></svg></button>
@@ -416,7 +418,6 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <div class="seg seg3" id="skyRes"><button data-v="auto" aria-pressed="true">Auto</button><button data-v="4k" aria-pressed="false">4K</button><button data-v="8k" aria-pressed="false">8K</button></div>
   </details>
    <p class="hint">Drag to orbit, scroll or pinch to zoom, click a name to fly to it, double-click to hold it still. Keys: Space pause, ← → speed, R reverse, T trails, O orbit outlines, C catalogue, Enter hold selected still, Backspace back to the previous selection, / find, F fullscreen.</p>
-   <a id="aboutOpen" href="#about" aria-haspopup="dialog" aria-controls="about">About Sol In Motion</a>
  </div>
 </aside>
 
@@ -2317,7 +2318,7 @@ async function loadAboutUpdated(){
  }catch{/* The sitemap date is optional, so leave it hidden if it cannot be read. */}
 }
 function openAbout(){about.showModal();loadAboutUpdated()}
-aboutOpen.onclick=e=>{e.preventDefault();openAbout()};
+aboutOpen.onclick=openAbout;
 mobileAboutOpen.onclick=openAbout;
 about.addEventListener('close',()=>{
  const opener=mobileView.matches?mobileAboutOpen:aboutOpen;
