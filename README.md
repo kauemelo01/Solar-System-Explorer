@@ -161,7 +161,9 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 
 ## Releases
 
-- **Release 4** (in progress, tag `v4`, branch `wip-release-4`):
+- **Release 4.1** (current, branch `wip-release-4`):
+  - **The camera aims at each pair's barycentre**: selecting the Earth, Pluto, Orcus, Eris or Patroclus now points the camera at the pair's centre of mass, so the body is seen circling it with its moon on the opposite side (Pluto about 2,130 km away, the Earth up to 4,900 km). In Release 4 the camera followed the body itself, so Pluto looked still and only Charon seemed to move, as a user reported ([the menu](docs/interface.md#the-menu)).
+- **Release 4** (tag `v4`, branch `release-4`):
   - **One inclusion rule for every object**: a defined group, and an orbit published by JPL, the IAU or a mission team ([What's included](docs/sources.md#whats-included), [What's not included](docs/sources.md#whats-not-included) and a [Watchlist](docs/sources.md#watchlist) of objects waiting for data). Under it, 26 more small bodies (spacecraft targets such as Gaspra, Toutatis and the Lucy trojans, parents of the major meteor showers, and the great comet Hyakutake), the asteroid moons Skamandrios, Queta and Menoetius, and the Hilda and Neptune trojan belts; Selam moves to the Watchlist, since only its distance and period are published (544 objects).
   - **Written [accuracy targets](docs/sources.md#accuracy-targets)** (within 1° or 1 day of JPL Horizons; close planetary encounters within 3 hours), and orbits that meet them:
     - 56 dwarf planets, asteroids and comets fitted to JPL Horizons over 1800–2050 AD, so every close planetary encounter of the period happens (Apophis passes the Earth on 13 April 2029 at 38,026 km, against JPL's 38,011);
