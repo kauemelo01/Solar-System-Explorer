@@ -127,7 +127,8 @@ Opening `index.html` directly from disk works, but browsers block the sky map an
 | `textures/` | Surface maps for the Sun, planets, Saturn's rings, Ceres, Vesta and the major moons ([sources](docs/sources.md#surface-maps)) | App and visual assets |
 | [`tools/`](tools/README.md) | Guide to the scripts for rebuilding app data and textures and checking the orbit model | Maintenance tools |
 | `tools/catalogue-menu/` | Rebuilds `data/catalogue.js` from the catalogue pages in `docs/catalogue/` ([how to run](tools/catalogue-menu/README.md)) | Maintenance tools |
-| `tools/fps-bench/` | Measures how much work busy scenes take to draw, and checks that a change leaves the picture unchanged (needs Node.js and Playwright) ([how to run](tools/fps-bench/README.md)) | Maintenance tools |
+| `tools/fps-bench/` | Measures how much work busy scenes take to draw, checks that a change leaves the picture unchanged (needs Node.js and Playwright) and checks the resolution steps (Node.js only) ([how to run](tools/fps-bench/README.md)) | Maintenance tools |
+| `tools/model-checks/` | Checks the app's orbit code over 1000–3000 AD for values that are not numbers, trail samples out of place and orbits whose speed runs away beyond their fitted span (needs Node.js) ([how to run](tools/model-checks/README.md)) | Maintenance tools |
 | `tools/moon-orbit-fits/` | Rebuilds `data/moon-orbits.js` from JPL Horizons and checks it ([how to run](tools/moon-orbit-fits/README.md)) | Maintenance tools |
 | `tools/orbit-outlines/` | Chooses the bodies that get an orbit outline, by how long their orbit stays the same ([how to run](tools/orbit-outlines/README.md)) | Maintenance tools |
 | `tools/planet-checks/` | Measures the planets against JPL Horizons ([how to run](tools/planet-checks/README.md)) | Maintenance tools |
@@ -163,8 +164,16 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 ## Releases
 
 - **Release 4.1** (current, branch `wip-release-4.1`):
-  - **Busy scenes are lighter to draw** ([FPS benchmark](tools/fps-bench/README.md)): trails send the graphics card only the points that changed, and the small moons use a 100-triangle shape instead of 1,512 while they are under 8 pixels in radius on screen. With every moon and trail shown around Saturn, that is 175,000 triangles a frame instead of 578,000, and 0.014 MB sent to the graphics card instead of 9.7 MB while time is paused (2.8 MB instead of 10.4 MB while it runs). Add `?perf` to the address for an on-screen readout of the frame rate and the work per frame ([Performance readout](docs/interface.md#performance-readout)).
   - **The camera aims at each pair's barycentre**: selecting the Earth, Pluto, Orcus, Eris or Patroclus now points the camera at the pair's centre of mass, so the body is seen circling it with its moon on the opposite side (Pluto about 2,130 km away, the Earth up to 4,900 km). In Release 4 the camera followed the body itself, so Pluto looked still and only Charon seemed to move, as a user reported ([the menu](docs/interface.md#the-menu)).
+  - **Faster drawing of busy scenes** ([how the app draws](docs/interface.md#how-the-app-loads-and-draws-data)):
+    - trails send the graphics card only their new points, work out the body's own point and their fade on the graphics card, and use fewer points while their orbit is small on screen;
+    - small moons use a simpler shape while they are tiny on screen, and the belts' dots are moved by the graphics card;
+    - nothing is drawn while time is paused and the camera is still, and the resolution drops on slow frames and comes back when there is room (`?fullres` keeps it full);
+    - add `?perf` to the address for an on-screen readout of the frame rate and the work per frame ([Performance readout](docs/interface.md#performance-readout)), and see the [FPS benchmark](tools/fps-bench/README.md) to measure scenes.
+  - **Fixes**:
+    - eccentric orbits' trails (comets, eccentric moons) no longer lose points when an orbit's period has changed, as Hale-Bopp's did in 1996, and sun-grazing comets' trails no longer get stray points near perihelion;
+    - outside 1800–2050 AD, moons and small bodies keep the speed they had at the edge of their fitted orbits, instead of speeding up, slowing down or turning back over the centuries;
+    - the belts thin out with the camera's distance from the Sun, so they look the same whichever body is selected.
 - **Release 4** (tag `v4`, branch `release-4`):
   - **One inclusion rule for every object**: a defined group, and an orbit published by JPL, the IAU or a mission team ([What's included](docs/sources.md#whats-included), [What's not included](docs/sources.md#whats-not-included) and a [Watchlist](docs/sources.md#watchlist) of objects waiting for data). Under it, 26 more small bodies (spacecraft targets such as Gaspra, Toutatis and the Lucy trojans, parents of the major meteor showers, and the great comet Hyakutake), the asteroid moons Skamandrios, Queta and Menoetius, and the Hilda and Neptune trojan belts; Selam moves to the Watchlist, since only its distance and period are published (544 objects).
   - **Written [accuracy targets](docs/sources.md#accuracy-targets)** (within 1° or 1 day of JPL Horizons; close planetary encounters within 3 hours), and orbits that meet them:

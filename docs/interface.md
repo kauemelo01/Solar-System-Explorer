@@ -166,7 +166,7 @@ A trail is the path a body has followed **as seen from the body held still**. Wi
 - **Fewer points when small on screen:** while the radius of a trail's orbit on screen is under 400 pixels, the trail is sampled half as often; under 100 pixels, a quarter as often; under 25, an eighth. The point limit shrinks the same way, so the trail still covers the same stretch of time and fades the same. A polygon with that many sides stays within a quarter of a pixel of the orbit. This applies to moons, and, with the Sun held still, to the bodies around the Sun; other trails keep the full detail. An eccentric orbit is judged at its closest approach, where it bends most, so comets keep their full detail unless they are tiny on screen. Zooming in rebuilds a trail with more points (at most 8 trails a frame), and a trail goes back to fewer points only once it is well under the limit, so one near a limit is not rebuilt back and forth. Up close, the curves described below add points wherever they are needed, whatever the level.
 - **Up close:** where the camera is close enough for a trail's straight lines to show, the gaps near it are drawn as curves that follow the body's true direction of motion at both ends (cubic Hermite curves). Extra points are added only near the camera, each piece short enough to bow out from the true path by at most half a pixel at its own distance from the camera, so a few extra points are enough even a few kilometres from a small moon. Mercury's trail, 2° of its orbit per gap, stays on its true path, and its earlier loops meet Mercury, instead of passing beside it as a row of short straight lines up to 14,000 km off. Seen from further away, where curves would not show, a trail stays as straight lines, which draw faster; whether a trail needs curves is checked every 6 frames.
 - **Precision:** trails and orbit outlines are sent to the graphics card in two parts per point, a single-precision value and its remainder, with the camera's position subtracted from each on the card. Single precision alone resolves only about 120 km at Saturn's distance from the Sun (and about 500 km at Neptune's), so close to a small moon its trail and orbit outline broke into a fuzzy zigzag; split this way, they stay accurate to well under a metre near the camera. Orbit outlines are refined up close the same way as trails ([Show](#the-menu)).
-- **What goes to the graphics card:** each trail keeps its points on the graphics card in a ring of slots. A new sample is written in the slot after the newest one (or before the oldest, with time running backwards), so it sends just that one point. The body's own point, at the end of the trail, and the fade along the trail are worked out on the graphics card, so moving the body sends nothing but its position. While nothing moves (time paused and the camera still), a trail sends nothing. The whole trail is sent again only when it is rebuilt (a new trail, a jump in date, a change of detail), or when its points reach the end of the ring, about once every few hundred new samples. With every moon and every trail shown around Saturn, that is about 0.04 MB a frame instead of 2.8 MB while time runs, and about 0.014 MB instead of 9.7 MB while it is paused.
+- **What goes to the graphics card:** each trail keeps its points on the graphics card in a ring of slots. A new sample is written in the slot after the newest one (or before the oldest, with time running backwards), so it sends just that one point. The body's own point, at the end of the trail, and the fade along the trail are worked out on the graphics card, so moving the body sends nothing but its position. While nothing moves (time paused and the camera still), a trail sends nothing. The whole trail is sent again only when it is rebuilt (a new trail, a jump in date, a change of detail), or when its points reach the end of the ring, about once every few hundred new samples.
 - **Eccentric orbits** (eccentricity 0.3 or more: the comets, Phaethon, and eccentric moons such as Nereid) are sampled evenly along the orbit rather than evenly in time: up to 240 points per orbit (60 when time runs at a year per second or faster) spaced by the eccentric anomaly, between the body's actual closest approaches to the Sun (or to its planet), on top of the even spacing in time. The points crowd together near perihelion, where the body moves fastest and its path bends most, so the trail stays smooth when you zoom in there; before, its points were up to 3 days apart, and a comet passing close to the Sun showed corners.
 - **Loops that do not line up:** a body's trail does not retrace exactly the same path every orbit, and up close its loops lie side by side. This is real, not a drawing error.
   - **The Earth swings around the Earth–Moon barycentre.** What follows the smooth orbit around the Sun is the barycentre, the Earth–Moon pair's centre of mass, about 4,700 km from the Earth's centre on the side facing the Moon ([Planets](sources.md#planets)). Each month the Earth swings around it by up to 4,900 km. A year is not a whole number of months (about 13.4 sidereal months), so a year later the Moon is elsewhere and the Earth is swung to a different side. A 5-year trail of the Earth seen up close looks like a slightly frayed rope: one strand per year, up to about 10,000 km apart, crossing each other as the Moon's position shifts. After 3 years, almost exactly 40 sidereal months, the strands nearly meet again (within about 3,900 km).
@@ -183,7 +183,7 @@ The app remembers its settings on the device (in the browser's local storage): t
 
 ## How the app loads and draws data
 
-How the app turns its source images into what is on screen: which size of each image it downloads, how the surface maps were prepared, the visual aids drawn on top of the true-scale model, the Earth's night side, and the performance readout. Where each image comes from, and what it shows, is under [The sky beyond the solar system](sources.md#the-sky-beyond-the-solar-system) and [Surface maps](sources.md#surface-maps).
+How the app turns its source images into what is on screen: which size of each image it downloads, how the surface maps were prepared, the visual aids drawn on top of the true-scale model, the Earth's night side, when frames are drawn and at what resolution, and the performance readout. Where each image comes from, and what it shows, is under [The sky beyond the solar system](sources.md#the-sky-beyond-the-solar-system) and [Surface maps](sources.md#surface-maps).
 
 ### Sky map loading
 
@@ -234,7 +234,7 @@ There is no manual choice of size for surface maps: the *Auto / 4K / 8K* buttons
 
 **Sphere detail.** Bodies with a map are drawn as smoother spheres (64 × 40 segments, as for the planets) so the map does not look faceted; other moons and small bodies use 32 × 20. Sizes and shapes are unchanged, and Vesta, Phobos and Deimos keep their lumpy shapes.
 
-**Small moons.** The small moons, drawn as plain lumpy shapes, are nearly always far smaller than a pixel on screen. Each is drawn with the full shape (1,512 triangles) only while its radius on screen is more than 8 pixels; below that it uses a 100-triangle version of the same shape, whose outline differs from the full one by less than half a pixel. A moon goes back to the simpler version only below about 7 pixels, so one at the threshold does not flicker between the two. With every moon shown around Saturn, this cuts the scene from about 578,000 triangles to 175,000.
+**Small moons.** The small moons, drawn as plain lumpy shapes, are nearly always far smaller than a pixel on screen. Each is drawn with the full shape (1,512 triangles) only while its radius on screen is more than 8 pixels; below that it uses a 100-triangle version of the same shape, whose outline differs from the full one by less than half a pixel. A moon goes back to the simpler version only below about 7 pixels, so one at the threshold does not flicker between the two.
 
 ### Earth's night side
 
@@ -262,12 +262,31 @@ These are visual aids drawn on top of the true-scale model; each is a [limitatio
 | Ring opacity | Radii are true, but rings are drawn more opaque than they are, so that faint and narrow rings (for example Jupiter's, with optical depths around 10⁻⁶) can be seen |
 | The sky (stars, Milky Way, deep-sky objects) | Directions are true, but the sky is drawn on a backdrop that moves with the camera, so distances are not represented; the object's card gives its real distance. Star dot size shows brightness, not physical size |
 
+### Drawing only when needed
+
+While time is paused and the camera is still, the app keeps the last frame on screen and does no work: nothing is computed or sent to the graphics card. It starts drawing again as soon as anything can change the picture:
+
+- any input: the mouse or a touch on the view, the scroll wheel, a key, or any control in the menus and cards;
+- a map or image arriving, or the window changing size;
+- time running, the camera moving, turning or flying to an object, and start-up.
+
+After the last change it goes on drawing for 45 more frames (about three quarters of a second), so that what adjusts over a few frames settles first: trails rebuilt with more or fewer points after a zoom, curves near the camera, orbit outlines and labels.
+
+### Resolution on slow frames
+
+When frames are slow, the app draws fewer pixels and lets the browser scale the picture up to the window: 85%, then 72%, then 60% of the screen's resolution. It goes one step down when the median of the last 30 frames is slower than about 43 frames a second, and one step back up when frames run near 60 a second again, at most every 4 seconds. If a step up makes frames slow again within 3 seconds, it waits 30 seconds before trying again, so it does not flicker between two steps. Dots (bodies, stars, belts) keep their size on screen at every step.
+
+Pauses longer than a quarter of a second are not counted: browsers draw a window that is behind others only about once a second, which says nothing about how fast the app can draw. Add `?fullres` to the address to keep full resolution.
+
 ### Performance readout
 
 Add `?perf` to the address (for example `…/Solar-System-Explorer/?perf`) to show a small panel at the top centre of the screen. Updated four times a second, it shows:
 
 - the frame rate and the frame time (the median and 95th percentile of the last 120 frames);
 - the app's own time per frame: its JavaScript work, and the time spent handing the drawing to the graphics card;
-- per frame: draw calls, triangles, and the bytes and calls sent to the graphics card's buffers.
+- per frame: draw calls, triangles, and the bytes and calls sent to the graphics card's buffers;
+- the resolution, when it has been lowered ([Resolution on slow frames](#resolution-on-slow-frames)).
+
+While nothing is being drawn ([Drawing only when needed](#drawing-only-when-needed)), it says *Idle*.
 
 The counts cover both passes of each frame: the sky, then the solar system. Without `?perf` the panel is not created and nothing is counted. To measure scenes from a script and compare two versions, see the [FPS benchmark](../tools/fps-bench/README.md).

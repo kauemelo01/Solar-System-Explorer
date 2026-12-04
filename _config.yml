@@ -27,7 +27,7 @@ defaults:
       path: "docs/interface.md"
     values:
       title: "The interface"
-      description: "How to use Sol In Motion, and how it draws its data: the layout, every control and keyboard shortcut, the menu, the Catalogue Menu with a picture of every object, the About screen, the time bar, the cards and their notes, trails and orbit outlines, saved settings, how sky and surface maps are loaded, the visual aids that are not to scale, and the ?perf performance readout."
+      description: "How to use Sol In Motion, and how it draws its data: the layout, every control and keyboard shortcut, the menu, the Catalogue Menu with a picture of every object, the About screen, the time bar, the cards and their notes, trails and orbit outlines, saved settings, how sky and surface maps are loaded, the visual aids that are not to scale, drawing only when something changes, lowering the resolution on slow frames, and the ?perf performance readout."
   - scope:
       path: "docs/catalogue/sun-planets.md"
     values:
@@ -92,7 +92,7 @@ defaults:
       path: "tools/README.md"
     values:
       title: "Sol In Motion tools"
-      description: "Guides to rebuilding the Sol In Motion catalogue, orbit data and textures, comparing orbits with JPL Horizons, checking which bodies qualify for orbit outlines, and measuring how much work busy scenes take to draw."
+      description: "Guides to rebuilding the Sol In Motion catalogue, orbit data and textures, comparing orbits with JPL Horizons, checking which bodies qualify for orbit outlines, measuring how much work busy scenes take to draw, and checking the orbit code over the whole date range."
   - scope:
       path: "tools/moon-orbit-fits/README.md"
     values:
@@ -122,7 +122,12 @@ defaults:
       path: "tools/fps-bench/README.md"
     values:
       title: "FPS benchmark"
-      description: "How to measure how much work busy Sol In Motion scenes take to draw (frame time, draw calls, triangles and GPU uploads) and check that a change leaves the picture unchanged."
+      description: "How to measure how much work busy Sol In Motion scenes take to draw (frame time, draw calls, triangles and GPU uploads), check that a change leaves the picture unchanged, and check the resolution steps on slow frames."
+  - scope:
+      path: "tools/model-checks/README.md"
+    values:
+      title: "Model checks"
+      description: "How to check that Sol In Motion's orbit code stays well behaved from 1000 to 3000 AD: finite positions and orbit outlines, eccentric trails sampled in order, and fitted orbits that keep their speed beyond the span they were fitted to."
   - scope:
       path: "tools/catalogue-menu/README.md"
     values:

@@ -4,6 +4,7 @@ These scripts measure how much work busy scenes (every moon, every trail) take t
 
 - **`bench.js`** measures one scene: frame time, draw calls, triangles, line points and bytes uploaded to the GPU per frame.
 - **`same.js`** checks that two versions of `index.html` draw the same picture.
+- **`resolution.js`** checks the app's resolution steps on slow frames, with made-up frame times, without a browser.
 
 The app's own on-screen readout, `?perf` ([Performance readout](../../docs/interface.md#performance-readout)), shows the same kind of figures while you use it.
 
@@ -43,6 +44,14 @@ __sse.PERF
 ```
 
 `js` is JS time per frame and `gl` is the time spent submitting the draw calls, both in milliseconds. Or open the app with `?perf` (<http://localhost:8765/?perf>) for an on-screen readout of these, the frame rate, draw calls, triangles and GPU uploads. Keep the window in front: Chrome draws a window that is behind others only about once a second, which makes frame rates meaningless.
+
+While time is paused and the camera is still, the app stops drawing ([Drawing only when needed](../../docs/interface.md#drawing-only-when-needed)): the readout says *Idle*, and an FPS meter shows no new frames. To see a step of the lowered resolution ([Resolution on slow frames](../../docs/interface.md#resolution-on-slow-frames)), set it in the console:
+
+```js
+__sse.res.set(3)
+```
+
+Steps are 0 (full resolution) to 3 (60%), listed in `__sse.res.steps`; `__sse.res.step` is the current one. The app then adjusts it again as frames allow.
 
 ### Compare two versions side by side
 
@@ -107,7 +116,7 @@ Run `node bench.js` with no arguments for this list.
 | `all-trails` | Everything, with every trail group on (minor moons 1 year, the rest 30 years) |
 | `earth-trails` | All trails, the Earth held still; trails loop, so they need more points |
 | `saturn-center` | All trails, Saturn held still: about 300 moon trails at once, the heaviest scene |
-| `saturn-paused` | As `saturn-center`, then time paused: nothing moves, so ideally almost nothing is uploaded |
+| `saturn-paused` | As `saturn-center`, then time paused: nothing moves, so after a moment the app stops drawing ([Drawing only when needed](../../docs/interface.md#drawing-only-when-needed)) |
 
 ### Options
 
@@ -136,6 +145,8 @@ Each run takes about 20–30 s and prints one JSON object.
 
 ### Comparing two versions
 
+The app lowers its resolution on slow frames ([Resolution on slow frames](../../docs/interface.md#resolution-on-slow-frames)), which would change the work per frame in the middle of a comparison. To compare at a fixed resolution, add `?fullres` to the address: `--url http://localhost:8765/?fullres`.
+
 For each of `saturn-paused`, `saturn-center` and `everything`, run both versions with `--headed` and the same speed. Run each pair twice, because frame times vary between runs. If the frame rate doesn't change where you expect it to, the bottleneck on that machine is elsewhere, and `--profile` shows where.
 
 ## 3. Check the picture is unchanged with `same.js`
@@ -151,3 +162,20 @@ node same.js /tmp/index-before.html ../../index.html --headed
 ```
 
 You want `identical` on both lines. Exit code 0 means identical, and 2 means some pixels differ. The screenshots are written to `tools/fps-bench/same-out/`; look at them to see where any difference is.
+
+## 4. Check the resolution steps with `resolution.js`
+
+`resolution.js` runs the app's resolution code from `index.html` in Node, with made-up frame times, and checks that it behaves as described in [Resolution on slow frames](../../docs/interface.md#resolution-on-slow-frames):
+
+- slow frames step the resolution down to its lowest step, with dots and stars scaled to keep their size on screen;
+- fast frames step it back up to full resolution, one step at a time;
+- when only a lowered resolution is fast enough, the waits between attempts to step up grow;
+- a window that is drawn only once a second changes nothing.
+
+It needs Node.js 18 or later and nothing else. From `tools/fps-bench`:
+
+```bash
+node resolution.js
+```
+
+Each case prints `ok` or `FAIL` with the steps it took. The exit code is 0 when all pass. To check another copy of `index.html`, give its path: `node resolution.js /path/to/index.html`.

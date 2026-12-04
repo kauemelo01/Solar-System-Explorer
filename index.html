@@ -808,7 +808,7 @@ const dispR=o=>o.R*KM;
 const canvas=$('c');let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true})}catch(e){window.__boot&&__boot.fail("This browser or device can't show 3D graphics.",'WebGL is unavailable: '+(e&&e.message||e));throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputEncoding=THREE.sRGBEncoding;renderer.autoClear=false;
-const PR=renderer.getPixelRatio();
+const PR=renderer.getPixelRatio(),STAR_PXS={value:1};   // STAR_PXS: the stars' size factor for a lowered resolution (see Resolution, near the end)
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,1,1e-7,1e7);
 const starScene=new THREE.Scene(),starCam=new THREE.PerspectiveCamera(50,1,.1,10);
 scene.add(new THREE.AmbientLight(0xffffff,.07));
@@ -1175,8 +1175,8 @@ loadSky();
  const bvc=b=>{for(let i=1;i<BV.length;i++)if(b<=BV[i][0]){const a=BV[i-1],q=BV[i],t=(b-a[0])/(q[0]-a[0]);return[a[1]+(q[1]-a[1])*t,a[2]+(q[2]-a[2])*t,a[3]+(q[3]-a[3])*t]}return BV[BV.length-1].slice(1)};
  for(let i=0;i<n;i++){skyDir(A[i*4]/100,A[i*4+1]/100-90,v);p.set([v.x*5,v.y*5,v.z*5],i*3);const m=A[i*4+2]/100-2;c.set(bvc(A[i*4+3]/100-.5),i*3);z.set([Math.min(6,Math.max(1.1,4.3-.55*m))*PR,Math.min(1,Math.max(.22,1.12-.13*m))],i*2)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('sa',new THREE.BufferAttribute(z,2));
- const pts=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,vertexColors:true,
-  vertexShader:'attribute vec2 sa;varying vec3 vC;varying float vA;void main(){vC=color;vA=sa.y;gl_PointSize=sa.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ const pts=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{pxs:STAR_PXS},transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,vertexColors:true,
+  vertexShader:'attribute vec2 sa;uniform float pxs;varying vec3 vC;varying float vA;void main(){vC=color;vA=sa.y;gl_PointSize=sa.x*pxs;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec3 vC;varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;float a=(1.-smoothstep(.35,1.,r))*vA;gl_FragColor=vec4(vC*a,a);}'}));
  pts.renderOrder=2;pts.frustumCulled=false;starScene.add(pts)}
 // markers at the true positions of deep-sky objects and planet-hosting stars
@@ -2372,12 +2372,51 @@ function perfHud(now){const H=PERF_HUD,I=renderer.info.render,A=H.acc;
  const k=Math.min(H.n,120),d=Array.from(H.dts.subarray(0,k)).sort((a,b)=>a-b),med=d[k>>1],p95=d[Math.min(k-1,Math.floor(k*.95))],f=H.f,
   t=x=>x>=1e6?(x/1e6).toFixed(2)+' M':x>=1e3?(x/1e3).toFixed(1)+' k':String(Math.round(x));
  H.el.textContent=`${(1000/med).toFixed(1)} fps · frame ${med.toFixed(1)} ms (p95 ${p95.toFixed(1)}) · JS ${PERF.js.toFixed(1)} ms · GL ${PERF.gl.toFixed(1)} ms\n`+
-  `${t(A.calls/f)} draw calls · ${t(A.tris/f)} triangles · GPU upload ${(A.up/f/1e6).toFixed(3)} MB in ${t(A.upc/f)} calls per frame`;
+  `${t(A.calls/f)} draw calls · ${t(A.tris/f)} triangles · GPU upload ${(A.up/f/1e6).toFixed(3)} MB in ${t(A.upc/f)} calls per frame`+
+  (resI?` · resolution ${Math.round(RES[resI]*100)}%`:'');
  H.shown=now;H.f=0;A.calls=A.tris=A.up=A.upc=0}
+// while nothing is drawn (paused, camera still): say so, and start the frame times afresh when drawing resumes
+function perfIdle(){const H=PERF_HUD;H.el.textContent='Idle: paused and the camera still, so nothing is drawn\n0 draw calls · no GPU upload'+(resI?` · resolution ${Math.round(RES[resI]*100)}%`:'');H.last=0;H.n=0;H.f=0;const A=H.acc;A.calls=A.tris=A.up=A.upc=0}
+/* ---------- drawing only when needed, and resolution ---------- */
+// While time is paused and the camera is still, the last frame stays on screen and nothing is computed or drawn. The loop wakes (idleLeft)
+// on input of any kind (a listener on the window sees every pointer, wheel, key and menu event first), on a resize, on any texture, material
+// or buffer changed outside the frame (a map arriving, a setting changed in code) and on objects added to the scene or removed from it. It
+// keeps drawing while time runs, during start-up, while the camera eases, turns or flies, while trails wait to be rebuilt, and for SETTLE
+// frames after the last change, so that what adjusts over a few frames (trail detail, curves near the camera, outlines, labels) settles first.
+const SETTLE=45;let idleLeft=SETTLE,inFrame=false,idleShown=false;
+const wake=()=>{idleLeft=SETTLE};
+for(const ev of['pointerdown','pointermove','pointerup','pointercancel','wheel','keydown','keyup','input','change','click','touchstart','touchmove','touchend','resize','focus','visibilitychange','webglcontextrestored'])
+ addEventListener(ev,wake,{capture:true,passive:true});
+window.visualViewport?.addEventListener('resize',wake);
+// (where three.js allows it: some of its needsUpdate properties cannot be redefined, and maps are caught by the loading manager below anyway)
+for(const[C,k]of[[THREE.Texture,'needsUpdate'],[THREE.Material,'needsUpdate'],[THREE.BufferAttribute,'needsUpdate']]){const d=Object.getOwnPropertyDescriptor(C.prototype,k);
+ if(d&&d.set&&d.configurable)try{Object.defineProperty(C.prototype,k,{configurable:true,get:d.get,set(v){if(v&&!inFrame)wake();d.set.call(this,v)}})}catch(e){}}
+for(const k of['add','remove']){const f=THREE.Object3D.prototype[k];THREE.Object3D.prototype[k]=function(){if(!inFrame)wake();return f.apply(this,arguments)}}
+{const M=THREE.DefaultLoadingManager;for(const k of['itemEnd','itemError']){const f=M[k];M[k]=function(){wake();return f.apply(this,arguments)}}}   // every map loaded (or failed)
+// Resolution: on slow frames the drawing buffer's resolution drops a step (RES: 100%, 85%, 72%, 60% of the screen's pixels), and it comes back
+// when there is room. From the median of the last 30 frame times: a step down below about 43 fps (23 ms), a step up near 60 fps (under 18 ms)
+// once 4 s have passed since the last change; if a step up makes frames slow again within 3 s, steps up wait 30 s, then 1, 2 and up to 5
+// minutes if it happens again (back to 30 s when frames turn slow for another reason). Gaps over 250 ms are not
+// counted: a window behind others is drawn about once a second, which says nothing about speed. Dots keep their size on screen (their sizes
+// are scaled with it). ?fullres in the address keeps full resolution.
+const RES=[1,.85,.72,.6],RES_ON=!new URLSearchParams(location.search).has('fullres'),resDt=new Float64Array(30);
+let resI=0,resN=0,resT=0,resUp=-1e9,resHold=0,resWait=30000,resLast=0;
+const PT_MATS=[...MK.map(m=>m.pts.material),skyMk.material,...Object.values(FIELDS).map(F=>F.pts.material)].map(m=>({m,base:m.size}));
+function setRes(i){resI=i;const k=RES[i];renderer.setPixelRatio(PR*k);for(const p of PT_MATS)p.m.size=p.base*k;STAR_PXS.value=k}
+function adaptRes(now){const dt=now-resLast;resLast=now;if(!RES_ON||!SPLASH_OFF||dt>250||dt<=0)return;
+ resDt[resN++%30]=dt;if(resN<30||now-resT<1500)return;
+ const med=Array.from(resDt).sort((a,b)=>a-b)[15];
+ if(med>23&&resI<RES.length-1){if(now-resUp<3000){resHold=now+resWait;resWait=Math.min(300000,resWait*2)}else resWait=30000;setRes(resI+1);resT=now;resN=0}
+ else if(med<18&&resI>0&&now>resHold&&now-resT>4000){setRes(resI-1);resT=resUp=now;resN=0}}
 // A paused date can still change the drawing origin when the reference body changes or the camera flies to a new focus.
 const previousOrigin={jd:NaN,center:null,offset:[0,0,0]};
 let positionRevision=0;
-function frame(now){const t0=performance.now();trailRebuilds=0;const dt=Math.min(.1,(now-last)/1000);last=now;
+function frame(now){
+ // nothing can have changed: keep the last frame (see Drawing only when needed above)
+ const moving=S.playing||!SPLASH_OFF||turn||fT<1||Math.abs(Math.log(cam.distT/cam.dist))>1e-6;
+ if(moving)idleLeft=SETTLE;else if(idleLeft>0)idleLeft--;else{last=now;resLast=0;if(PERF_HUD&&!idleShown){idleShown=true;perfIdle()}requestAnimationFrame(frame);return}
+ idleShown=false;inFrame=true;adaptRes(now);
+ const t0=performance.now();trailRebuilds=0;const dt=Math.min(.1,(now-last)/1000);last=now;
  if(S.playing){S.jd+=S.dir*SPEEDS[S.speed][1]*dt;if(S.jd<JD_MIN||S.jd>JD_MAX){S.jd=Math.min(JD_MAX,Math.max(JD_MIN,S.jd));S.playing=false;renderUI()}}
  const jd=S.jd,C=byId[S.center];
  // positions: parents first (OBJ order guarantees it)
@@ -2436,11 +2475,12 @@ function frame(now){const t0=performance.now();trailRebuilds=0;const dt=Math.min
   if(catReady()||now>=catWarmUntil){SPLASH_OFF=true;window.__boot&&__boot.done()}
   else if(!CAT_STATUS){CAT_STATUS=true;window.__boot&&__boot.status('Preparing Catalogue previews…')}
  }
- requestAnimationFrame(frame)}
+ if(trailRebuilds>=8)idleLeft=SETTLE;   // trails still waiting to be rebuilt at a new level of detail
+ inFrame=false;requestAnimationFrame(frame)}
 let FIRST=false,SPLASH_OFF=false,CAT_STATUS=false,catWarmUntil;window.__boot&&__boot.status('Drawing the first frame…');
 resize();buildRings();buildMoonUI();applyVis();applySky();renderUI();renderInfo();
 requestAnimationFrame(frame);
-window.__sse={PERF,S,OBJ,byId,LOD,setFocus,setCenter,MG,applyVis,buildMoonUI,cam};
+window.__sse={PERF,S,OBJ,byId,LOD,setFocus,setCenter,MG,applyVis,buildMoonUI,cam,res:{set:i=>{setRes(i);resT=performance.now();resN=0;wake()},get step(){return resI},steps:RES},get idle(){return idleLeft<=0}};
 }
 </script>
 </body>
