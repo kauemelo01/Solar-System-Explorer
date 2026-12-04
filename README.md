@@ -128,7 +128,7 @@ Opening `index.html` directly from disk works, but browsers block the sky map an
 | [`tools/`](tools/README.md) | Guide to the scripts for rebuilding app data and textures and checking the orbit model | Maintenance tools |
 | `tools/catalogue-menu/` | Rebuilds `data/catalogue.js` from the catalogue pages in `docs/catalogue/` ([how to run](tools/catalogue-menu/README.md)) | Maintenance tools |
 | `tools/fps-bench/` | Measures how much work busy scenes take to draw, checks that a change leaves the picture unchanged (needs Node.js and Playwright) and checks the resolution steps (Node.js only) ([how to run](tools/fps-bench/README.md)) | Maintenance tools |
-| `tools/model-checks/` | Checks the app's orbit code over 1000–3000 AD for values that are not numbers, trail samples out of place and orbits whose speed runs away beyond their fitted span (needs Node.js) ([how to run](tools/model-checks/README.md)) | Maintenance tools |
+| `tools/model-checks/` | Checks the app's orbit code over 1000–3000 AD for values that are not numbers, trail samples out of place, and orbits that jump at the edge of their fitted span or stop looking believable beyond it (needs Node.js) ([how to run](tools/model-checks/README.md)) | Maintenance tools |
 | `tools/moon-orbit-fits/` | Rebuilds `data/moon-orbits.js` from JPL Horizons and checks it ([how to run](tools/moon-orbit-fits/README.md)) | Maintenance tools |
 | `tools/orbit-outlines/` | Chooses the bodies that get an orbit outline, by how long their orbit stays the same ([how to run](tools/orbit-outlines/README.md)) | Maintenance tools |
 | `tools/planet-checks/` | Measures the planets against JPL Horizons ([how to run](tools/planet-checks/README.md)) | Maintenance tools |
@@ -172,7 +172,7 @@ New celestial objects are announced every year; the rules for adding are in [Wha
     - add `?perf` to the address for an on-screen readout of the frame rate and the work per frame ([Performance readout](docs/interface.md#performance-readout)), and see the [FPS benchmark](tools/fps-bench/README.md) to measure scenes.
   - **Fixes**:
     - eccentric orbits' trails (comets, eccentric moons) no longer lose points when an orbit's period has changed, as Hale-Bopp's did in 1996, and sun-grazing comets' trails no longer get stray points near perihelion;
-    - outside 1800–2050 AD, moons and small bodies keep the speed they had at the edge of their fitted orbits, instead of speeding up, slowing down or turning back over the centuries;
+    - outside 1800–2050 AD, moons and small bodies carry on smoothly from the edge of their fitted orbits (moons easing to their average orbit), instead of speeding up, slowing down, turning back or flying off over the centuries;
     - the belts thin out with the camera's distance from the Sun, so they look the same whichever body is selected.
 - **Release 4** (tag `v4`, branch `release-4`):
   - **One inclusion rule for every object**: a defined group, and an orbit published by JPL, the IAU or a mission team ([What's included](docs/sources.md#whats-included), [What's not included](docs/sources.md#whats-not-included) and a [Watchlist](docs/sources.md#watchlist) of objects waiting for data). Under it, 26 more small bodies (spacecraft targets such as Gaspra, Toutatis and the Lucy trojans, parents of the major meteor showers, and the great comet Hyakutake), the asteroid moons Skamandrios, Queta and Menoetius, and the Hilda and Neptune trojan belts; Selam moves to the Watchlist, since only its distance and period are published (544 objects).

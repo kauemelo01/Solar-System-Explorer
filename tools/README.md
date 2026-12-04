@@ -6,7 +6,7 @@ These scripts rebuild the catalogue, orbit data and textures, and check the orbi
 |---|---|
 | [Catalogue Menu](catalogue-menu/README.md) | Rebuild `data/catalogue.js` after adding, removing or regrouping objects in the Markdown catalogue. |
 | [FPS benchmark](fps-bench/README.md) | Measure how much work busy scenes take to draw (frame time, draw calls, triangles, GPU uploads), check that a change to `index.html` leaves the picture unchanged, and check the resolution steps on slow frames. |
-| [Model checks](model-checks/README.md) | Check that the app's orbit code stays well behaved from 1000 to 3000 AD: finite positions and outlines, eccentric trails sampled in order, and fitted orbits that keep their speed beyond the span they were fitted to. |
+| [Model checks](model-checks/README.md) | Check that the app's orbit code stays well behaved from 1000 to 3000 AD: finite positions and outlines, eccentric trails sampled in order, and orbits that join their fitted span smoothly and stay believable beyond it. |
 | [Moon orbit fits](moon-orbit-fits/README.md) | Fit and validate the orbits in `data/moon-orbits.js` against JPL Horizons. |
 | [Small-body orbit fits](small-body-orbit-fits/README.md) | Rebuild the small-body and satellite fits in `data/sb-orbits.js` and check close encounters and transitions between fitted windows. |
 | [Planet checks](planet-checks/README.md) | Compare the planetary orbit model with JPL Horizons and check transitions between the two sets of orbital elements. |

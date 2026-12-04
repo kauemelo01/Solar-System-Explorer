@@ -7,13 +7,13 @@ These scripts run the app's own orbit code from `index.html` in Node, without a 
 | `positions.js` | Every body's position, and every orbit outline, is a finite number at 300 dates across the range. |
 | `eccentric.js` | For every eccentric trail (comets, eccentric moons and asteroids, e ≥ 0.3), the sample spacing is finite and increases with time over everything the trail reaches. At full and lowest detail, both trail-sampling speeds, a 30-year and a 250-year trail, and three dates. |
 | `rebuild.js` | The app's own rebuild of every eccentric trail (after a jump in date, or a new trail), at the default trail lengths, at "1 day / s" and "1 year / s", on four dates: every sample's time, turned back from its spacing (`invU`), is finite, in order and in its place. |
-| `motion.js` | Every fitted orbit's speed along its orbit at 1000 and 3000 AD stays within 1% of its speed at the edge of the span it was fitted to. One-orbit fits whose slow change of speed is part of their fitted model are listed, but do not count as a failure. |
+| `edges.js` | Outside the span each orbit was fitted to, positions are estimates, but they must look believable and join the fitted span smoothly. It checks every body for a jump or a sudden change of velocity wherever the model changes (each fit's edges, the end of a moon's easing past them, the planets' change of table and the ends of its blend), and, at dates outside 1800–2050, that the body keeps moving the same way along its orbit and that its orbit's size, eccentricity and angular momentum stay within what it shows in 1800–2050. |
 
 `app.js` loads the app's code for the others. It takes parts of the script in `index.html` between fixed markers, listed at its top. If that code is reorganised, keep the markers or update the list.
 
 ## When to run them
 
-After changing how positions are computed (`helio`, `ell`, `moonOrbit`, the planets' tables), how trails are sampled (`warpU`, `invU`, `periCover`, `syncTrail`), or the orbit data in `data/`.
+After changing how positions are computed (`helio`, `ell`, `moonOrbit`, `fitHalves`, the planets' tables), how orbits are extended beyond their fits, how trails are sampled (`warpU`, `invU`, `periCover`, `syncTrail`), or the orbit data in `data/`.
 
 ## How to run them
 
@@ -28,7 +28,7 @@ node positions.js
 ```
 
 ```bash
-node motion.js
+node edges.js
 ```
 
 `eccentric.js` and `rebuild.js` take longer: a few minutes each, run 8 at a time on 8 cores (they search far back and forward for each body's perihelia). Each takes an optional slice of the list of eccentric bodies, `from to`, so they can run in parallel. For example, on 8 cores:
@@ -41,7 +41,7 @@ for i in 0 1 2 3 4 5 6 7; do echo "$((i*24)) $(((i+1)*24))"; done | xargs -P 8 -
 for i in 0 1 2 3 4 5 6 7; do echo "$((i*24)) $(((i+1)*24))"; done | xargs -P 8 -L 1 node rebuild.js
 ```
 
-`positions.js` takes the same kind of slice of the list of all bodies.
+`positions.js` and `edges.js` take the same kind of slice of the list of all bodies.
 
 To check another copy of the repository, set `SSE_REPO` to its folder:
 

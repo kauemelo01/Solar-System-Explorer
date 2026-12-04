@@ -127,7 +127,7 @@ defaults:
       path: "tools/model-checks/README.md"
     values:
       title: "Model checks"
-      description: "How to check that Sol In Motion's orbit code stays well behaved from 1000 to 3000 AD: finite positions and orbit outlines, eccentric trails sampled in order, and fitted orbits that keep their speed beyond the span they were fitted to."
+      description: "How to check that Sol In Motion's orbit code stays well behaved from 1000 to 3000 AD: finite positions and orbit outlines, eccentric trails sampled in order, and orbits that join their fitted span smoothly and stay believable beyond it."
   - scope:
       path: "tools/catalogue-menu/README.md"
     values:

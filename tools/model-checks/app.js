@@ -17,7 +17,7 @@ const document = { createElement: () => ({ getContext: () => ({}) }) }, localSto
 // display-only helpers the slices refer to are replaced by stubs, found one by one
 const stubs = [];
 for (let k = 0; k < 30; k++) {
-  try { eval(stubs.map(n => 'var ' + n + '=()=>"#888";').join('') + code + ';globalThis.SSE={OBJ,byId,helio,periScan,periCover,warpU,invU,moonOrbit,orbParts,orbPt,OUTLINED,J2000,AU,KM}'); break; }
+  try { eval(stubs.map(n => 'var ' + n + '=()=>"#888";').join('') + code + ';globalThis.SSE={OBJ,byId,helio,periScan,periCover,warpU,invU,moonOrbit,orbParts,orbPt,OUTLINED,J2000,AU,KM,PL_T1A,PL_T1B,PL_FADE,MOON_EASE}'); break; }
   catch (e) { const m = /^(\w+) is not defined/.exec(e.message); if (!(e instanceof ReferenceError) || !m) throw e; stubs.push(m[1]); }
 }
 // the app's date range, from its date picker
