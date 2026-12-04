@@ -5,6 +5,10 @@ def r(x,d):return float(f"{x:.{d}g}")
 def jd(iso):
     from datetime import date
     y,m,d=map(int,iso.split('-'));return date(y,m,d).toordinal()-date(2000,1,1).toordinal()+2451544.5
+# longer blends (days, each side) at the window boundary where these moons' windows disagree most on the direction of motion, which the
+# usual blend would show as a bend (twice the usual length; against Horizons, within a year of the boundary, the rms error grows by 0.6 and
+# 0.2 degrees and the largest error by at most 0.04 degrees)
+BLEND={'S/2023 S 18':{2743.9:247},'S/2020 S 38':{10048.9:183}}
 out={};stats={}
 for f in sorted(glob.glob('fits1800/*.json')):
     v=json.load(open(f))
@@ -27,9 +31,15 @@ for f in sorted(glob.glob('fits1800/*.json')):
 with open('names.json', encoding='utf-8') as name_file:
     NAMES=json.load(name_file)   # file stem -> moon name as in the app
 out={NAMES.get(k,k):v for k,v in out.items()};stats={NAMES.get(k,k):v for k,v in stats.items()}
+for n,B in BLEND.items():
+    if n not in out or 'w' not in out[n]:continue
+    ends={w[1] for w in out[n]['w'][:-1]};miss=[t for t in B if t not in ends]
+    if miss:print(f'BLEND: {n} has no window boundary at {miss} (refitted?): its blend is left as usual');continue
+    out[n]['b']={str(t):d for t,d in B.items()}
 js=("// Moon orbits fitted to JPL Horizons ephemerides over 1800-2050, or the part of it Horizons covers (tools/moon-orbit-fits; docs/sources.md#moon-orbits).\n"
     "// g: [M0, n, w0, w', node0, node', M'', (A, f, phase)...] in the plane with pole f (RA, Dec; J2000 ecliptic if null); s: [a km, e, i]; t: fitted span [t0, t1];\n"
-    "// c: along-track corrections [t0, step, deg...] added to M, linearly interpolated; w: time windows [t0, t1, M0, n, w0, w', node0, node', M'', a km, e, i] in the J2000 ecliptic frame. t in days from J2000 (TDB), angles in degrees.\n"
+    "// c: along-track corrections [t0, step, deg...] added to M, linearly interpolated; w: time windows [t0, t1, M0, n, w0, w', node0, node', M'', a km, e, i] in the J2000 ecliptic frame;\n"
+    "// b: blend lengths at some window boundaries {boundary t: days each side}. t in days from J2000 (TDB), angles in degrees.\n"
     "window.MOON_FIT="+json.dumps(out,separators=(',',':'),ensure_ascii=False)+";\n")
 with open(sys.argv[1], 'w', encoding='utf-8', newline='\n') as output:
     output.write(js)

@@ -6,7 +6,7 @@ const MO=JSON.parse(s.slice(s.indexOf('const MOONS=')+12,s.indexOf(';\n',s.index
 eval(s.match(/const MOON_EP=\{[^}]*\};/)[0].replace('const ','var '));
 const window={};eval(fs.readFileSync(H.replace('index.html','data/sb-orbits.js'),'utf8'));const FIT=window.SBM_FIT;
 function appMoon(name){const r=MO.find(m=>m[0]===name);const[nm,pid,akm,e,w,M0,inc,node,P,ra,dec,fam]=r;const[Pv,Qv]=PQ(node,inc,w,ra,dec);
- const o={a:akm*KM,b:akm*KM*Math.sqrt(1-e*e),e,M0,ep:MOON_EP[nm]||J2000,n:360/P,Pv,Qv,fit:FIT[nm]||null};const A=[0,0,0];
+ const o={a:akm*KM,b:akm*KM*Math.sqrt(1-e*e),e,M0,ep:MOON_EP[nm]||J2000,n:360/P,P,Pv,Qv,fit:FIT[nm]||null},A=[0,0,0];   // P: moonOrbit needs it past the fit's span
  return {P,pid,pos:jd=>{ell(o,jd,A);return[A[0]/KM,A[1]/KM,A[2]/KM]}}}
 module.exports=appMoon;
 

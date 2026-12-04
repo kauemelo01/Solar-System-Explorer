@@ -748,9 +748,11 @@ function moonOrbit(o,jd,kw){const f=o.fit,t=jd-J2000;let q,a=o.a,e=o.e,inc=o.inc
  [_mo.P,_mo.Q]=PQ(no,inc,om,ra,dec);_mo.M=M;_mo.a=a;_mo.e=e;_mo.b=a*Math.sqrt(1-e*e);return _mo}
 // windowed fits: near a boundary, blend the two windows' positions smoothly so the moon never jumps or turns sharply;
 // the blend lasts 120 days each side, or 10% of the shorter window if that is less (91 days between two 2.5-year windows), or 15% of the orbital
-// period where that is longer (slow moons), never more than half the shorter window; for small bodies, 10% of the shorter window
+// period where that is longer (slow moons), never more than half the shorter window; for small bodies, 10% of the shorter window.
+// A fit's b overrides it: a number for every boundary, or {boundary time: days} for some (longer blends where two windows disagree most)
 const _wb=[0,0,0];
-function blendB(W,i,j,sb,b){const L=Math.min(W[i][1]-W[i][0],W[j][1]-W[j][0]),P=360/Math.abs(W[i][3]);if(b!=null)return Math.min(b,.5*L);if(sb)return .1*L;return Math.min(.5*L,Math.max(Math.min(120,.1*L),.15*P))}
+function blendB(W,i,j,sb,b){const L=Math.min(W[i][1]-W[i][0],W[j][1]-W[j][0]),P=360/Math.abs(W[i][3]);
+ if(b!=null){const v=typeof b==='number'?b:b[W[Math.min(i,j)][1]];if(v!=null)return Math.min(v,.5*L)}if(sb)return .1*L;return Math.min(.5*L,Math.max(Math.min(120,.1*L),.15*P))}
 function ell(o,jd,out){const W=o.fit&&o.fit.w;if(!W||W.length<2)return ell1(o,jd,out);
  const t=jd-J2000,k=winOf(W,t);let j=-1,x=1;
  if(k>0){const B=blendB(W,k,k-1,o.fit.sb,o.fit.b),d=t-W[k][0];if(d<B){j=k-1;x=Math.max(0,d)/B}}

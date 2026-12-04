@@ -5,7 +5,7 @@ const code=s.match(/^const AU=.*$/m)[0]+'\n'+grab('const wrapPi=','\nconst eqToE
 const window={};eval(fs.readFileSync(data,'utf8'));eval(code.replace(/(^|\n)const /g,'$1var '));
 const MO=(()=>{const i=s.indexOf('const MOONS='),j=s.indexOf(';\n',i);return JSON.parse(s.slice(i+12,j))})(),P={};for(const r of MO)P[r[0]]=r[8];
 const J=2451545,res=[];
-for(const name in window.MOON_FIT){if(only&&name!==only)continue;const fit=window.MOON_FIT[name];if(!fit.w)continue;const o={fit,a:0,e:0,inc:0};
+for(const name in window.MOON_FIT){if(only&&name!==only)continue;const fit=window.MOON_FIT[name];if(!fit.w)continue;const o={fit,P:P[name],a:0,e:0,inc:0};   // P: moonOrbit needs it past the last window
  const step=P[name]/180,t0=fit.t[0],t1=fit.t[1],pts=[];for(let t=t0;t<=t1;t+=step){const v=[0,0,0];ell(o,J+t,v);pts.push([t,v])}
  const turn=[];for(let i=1;i<pts.length-1;i++){const a=pts[i-1][1],b=pts[i][1],c=pts[i+1][1],u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-b[0],c[1]-b[1],c[2]-b[2]];
   const cs=(u[0]*w[0]+u[1]*w[1]+u[2]*w[2])/Math.hypot(...u)/Math.hypot(...w);turn.push([pts[i][0],Math.acos(Math.max(-1,Math.min(1,cs)))*180/Math.PI])}
