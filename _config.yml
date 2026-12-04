@@ -27,7 +27,7 @@ defaults:
       path: "docs/interface.md"
     values:
       title: "The interface"
-      description: "How to use Sol In Motion, and how it draws its data: the layout, every control and keyboard shortcut, the menu, the Catalogue Menu with a picture of every object, the About screen, the time bar, the cards and their notes, trails and orbit outlines, saved settings, how sky and surface maps are loaded, and the visual aids that are not to scale."
+      description: "How to use Sol In Motion, and how it draws its data: the layout, every control and keyboard shortcut, the menu, the Catalogue Menu with a picture of every object, the About screen, the time bar, the cards and their notes, trails and orbit outlines, saved settings, how sky and surface maps are loaded, the visual aids that are not to scale, and the ?perf performance readout."
   - scope:
       path: "docs/catalogue/sun-planets.md"
     values:
@@ -92,7 +92,7 @@ defaults:
       path: "tools/README.md"
     values:
       title: "Sol In Motion tools"
-      description: "Guides to rebuilding the Sol In Motion catalogue, orbit data and textures, comparing orbits with JPL Horizons, and checking which bodies qualify for orbit outlines."
+      description: "Guides to rebuilding the Sol In Motion catalogue, orbit data and textures, comparing orbits with JPL Horizons, checking which bodies qualify for orbit outlines, and measuring how much work busy scenes take to draw."
   - scope:
       path: "tools/moon-orbit-fits/README.md"
     values:
@@ -118,6 +118,11 @@ defaults:
     values:
       title: "Textures"
       description: "How Sol In Motion rebuilds its surface maps from their original sources: downloads, recompression, partial maps made transparent, and scaling."
+  - scope:
+      path: "tools/fps-bench/README.md"
+    values:
+      title: "FPS benchmark"
+      description: "How to measure how much work busy Sol In Motion scenes take to draw (frame time, draw calls, triangles and GPU uploads) and check that a change leaves the picture unchanged."
   - scope:
       path: "tools/catalogue-menu/README.md"
     values:
