@@ -1049,16 +1049,18 @@ const sun=byId.sun;
 const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,236,170,1)','rgba(255,170,60,.35)'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sun.g.add(glow);
 const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,240,200,.9)','rgba(255,180,80,.18)'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,sizeAttenuation:false}));halo.scale.set(.09,.09,1);sun.g.add(halo);
 
-/* small moons: one instanced mesh */
+/* small moons: two instanced meshes of the same lumpy shape. Most are far less than a pixel across, so a moon smaller on screen than
+   SMALL_HI_PX (radius in pixels) is drawn with a 100-triangle version, and only a larger one with the full 1,512-triangle version. Below
+   that size the low-poly outline is within half a pixel of the full one. Hysteresis (15%) keeps a moon at the threshold from flickering
+   between the two. */
 const SMALL=OBJ.filter(o=>!o.major);
 const bodyColors=OBJ.map(o=>new THREE.Color(o.color));
-const inst=new THREE.InstancedMesh(POT[1],new THREE.MeshLambertMaterial({color:0xffffff}),SMALL.length);
-inst.frustumCulled=false;
-inst.count=0;
-inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-inst.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(SMALL.length*3),3).setUsage(THREE.DynamicDrawUsage);
-scene.add(inst);
-const moonSlots=[],mtx=new THREE.Matrix4();
+const SMALL_HI_PX=8,smallMat=new THREE.MeshLambertMaterial({color:0xffffff});
+function smallInst(geo){const m=new THREE.InstancedMesh(geo,smallMat,SMALL.length);m.frustumCulled=false;m.count=0;
+ m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(SMALL.length*3),3).setUsage(THREE.DynamicDrawUsage);
+ scene.add(m);return{m,slots:[]}}
+const SMALL_LOD=[smallInst(POT[1]),smallInst(potato(8,.28,10))],mtx=new THREE.Matrix4(),_smN=[0,0],_smC=[false,false],_smM=[false,false];
 
 // Only the occupied part of a batch needs to be sent to the GPU.
 function uploadPrefix(attribute,count){
@@ -1068,7 +1070,7 @@ function uploadPrefix(attribute,count){
 }
 
 function updateSmallMoons(originMoved,jd){
- let count=0,colorsChanged=false,matricesChanged=false;
+ const N=_smN,C=_smC,M=_smM,cp=camera.position;N[0]=N[1]=0;C[0]=C[1]=M[0]=M[1]=false;
  for(const o of SMALL){
   const show=shownMarker(o);
   if(o.line){
@@ -1076,24 +1078,29 @@ function updateSmallMoons(originMoved,jd){
    if(show){o.line.position.set(-fv[0],-fv[1],-fv[2]);updateTrail(o,jd)}
   }
   if(!show)continue;
-  const slotChanged=moonSlots[count]!==o;
+  const r=dispR(o),x=o.d[0]-fv[0],y=o.d[1]-fv[1],z=o.d[2]-fv[2];
+  // the radius on screen, in pixels: full mesh above SMALL_HI_PX, low-poly below 85% of it, otherwise as before
+  const px=r/Math.max(1e-12,Math.hypot(x-cp.x,y-cp.y,z-cp.z))*PXR;o.smHi=px>(o.smHi?.85*SMALL_HI_PX:SMALL_HI_PX);
+  const k=o.smHi?0:1,L=SMALL_LOD[k],m=L.m,n=N[k];
+  const slotChanged=L.slots[n]!==o;
   if(slotChanged){
-   moonSlots[count]=o;
-   inst.setColorAt(count,bodyColors[o.i]);
-   colorsChanged=true;
+   L.slots[n]=o;
+   m.setColorAt(n,bodyColors[o.i]);
+   C[k]=true;
   }
-  if(originMoved||slotChanged||count>=inst.count){
-   const r=dispR(o);
-   mtx.makeScale(r,r,r).setPosition(o.d[0]-fv[0],o.d[1]-fv[1],o.d[2]-fv[2]);
-   inst.setMatrixAt(count,mtx);
-   matricesChanged=true;
+  if(originMoved||slotChanged||n>=m.count){
+   mtx.makeScale(r,r,r).setPosition(x,y,z);
+   m.setMatrixAt(n,mtx);
+   M[k]=true;
   }
-  count++;
+  N[k]++;
  }
- if(colorsChanged)uploadPrefix(inst.instanceColor,count);
- if(matricesChanged)uploadPrefix(inst.instanceMatrix,count);
- inst.count=count;
- inst.visible=count>0;
+ for(let k=0;k<2;k++){const m=SMALL_LOD[k].m;
+  if(C[k])uploadPrefix(m.instanceColor,N[k]);
+  if(M[k])uploadPrefix(m.instanceMatrix,N[k]);
+  m.count=N[k];
+  m.visible=N[k]>0;
+ }
 }
 
 /* markers: constant-size dots so true-scale bodies stay findable */
@@ -1445,15 +1452,21 @@ function trailDraw(o,jd,m,n0,n1){const t=o.tr,N=t.N,P=t.arr;let G=t.G;
    if(n<=cap){t.quiet=any?0:t.quiet+1;G.g.setDrawRange(0,n);break}
    const ng=precGeo(Math.ceil(n*1.5)+64);o.line.geometry.dispose();o.line.geometry=ng.g;t.G=G=ng}   // more points than room: a larger buffer, and again
   G.g.attributes.position.needsUpdate=G.g.attributes.plo.needsUpdate=G.g.attributes.rgba.needsUpdate=true;t.cf=1;return}
- // straight lines
+ // straight lines. Only what changed goes to the GPU: the whole buffer after a rewrite or a shift (whole), else just the last point,
+ // the body itself, and only if it moved (lc). This relies on updateTrail running only for trails drawn this frame, so each upload
+ // requested here is made before the next one is.
+ let whole=0;
  if(G.cap!==N+1){const ng=precGeo(N+1);o.line.geometry.dispose();o.line.geometry=ng.g;t.G=G=ng;t.full=t.cf=1}
- if(t.full){t.full=0;t.ns=99;for(let i=0;i<N;i++)putP(G,i,P[i*3],P[i*3+1],P[i*3+2])}
- else if(m>0){G.hi.copyWithin(0,m*3,N*3);G.lo.copyWithin(0,m*3,N*3);for(let i=n0;i<n1;i++)putP(G,i,P[i*3],P[i*3+1],P[i*3+2])}
- else if(m<0){G.hi.copyWithin(-m*3,0,(N+m)*3);G.lo.copyWithin(-m*3,0,(N+m)*3);for(let i=n0;i<n1;i++)putP(G,i,P[i*3],P[i*3+1],P[i*3+2])}
+ if(t.full){whole=1;t.full=0;t.ns=99;for(let i=0;i<N;i++)putP(G,i,P[i*3],P[i*3+1],P[i*3+2])}
+ else if(m>0){whole=1;G.hi.copyWithin(0,m*3,N*3);G.lo.copyWithin(0,m*3,N*3);for(let i=n0;i<n1;i++)putP(G,i,P[i*3],P[i*3+1],P[i*3+2])}
+ else if(m<0){whole=1;G.hi.copyWithin(-m*3,0,(N+m)*3);G.lo.copyWithin(-m*3,0,(N+m)*3);for(let i=n0;i<n1;i++)putP(G,i,P[i*3],P[i*3+1],P[i*3+2])}
+ const lc=whole||t.lx!==P[N*3]||t.ly!==P[N*3+1]||t.lz!==P[N*3+2];t.lx=P[N*3];t.ly=P[N*3+1];t.lz=P[N*3+2];
  putP(G,N,P[N*3],P[N*3+1],P[N*3+2]);
  if(t.cf||t.st!==t.cst){t.cf=0;t.cst=t.st;const c=G.c;for(let i=0;i<=N;i++){c[i*4]=cr;c[i*4+1]=cg;c[i*4+2]=cb;c[i*4+3]=.05+Math.pow(Math.max(0,i-st)/span,1.4)*al}
   G.g.setDrawRange(st,N+1-st);G.g.attributes.rgba.needsUpdate=true}
- G.g.attributes.position.needsUpdate=G.g.attributes.plo.needsUpdate=true}
+ const pa=G.g.attributes.position,pl=G.g.attributes.plo;
+ if(whole){pa.updateRange.count=pl.updateRange.count=-1;pa.needsUpdate=pl.needsUpdate=true}
+ else if(lc){pa.updateRange.offset=pl.updateRange.offset=N*3;pa.updateRange.count=pl.updateRange.count=3;pa.needsUpdate=pl.needsUpdate=true}}
 // Eccentric orbits (e >= 0.3): trail samples are spaced evenly in u = t/dt0 + TRU*(orbits since a reference + E/2pi), where E is the
 // eccentric anomaly between the body's actual closest approaches to its primary (the Sun, or its planet), found from its computed path.
 // The points crowd near pericentre, where the body is fast and the path bends, and keep at least the uniform spacing dt0 elsewhere.
@@ -2256,6 +2269,27 @@ $('findNames').innerHTML=$('names').innerHTML+SKY.filter((o,i)=>SKY.findIndex(q=
 /* ---------- loop ---------- */
 let last=performance.now(),infoT=0;const tv=new THREE.Vector3();
 const PERF={js:0,gl:0};
+// ?perf (add it to the address): a readout at the top of the screen of the frame rate and frame time (median and 95th percentile of the
+// last 120 frames), the app's own JS and GL-submit times (PERF), and per frame: draw calls, triangles, and bytes and calls sent to GPU
+// buffers. Counts cover both passes (the sky, then the solar system). Off unless asked for (docs/interface.md#performance-readout).
+const PERF_HUD=new URLSearchParams(location.search).has('perf')?(()=>{
+ const el=document.createElement('div');el.id='perfHud';el.setAttribute('aria-hidden','true');
+ el.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;white-space:pre;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#d6e4ff;background:rgba(6,10,18,.78);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 10px';
+ document.body.appendChild(el);renderer.info.autoReset=false;
+ const H={el,dts:new Float64Array(120),n:0,last:0,shown:0,up:0,upc:0,f:0,acc:{calls:0,tris:0,up:0,upc:0}},gl=renderer.getContext();
+ const sub=gl.bufferSubData,data=gl.bufferData;   // the context's own methods, so three.js calls go through these
+ gl.bufferSubData=function(t,o,src,so,len){H.upc++;const b=src&&src.BYTES_PER_ELEMENT||1;H.up+=len?len*b:src?src.byteLength-(so||0)*b:0;return sub.apply(this,arguments)};
+ gl.bufferData=function(t,d){if(d&&d.byteLength){H.upc++;H.up+=d.byteLength}return data.apply(this,arguments)};
+ return H})():null;
+function perfHud(now){const H=PERF_HUD,I=renderer.info.render,A=H.acc;
+ if(H.last)H.dts[H.n++%120]=now-H.last;H.last=now;
+ A.calls+=I.calls;A.tris+=I.triangles;A.up+=H.up;A.upc+=H.upc;H.f++;H.up=H.upc=0;renderer.info.reset();
+ if(now-H.shown<250||H.n<2)return;
+ const k=Math.min(H.n,120),d=Array.from(H.dts.subarray(0,k)).sort((a,b)=>a-b),med=d[k>>1],p95=d[Math.min(k-1,Math.floor(k*.95))],f=H.f,
+  t=x=>x>=1e6?(x/1e6).toFixed(2)+' M':x>=1e3?(x/1e3).toFixed(1)+' k':String(Math.round(x));
+ H.el.textContent=`${(1000/med).toFixed(1)} fps · frame ${med.toFixed(1)} ms (p95 ${p95.toFixed(1)}) · JS ${PERF.js.toFixed(1)} ms · GL ${PERF.gl.toFixed(1)} ms\n`+
+  `${t(A.calls/f)} draw calls · ${t(A.tris/f)} triangles · GPU upload ${(A.up/f/1e6).toFixed(3)} MB in ${t(A.upc/f)} calls per frame`;
+ H.shown=now;H.f=0;A.calls=A.tris=A.up=A.upc=0}
 // A paused date can still change the drawing origin when the reference body changes or the camera flies to a new focus.
 const previousOrigin={jd:NaN,center:null,offset:[0,0,0]};
 let positionRevision=0;
@@ -2310,7 +2344,7 @@ function frame(now){const t0=performance.now();const dt=Math.min(.1,(now-last)/1
  glow.scale.setScalar(dispR(sun)*7);sunLight.position.copy(sun.g.position);ringG.position.set(-fv[0],-fv[1],-fv[2]);
  const t1=performance.now();renderer.clear();renderer.render(starScene,starCam);renderer.clearDepth();renderer.render(scene,camera);const t2=performance.now();
  project();placeLabels();placeSkyLabels();if(now-infoT>150){infoT=now;renderInfo()}
- PERF.js=PERF.js*.9+(t1-t0+performance.now()-t2)*.1;PERF.gl=PERF.gl*.9+(t2-t1)*.1;
+ PERF.js=PERF.js*.9+(t1-t0+performance.now()-t2)*.1;PERF.gl=PERF.gl*.9+(t2-t1)*.1;if(PERF_HUD)perfHud(now);
  if(!FIRST){FIRST=true;catWarmUntil=now+4000;setTimeout(buildCat,0);if(window.__boot){__boot.frame();if(!SKY_READY)__boot.status(SKY_MSG)}}
  if(SKY_READY&&!SPLASH_OFF){
   if(catReady()||now>=catWarmUntil){SPLASH_OFF=true;window.__boot&&__boot.done()}
