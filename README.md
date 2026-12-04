@@ -162,7 +162,7 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 
 ## Releases
 
-- **Release 4.1** (current, branch `wip-release-4`):
+- **Release 4.1** (current, branch `wip-release-4.1`):
   - **Busy scenes are lighter to draw** ([FPS benchmark](tools/fps-bench/README.md)): trails send the graphics card only the points that changed, and the small moons use a 100-triangle shape instead of 1,512 while they are under 8 pixels in radius on screen. With every moon and trail shown around Saturn, that is 175,000 triangles a frame instead of 578,000, and 0.014 MB sent to the graphics card instead of 9.7 MB while time is paused (2.8 MB instead of 10.4 MB while it runs). Add `?perf` to the address for an on-screen readout of the frame rate and the work per frame ([Performance readout](docs/interface.md#performance-readout)).
   - **The camera aims at each pair's barycentre**: selecting the Earth, Pluto, Orcus, Eris or Patroclus now points the camera at the pair's centre of mass, so the body is seen circling it with its moon on the opposite side (Pluto about 2,130 km away, the Earth up to 4,900 km). In Release 4 the camera followed the body itself, so Pluto looked still and only Charon seemed to move, as a user reported ([the menu](docs/interface.md#the-menu)).
 - **Release 4** (tag `v4`, branch `release-4`):
