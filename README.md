@@ -163,10 +163,12 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 
 ## Releases
 
-- **Release 4.2** (current, branch `wip-release-4.2`):
-  - **The Oort cloud**: the distant spherical shell of icy bodies around the solar system, from 2,000 to 100,000 AU from the Sun, as a statistical cloud under *Show → Belts* ([Belts](docs/sources.md#belts)). It fades in as the camera moves out beyond about 300 AU, so it does not cover the view of the planets, and the camera can now zoom out to 250,000 AU to see it whole. The clouds are drawn beneath the bodies' dots and the Sun's glow, so the Sun stays visible through them.
-  - **Aim at the body or its barycentre**: the cards of the Earth, Pluto, Orcus, Eris and Patroclus have an *Aim at …* switch beside *Hold … still*. Off, the camera aims at the pair's barycentre, as before; on, at the body itself ([the object card](docs/interface.md#the-object-card)).
+- **Release 4.3** (current, branch `wip-release-4.3`):
   - **Pluto's small moons orbit the Pluto–Charon barycentre**: Styx, Nix, Kerberos and Hydra no longer share Pluto's wobble, and their positions are closer to JPL Horizons ([Binary system barycentres](docs/sources.md#binary-system-barycentres)).
+  - **Aim at the body or its barycentre**: the cards of the Earth, Pluto, Orcus, Eris, Haumea and Patroclus have an *Aim at …* switch beside *Hold … still*. Off, the camera aims at the pair's barycentre, as before; on, at the body itself ([the object card](docs/interface.md#the-object-card)).
+  - **Haumea moves around its barycentre** with Hiʻiaka and Namaka, by about 150 km, using the masses of Proudfoot et al. (2024) ([Binary system barycentres](docs/sources.md#binary-system-barycentres)).
+- **Release 4.2** (tag `v4.2`, branch `release-4.2`). To view it: `git switch release-4.2`:
+  - **The Oort cloud**: the distant spherical shell of icy bodies around the solar system, from 2,000 to 100,000 AU from the Sun, as a statistical cloud under *Show → Belts* ([Belts](docs/sources.md#belts)). It fades in as the camera moves out beyond about 300 AU, so it does not cover the view of the planets, and the camera can now zoom out to 250,000 AU to see it whole. The clouds are drawn beneath the bodies' dots and the Sun's glow, so the Sun stays visible through them.
 - **Release 4.1** (tag `v4.1`, branch `release-4.1`). To view it: `git switch release-4.1`:
   - **The camera aims at each pair's barycentre**: selecting the Earth, Pluto, Orcus, Eris or Patroclus now points the camera at the pair's centre of mass, so the body is seen circling it with its moon on the opposite side (Pluto about 2,130 km away, the Earth up to 4,900 km). In Release 4 the camera followed the body itself, so Pluto looked still and only Charon seemed to move, as a user reported ([the menu](docs/interface.md#the-menu)).
   - **Faster drawing of busy scenes** ([how the app draws](docs/interface.md#how-the-app-loads-and-draws-data)):

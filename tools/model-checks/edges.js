@@ -25,7 +25,7 @@ const h = [0, 0, 0], g = [0, 0, 0], sub = (a, b) => a.map((x, i) => x - b[i]), l
 // position from the moon's planet, or from the Sun; for the primary of a binary, its pair's barycentre (its own wobble is its moon's)
 const rel = (o, t) => { T.helio(o, t, h); const r = [h[0], h[1], h[2]];
   if (o.cat === 'moon') { T.helio(o.par, t, g); r[0] -= g[0]; r[1] -= g[1]; r[2] -= g[2]; }
-  else if (o.binary) { T.helio(o.binary.moon, t, g); const f = o.binary.fraction; for (let k = 0; k < 3; k++) r[k] += f * (g[k] - r[k]); }
+  else if (o.binary) { const p0 = r.slice(); for (const [m, f] of o.binary.moons) { T.helio(m, t, g); for (let k = 0; k < 3; k++) r[k] += f * (g[k] - p0[k]); } }
   return r; };
 let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const D1800 = T.PL_T1A, D2051 = T.PL_T1B;

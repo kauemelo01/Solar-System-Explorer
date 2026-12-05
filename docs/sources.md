@@ -97,7 +97,7 @@ Distances and body sizes are always drawn to true scale. Bodies are therefore ti
 
 ### Binary system barycentres
 
-Pluto–Charon, Orcus–Vanth, Eris–Dysnomia and Patroclus–Menoetius use the same two body calculation as Earth–Moon. Let `B` be the barycentre's position around the Sun, `r` the existing vector from the primary to the moon, and `f` the moon's fraction of the pair's total mass. The app places the primary at `B − f r` and the moon at `B + (1 − f) r`. This keeps the published relative orbit's separation and phase. Orcus and Eris use their existing heliocentric solutions as approximations to their barycentres' paths. Where the app draws an outline around the Sun, it follows the barycentre. The local moon outline is drawn relative to the primary.
+Pluto–Charon, Orcus–Vanth, Eris–Dysnomia, Patroclus–Menoetius and Haumea with Hiʻiaka and Namaka use the same calculation as Earth–Moon. Let `B` be the barycentre's position around the Sun, `r` the existing vector from the primary to the moon, and `f` the moon's fraction of the pair's total mass. The app places the primary at `B − f r` and the moon at `B + (1 − f) r`. This keeps the published relative orbit's separation and phase. Haumea has two moons, so the app places it at `B − f₁ r₁ − f₂ r₂`, each moon at its own vector from Haumea. Orcus, Eris and Haumea use their existing heliocentric solutions as approximations to their barycentres' paths. Where the app draws an outline around the Sun, it follows the barycentre. The local moon outline is drawn relative to the primary.
 
 | Pair | Moon's share of the pair's mass | Primary's typical distance from the barycentre | Moon's typical distance from the barycentre |
 |---|---:|---:|---:|
@@ -105,11 +105,13 @@ Pluto–Charon, Orcus–Vanth, Eris–Dysnomia and Patroclus–Menoetius use the
 | Orcus–Vanth | 13.7% | 1,230 km | 7,750 km |
 | Eris–Dysnomia | 0.0050 / (1 + 0.0050) ≈ 0.50% (estimate) | 185 km | 37,090 km |
 | Patroclus–Menoetius | 22% (assumed) | 152 km | 540 km |
+| Haumea–Hiʻiaka–Namaka | Hiʻiaka 12.13 / 3,965.75 ≈ 0.31%; Namaka 1.18 / 3,965.75 ≈ 0.030% | 151 km | Hiʻiaka 49,300 km; Namaka 25,900 km |
 
 - **Pluto's four small moons** (Styx, Nix, Kerberos and Hydra) orbit the Pluto–Charon barycentre, not Pluto's centre ([NASA New Horizons](https://science.nasa.gov/blogs/new-horizons/2015/10/05/plutos-small-moons-nix-and-hydra/)). Their fitted orbits follow their smooth motion around it, so the app places each one from the barycentre: Pluto's position plus Charon's share of the Pluto–Charon vector, then its fitted orbit. They do not share Pluto's wobble, and their outlines are drawn around the barycentre too.
 - **Pluto–Charon** uses gravitational parameters (GM in km³/s²) from the PLU060 solution. [JPL Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) · [Brozović & Jacobson (2024), *AJ* 167:256](https://doi.org/10.3847/1538-3881/ad39f0)
 - **Orcus–Vanth and Eris–Dysnomia** use Vanth's measured system mass share of 13.7% ± 1.3 percentage points and Dysnomia's nominal mass ratio to Eris of 0.0050 ± 0.0035 (Table 2). The Eris wobble was weakly detected, so the authors report a 1σ upper limit of about 0.0085 on that ratio. [Brown & Butler (2023), *PSJ* 4:193, ADS 2023PSJ.....4..193B](https://doi.org/10.3847/PSJ/ace52a)
 - **Patroclus–Menoetius** uses the assumed 22% mass fraction in the published mutual orbit solution. The app's orbit around the Sun is fitted to the system barycentre in JPL Horizons (SPK ID 20000617). [Brozović et al. (2024), *AJ* 167:104](https://doi.org/10.3847/1538-3881/ad1f6e) · [JPL Horizons system barycentre](https://ssd-api.jpl.nasa.gov/doc/horizons_lookup.html)
+- **Haumea–Hiʻiaka–Namaka** uses the masses of the fit the authors call their conservative one, made with Hubble data only: Haumea 3,952.44, Hiʻiaka 12.13 and Namaka 1.18 × 10¹⁸ kg (Table 2). The same paper's ephemeris gives the app these moons' orbits ([Moons of dwarf planets and asteroids](#moons-of-dwarf-planets-and-asteroids-10)). Hiʻiaka's mass is uncertain by about a quarter (+3.22/−3.11), and the authors' fit that adds Keck data gives about half of it (6.65), so Haumea's wobble may be smaller than drawn; Namaka's mass is 1.18 ± 0.25. [Proudfoot et al. (2024), *PSJ* 5:69](https://doi.org/10.3847/PSJ/ad26e9)
 
 ## The Moon
 

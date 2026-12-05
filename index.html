@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="Interactive 3D orrery where any planet, moon or comet can be the centre: 544 real objects from NASA/JPL data, spacecraft surface maps and the real night sky.">
 <meta name="twitter:image" content="https://kauemelo01.github.io/Solar-System-Explorer/social-card.png">
 <meta name="twitter:image:alt" content="Sol In Motion icon: a planet with its own moon orbiting the Sun, on a starry background">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Sol In Motion", "url": "https://kauemelo01.github.io/Solar-System-Explorer/", "description": "An interactive 3D orrery of the solar system in which any body can be held still as the centre of the reference frame, showing that the Sun-centred view is one model among many. Positions come from Standish and Williams's Keplerian elements for the planets (JPL SSD) and orbits fitted to JPL Horizons ephemerides; the sky shows real stars, the Milky Way, famous deep-sky objects and the 88 IAU constellations. Bodies mapped by spacecraft are drawn with real surface maps, and seven ring systems are shown at their true radii. A full-screen Catalogue Menu lists every object with a picture and a short description, and flies to any of them.", "softwareVersion": "Release 4.2", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires JavaScript and WebGL", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "image": "https://kauemelo01.github.io/Solar-System-Explorer/social-card.png", "license": "https://www.gnu.org/licenses/gpl-3.0.html", "author": {"@type": "Person", "name": "kauemelo01", "url": "https://github.com/kauemelo01"}, "codeRepository": "https://github.com/kauemelo01/Solar-System-Explorer", "educationalUse": "Exploring reference frames and the motion of planets, moons, asteroids and comets", "keywords": "solar system, orrery, 3D, planets, moons, reference frame, heliocentric, geocentric, retrograde motion, NASA, JPL, astronomy education, constellations, zodiac, dwarf planets, ring systems, planetary surface maps, object catalogue"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Sol In Motion", "url": "https://kauemelo01.github.io/Solar-System-Explorer/", "description": "An interactive 3D orrery of the solar system in which any body can be held still as the centre of the reference frame, showing that the Sun-centred view is one model among many. Positions come from Standish and Williams's Keplerian elements for the planets (JPL SSD) and orbits fitted to JPL Horizons ephemerides; the sky shows real stars, the Milky Way, famous deep-sky objects and the 88 IAU constellations. Bodies mapped by spacecraft are drawn with real surface maps, and seven ring systems are shown at their true radii. A full-screen Catalogue Menu lists every object with a picture and a short description, and flies to any of them.", "softwareVersion": "Release 4.3", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires JavaScript and WebGL", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "image": "https://kauemelo01.github.io/Solar-System-Explorer/social-card.png", "license": "https://www.gnu.org/licenses/gpl-3.0.html", "author": {"@type": "Person", "name": "kauemelo01", "url": "https://github.com/kauemelo01"}, "codeRepository": "https://github.com/kauemelo01/Solar-System-Explorer", "educationalUse": "Exploring reference frames and the motion of planets, moons, asteroids and comets", "keywords": "solar system, orrery, 3D, planets, moons, reference frame, heliocentric, geocentric, retrograde motion, NASA, JPL, astronomy education, constellations, zodiac, dwarf planets, ring systems, planetary surface maps, object catalogue"}</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -784,8 +784,8 @@ function plHelio(k,jd,out){const d=jd<PL_T1A?PL_T1A-jd:jd>PL_T1B?jd-PL_T1B:0;
 function addOffset(out,offset,f){for(let i=0;i<3;i++)out[i]+=f*offset[i];return out}
 // Pluto's small moons orbit the Pluto–Charon barycentre, not Pluto's centre: a moon of a binary primary that is not the pair's own moon is
 // placed from the barycentre (the primary plus f times the vector to the pair's moon), so it does not share the primary's wobble
-const _bs=[0,0,0],baryMoon=o=>!!(o.par&&o.par.binary&&o.par.binary.moon!==o);
-function baryShift(o,jd,out){if(!baryMoon(o))return out;const b=o.par.binary;return addOffset(out,ell(b.moon,jd,_bs),b.fraction)}
+const _bs=[0,0,0],baryMoon=o=>!!(o.par&&o.par.binary&&!o.par.binary.moons.some(x=>x[0]===o));
+function baryShift(o,jd,out){if(!baryMoon(o))return out;for(const[m,f]of o.par.binary.moons)addOffset(out,ell(m,jd,_bs),f);return out}
 function helio(o,jd,out){switch(o.orb){
  case'sun':out[0]=out[1]=out[2]=0;return out;
  case'em':plHelio('emb',jd,out);return addOffset(out,moonGeo(jd,_m),o.id==='earth'?-MU:1-MU);
@@ -794,7 +794,7 @@ function helio(o,jd,out){switch(o.orb){
  default:ell(o,jd,out)}
  // Keep the fitted primary-to-moon vector. Offsetting the primary by -f times that vector
  // puts its moon at (1-f) times the vector from the barycentre when the relative orbit is added.
- if(o.binary){const{moon,fraction}=o.binary;addOffset(out,ell(moon,jd,_s),-fraction)}
+ if(o.binary)for(const[moon,fraction]of o.binary.moons)addOffset(out,ell(moon,jd,_s),-fraction)
  return out}
 const nowJD=()=>Date.now()/864e5+2440587.5;
 
@@ -838,10 +838,13 @@ MOONS.forEach(([name,pid,akm,e,w,M0,inc,node,P,ra,dec,fam])=>{const fit=(window.
 // Pluto and Charon GM: JPL Satellite Physical Parameters, Brozović & Jacobson 2024 (PLU060).
 // Vanth system mass fraction and Dysnomia/Eris nominal mass ratio: Brown & Butler 2023 (Dysnomia is uncertain).
 // Menoetius: assumed system mass fraction in Brozović et al. 2024 (AJ 167:104).
+// Haumea, Hiʻiaka and Namaka: Proudfoot et al. 2024 (PSJ 5:69), Table 2, HST-only fit (their conservative one): 3952.44, 12.13 and 1.18 × 10^18 kg.
+// binary.moons: every moon that moves the primary, with its share of the system's mass; binary.moon and binary.fraction: the main one.
+const HAUMEA_SYS=3952.44+12.13+1.18;
 for(const[id,fraction]of[
- ['m-charon',106.1/(869.3+106.1)],['m-vanth',.137],['m-dysnomia',.0050/(1+.0050)],['m-menoetius',.22]
+ ['m-charon',106.1/(869.3+106.1)],['m-vanth',.137],['m-dysnomia',.0050/(1+.0050)],['m-menoetius',.22],['m-hi-iaka',12.13/HAUMEA_SYS],['m-namaka',1.18/HAUMEA_SYS]
 ]){
- const moon=byId[id];moon.par.binary={moon,fraction}}
+ const moon=byId[id],p=moon.par;(p.binary=p.binary||{moon,fraction,moons:[]}).moons.push([moon,fraction])}
 const MOONCOUNT={};OBJ.forEach(o=>{if(o.cat==='moon')MOONCOUNT[o.grp]=(MOONCOUNT[o.grp]||0)+1});
 const SYS={earth:384400,mars:23457,jupiter:1882700,saturn:3561700,uranus:583511,neptune:354800,pluto:65200,eris:37274,haumea:49880,quaoar:13518,orcus:8975,gonggong:24021,didymos:1.174,hektor:623.5,eurybates:2350,patroclus:692.5};
 
@@ -1729,10 +1732,12 @@ let fFrom='sun',fT=1;const fv=[0,0,0];
 // r the vector from the primary to its moon and f the moon's share of the pair's mass. o.camOff: the camera point's distance from the body's
 // centre, for the closest zoom.
 const _cb=[0,0,0],_cpA=[0,0,0],_cpB=[0,0,0];
-function camPt(o,jd,out){const d=o.d;out[0]=d[0];out[1]=d[1];out[2]=d[2];o.camOff=0;let f;
- if(o.binary){f=o.binary.fraction;ell(o.binary.moon,jd,_cb)}else if(o.id==='earth'){f=MU;moonGeo(jd,_cb)}else return out;
- f*=o.aimW??1;if(!f)return out;   // its card's "Aim at …" switch: on, the camera aims at the body itself
- out[0]+=f*_cb[0];out[1]+=f*_cb[2];out[2]-=f*_cb[1];o.camOff=f*Math.hypot(_cb[0],_cb[1],_cb[2]);return out}
+const _cv=[0,0,0];
+function camPt(o,jd,out){const d=o.d;out[0]=d[0];out[1]=d[1];out[2]=d[2];o.camOff=0;
+ if(o.binary){_cv[0]=_cv[1]=_cv[2]=0;for(const[m,f]of o.binary.moons){ell(m,jd,_cb);for(let k=0;k<3;k++)_cv[k]+=f*_cb[k]}}
+ else if(o.id==='earth'){moonGeo(jd,_cb);for(let k=0;k<3;k++)_cv[k]=MU*_cb[k]}else return out;
+ const w=o.aimW??1;if(!w)return out;   // its card's "Aim at …" switch: on, the camera aims at the body itself
+ out[0]+=w*_cv[0];out[1]+=w*_cv[2];out[2]-=w*_cv[1];o.camOff=w*Math.hypot(_cv[0],_cv[1],_cv[2]);return out}
 // bodies the camera aims at directly, not at their pair's barycentre (their card's switch; kept until the page is reloaded)
 const AIM=new Set(),hasBary=o=>!!o.binary||o.id==='earth';
 function aimStep(dt){for(const id of[S.focus,fFrom]){const o=byId[id];if(!o||!hasBary(o))continue;const t=AIM.has(id)?0:1,w=o.aimW??1;
@@ -2102,7 +2107,7 @@ function renderUI(){
  $('fDl').textContent='From '+byId[S.center].name;$('fRad').innerHTML=(f.est?'≈ ':'')+fmtR(f.R)+' km'+(f.est?' (est.)'+estLink(f):srcLink(f.id,'r'));rotRow(f);$('fPer').innerHTML=fmtP(f)+srcLink(f.id,'o');if(_lkId!==f.id){_lkId=f.id;$('fLinks').innerHTML=linksHTML(f.id)}
  const can=f.id!==S.center;$('hold').style.display=can?'block':'none';$('hold').textContent='Hold '+f.name+' still';
   const ab=hasBary(f);$('aimSw').hidden=!ab;if(ab){$('aimBody').checked=AIM.has(f.id);$('aimLbl').textContent='Aim at '+f.name;
-   $('aimSw').title='On: the camera aims at '+f.name+' itself. Off: at the '+f.name+'–'+(f.binary?f.binary.moon.name:'Moon')+' barycentre, which '+f.name+' circles.'}
+   $('aimSw').title='On: the camera aims at '+f.name+' itself. Off: at the '+f.name+'–'+(f.binary?f.binary.moons.map(x=>x[0].name).join('–'):'Moon')+' barycentre, which '+f.name+' circles.'}
  $('speedOut').textContent=(S.dir<0?'−':'')+SPEEDS[S.speed][0];$('speed').value=S.speed;
  $('rev').setAttribute('aria-pressed',S.dir<0);$('playIco').innerHTML=S.playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5l12 7-12 7z"/>';
  $('play').setAttribute('aria-label',S.playing?'Pause':'Play');
@@ -2529,7 +2534,7 @@ function frame(now){
  for(const k in OUT){const O=OUT[k],p=O.par,on=S.orbits&&MG.has(k)&&parOn(p)&&(LOD[p.id]||sysOf(byId[S.center])===p.id);O.ls.visible=on;
   if(on&&O.refresh&&(O.any?S.jd!==O.jd:Math.abs(S.jd-O.jd)>0.05&&now-O.t>250)){O.refresh(S.jd);O.jd=S.jd;O.t=now}   // close up: every frame
   if(on){const c=camera.position,E=O.Ec;E[0]=c.x-(p.d[0]-fv[0]);E[1]=c.y-(p.d[1]-fv[1]);E[2]=c.z-(p.d[2]-fv[2]);   // the camera in the planet's frame
-   if(O.bary){const b=p.binary;ell(b.moon,jd,_bs);E[0]-=b.fraction*_bs[0];E[1]-=b.fraction*_bs[2];E[2]+=b.fraction*_bs[1]}   // or the pair's barycentre's
+   if(O.bary)for(const[m,f]of p.binary.moons){ell(m,jd,_bs);E[0]-=f*_bs[0];E[1]-=f*_bs[2];E[2]+=f*_bs[1]}   // or the system's barycentre's
    setEye(O.mat,E[0],E[1],E[2]);
    if(++O.cnt>=6){O.cnt=0;O.check()}if(O.dirty||O.any||O.moved){O.moved=0;O.draw()}}}
  updOrbits(jd,now);
