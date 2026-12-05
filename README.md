@@ -42,7 +42,7 @@ Mechanical orreries have two built-in limits. They are almost never to scale, be
 - **7 ring systems** at their true radii: Jupiter, Saturn, Uranus, Neptune, Haumea, Quaoar and Chariklo
 - **Real-time positions** for any date from 1000 to 3000 AD (forward or backward in time): planets from Standish and Williams's Keplerian elements (JPL SSD), the Moon from a lunar theory, and the other moons, dwarf planets, asteroids and comets from orbits fitted to JPL Horizons (or published orbits); outside 1800–2050 AD positions are estimates
 - **Always true to scale**: real distances and real body sizes, with orbit trails of adjustable length, orbit outlines (every moon, and the planets, dwarf planets, asteroids and comets whose orbits stay the same for decades) and distance rings in AU
-- Statistical belts (main asteroid belt, Hilda asteroids, Jupiter trojans, Neptune trojans, Kuiper belt) to show where those populations live; the Hildas form the triangle that turns with Jupiter
+- Statistical belts (main asteroid belt, Hilda asteroids, Jupiter trojans, Neptune trojans, Kuiper belt, Oort cloud) to show where those populations live; the Hildas form the triangle that turns with Jupiter
 - **What is and is not included, and why:** [What's included](docs/sources.md#whats-included), [What's not included](docs/sources.md#whats-not-included), and the [Watchlist](docs/sources.md#watchlist) of objects waiting for published data
 - **The real sky behind it all**:
   - 9,096 stars from the Yale Bright Star Catalogue
@@ -163,7 +163,9 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 
 ## Releases
 
-- **Release 4.1** (current, branch `wip-release-4.1`):
+- **Release 4.2** (current, branch `wip-release-4.2`):
+  - **The Oort cloud**: the distant spherical shell of icy bodies around the solar system, from 2,000 to 100,000 AU from the Sun, as a statistical cloud under *Show → Belts* ([Belts](docs/sources.md#belts)). It fades in as the camera moves out beyond about 300 AU, so it does not cover the view of the planets, and the camera can now zoom out to 250,000 AU to see it whole. The clouds are drawn beneath the bodies' dots and the Sun's glow, so the Sun stays visible through them.
+- **Release 4.1** (tag `v4.1`, branch `release-4.1`). To view it: `git switch release-4.1`:
   - **The camera aims at each pair's barycentre**: selecting the Earth, Pluto, Orcus, Eris or Patroclus now points the camera at the pair's centre of mass, so the body is seen circling it with its moon on the opposite side (Pluto about 2,130 km away, the Earth up to 4,900 km). In Release 4 the camera followed the body itself, so Pluto looked still and only Charon seemed to move, as a user reported ([the menu](docs/interface.md#the-menu)).
   - **Faster drawing of busy scenes** ([how the app draws](docs/interface.md#how-the-app-loads-and-draws-data)):
     - trails send the graphics card only their new points, work out the body's own point and their fade on the graphics card, and use fewer points while their orbit is small on screen;

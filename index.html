@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="Interactive 3D orrery where any planet, moon or comet can be the centre: 544 real objects from NASA/JPL data, spacecraft surface maps and the real night sky.">
 <meta name="twitter:image" content="https://kauemelo01.github.io/Solar-System-Explorer/social-card.png">
 <meta name="twitter:image:alt" content="Sol In Motion icon: a planet with its own moon orbiting the Sun, on a starry background">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Sol In Motion", "url": "https://kauemelo01.github.io/Solar-System-Explorer/", "description": "An interactive 3D orrery of the solar system in which any body can be held still as the centre of the reference frame, showing that the Sun-centred view is one model among many. Positions come from Standish and Williams's Keplerian elements for the planets (JPL SSD) and orbits fitted to JPL Horizons ephemerides; the sky shows real stars, the Milky Way, famous deep-sky objects and the 88 IAU constellations. Bodies mapped by spacecraft are drawn with real surface maps, and seven ring systems are shown at their true radii. A full-screen Catalogue Menu lists every object with a picture and a short description, and flies to any of them.", "softwareVersion": "Release 4.1", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires JavaScript and WebGL", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "image": "https://kauemelo01.github.io/Solar-System-Explorer/social-card.png", "license": "https://www.gnu.org/licenses/gpl-3.0.html", "author": {"@type": "Person", "name": "kauemelo01", "url": "https://github.com/kauemelo01"}, "codeRepository": "https://github.com/kauemelo01/Solar-System-Explorer", "educationalUse": "Exploring reference frames and the motion of planets, moons, asteroids and comets", "keywords": "solar system, orrery, 3D, planets, moons, reference frame, heliocentric, geocentric, retrograde motion, NASA, JPL, astronomy education, constellations, zodiac, dwarf planets, ring systems, planetary surface maps, object catalogue"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Sol In Motion", "url": "https://kauemelo01.github.io/Solar-System-Explorer/", "description": "An interactive 3D orrery of the solar system in which any body can be held still as the centre of the reference frame, showing that the Sun-centred view is one model among many. Positions come from Standish and Williams's Keplerian elements for the planets (JPL SSD) and orbits fitted to JPL Horizons ephemerides; the sky shows real stars, the Milky Way, famous deep-sky objects and the 88 IAU constellations. Bodies mapped by spacecraft are drawn with real surface maps, and seven ring systems are shown at their true radii. A full-screen Catalogue Menu lists every object with a picture and a short description, and flies to any of them.", "softwareVersion": "Release 4.2", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires JavaScript and WebGL", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "image": "https://kauemelo01.github.io/Solar-System-Explorer/social-card.png", "license": "https://www.gnu.org/licenses/gpl-3.0.html", "author": {"@type": "Person", "name": "kauemelo01", "url": "https://github.com/kauemelo01"}, "codeRepository": "https://github.com/kauemelo01/Solar-System-Explorer", "educationalUse": "Exploring reference frames and the motion of planets, moons, asteroids and comets", "keywords": "solar system, orrery, 3D, planets, moons, reference frame, heliocentric, geocentric, retrograde motion, NASA, JPL, astronomy education, constellations, zodiac, dwarf planets, ring systems, planetary surface maps, object catalogue"}</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -840,8 +840,8 @@ const SYS={earth:384400,mars:23457,jupiter:1882700,saturn:3561700,uranus:583511,
 
 /* ---------- state ---------- */
 const SPEEDS=[['Real time',1/86400],['1 hour / s',1/24],['6 hours / s',.25],['1 day / s',1],['1 week / s',7],['1 month / s',30.44],['3 months / s',91.31],['1 year / s',365.25],['5 years / s',1826.2],['20 years / s',7305],['100 years / s',36525]];
-const S={center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'};
-try{const p=JSON.parse(localStorage.getItem('sse-prefs-v2')||'{}');Object.assign(S,p);S.cat=Object.assign({dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false},p.cat||{});delete S.mode;delete S.sizeV;S.skyp=Object.assign({mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},p.skyp||{});S.ol=Object.assign({p:false,dwarf:false,candidate:false,asteroid:false,comet:false},p.ol||{});if(!byId[S.center])S.center='sun';S.focus=S.center}catch(e){}
+const S={center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'};
+try{const p=JSON.parse(localStorage.getItem('sse-prefs-v2')||'{}');Object.assign(S,p);S.cat=Object.assign({dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},p.cat||{});delete S.mode;delete S.sizeV;S.skyp=Object.assign({mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},p.skyp||{});S.ol=Object.assign({p:false,dwarf:false,candidate:false,asteroid:false,comet:false},p.ol||{});if(!byId[S.center])S.center='sun';S.focus=S.center}catch(e){}
 let MG=new Set(S.mg);
 // trail lengths in days: p planets (and dwarf planets, asteroids, comets), m major moons, s minor moons; older prefs kept one length in years
 {const p0=S.tlen?S.tlen*365.25:10957.5,o=S.tl||{},b=o.b!=null?o.b:o.p!=null?o.p:p0;
@@ -857,7 +857,7 @@ const canvas=$('c');let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true})}catch(e){window.__boot&&__boot.fail("This browser or device can't show 3D graphics.",'WebGL is unavailable: '+(e&&e.message||e));throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputEncoding=THREE.sRGBEncoding;renderer.autoClear=false;
 const PR=renderer.getPixelRatio(),STAR_PXS={value:1};   // STAR_PXS: the stars' size factor for a lowered resolution (see Resolution, near the end)
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,1,1e-7,1e7);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,1,1e-7,1e9);
 const starScene=new THREE.Scene(),starCam=new THREE.PerspectiveCamera(50,1,.1,10);
 scene.add(new THREE.AmbientLight(0xffffff,.07));
 const sunLight=new THREE.PointLight(0xfff4e6,1.35,0);scene.add(sunLight);
@@ -1168,7 +1168,8 @@ function markerSet(list,px){
  scene.add(pts);
  return{list,positions,colors,pts,slots:[]};
 }
-const MK=[markerSet(OBJ.filter(o=>o.major&&o.cat!=='moon'),6),markerSet(OBJ.filter(o=>o.major&&o.cat==='moon'),5),markerSet(SMALL,3.5)];
+const MK=[markerSet(OBJ.filter(o=>o.major&&o.cat!=='moon'&&o.id!=='sun').concat(byId.sun),6),   // the Sun last: on top when the bodies' dots coincide
+ markerSet(OBJ.filter(o=>o.major&&o.cat==='moon'),5),markerSet(SMALL,3.5)];
 function updateMarkers(batch,originMoved){
  const {list,positions,colors,pts,slots}=batch,g=pts.geometry;
  let count=0,colorsChanged=false,positionsChanged=false;
@@ -1396,15 +1397,15 @@ const BELT_PARS='attribute vec3 q;attribute vec4 ka;uniform float dtHi;uniform f
  E-=(E-e*sin(E)-M)/(1.0-e*cos(E));E-=(E-e*sin(E)-M)/(1.0-e*cos(E));
  vec3 h=position*(ka.x*(cos(E)-e))+q*(ka.x*sin(E));
  vec3 transformed=(vec3(h.x,h.z,-h.y)-oHi)-oLo;`;
-function makeField(n,seed,color,gen,detailFalloffAU=10){const R=rng(seed),F={n,detailFalloffAU},pa=new Float32Array(n*3),qa=new Float32Array(n*3),ka=new Float32Array(n*4);
+function makeField(n,seed,color,gen,detailFalloffAU=10,fadeInAU=null,look={}){const R=rng(seed),F={n,detailFalloffAU,fadeInAU},pa=new Float32Array(n*3),qa=new Float32Array(n*3),ka=new Float32Array(n*4);
  for(let i=0;i<n;i++){const o=gen(R),[P,Q]=PQ(o.om,o.i,o.w),b=Math.sqrt(1-o.e*o.e);pa.set(P,i*3);qa.set(Q.map(x=>x*b),i*3);
   ka.set([o.a*AU,o.e,o.M*DEG,(o.n||0.9856076686/Math.pow(o.a,1.5))*DEG],i*4)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pa,3));g.setAttribute('q',new THREE.BufferAttribute(qa,3));g.setAttribute('ka',new THREE.BufferAttribute(ka,4));
  g.setDrawRange(0,0);
  const u=F.u={dtHi:{value:0},dtLo:{value:0},oHi:{value:new THREE.Vector3()},oLo:{value:new THREE.Vector3()}},
-  mat=new THREE.PointsMaterial({color,size:1.7*PR,sizeAttenuation:false,map:dotTex,transparent:true,opacity:.7,depthWrite:false});
+  mat=new THREE.PointsMaterial({color,size:(look.size||1.7)*PR,sizeAttenuation:false,map:dotTex,transparent:true,opacity:look.opacity||.7,depthWrite:false});
  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);sh.vertexShader=BELT_PARS+sh.vertexShader.replace('#include <begin_vertex>',BELT_VERT)};
- F.pts=new THREE.Points(g,mat);F.pts.frustumCulled=false;F.pts.visible=false;scene.add(F.pts);F.g=g;return F}
+ F.pts=new THREE.Points(g,mat);F.pts.frustumCulled=false;F.pts.visible=false;F.pts.renderOrder=-1;scene.add(F.pts);F.g=g;return F}   // under the markers and the Sun's glow
 const ray=(R,s)=>s*Math.sqrt(-2*Math.log(1-R()*.999));
 // rejection sampling of an (unnormalised) density f on [lo, hi]
 function pdf(R,lo,hi,f){let m=0;for(let k=0;k<=400;k++)m=Math.max(m,f(lo+(hi-lo)*k/400));for(;;){const x=lo+(hi-lo)*R();if(R()*m*1.02<=f(x))return x}}
@@ -1420,11 +1421,18 @@ const FIELDS={
  // Neptune trojans at L4 and L5: libration amplitude Rayleigh 15°, e Rayleigh 0.045, i sin(i) × Gaussian 14° (Lin et al. 2021, Icarus 361, 114391, OSSOS)
  ntrojans:makeField(800,13,0x86a9cf,R=>{const lam=-55.12003+(R()<.5?60:-60)+ray(R,15)*Math.sin(R()*TAU),om=R()*360,w=R()*360;let i;do{i=ray(R,14)}while(R()>Math.sin(i*DEG)/(i*DEG));
   return{a:30.06992,e:ray(R,.045),i,om,w,M:lam-om-w,n:0.00598110}},40),
+ // Oort cloud: a spherical shell from 2,000 to 100,000 AU (NASA). Semi-major axes distributed as dN/da ∝ a^-1.5 (Duncan, Quinn & Tremaine
+ // 1987, AJ 94, 1330), so it is densest near its inner edge; random orientations (isotropic: cos i uniform); eccentricities as for random
+ // velocities (thermal, f(e) = 2e), redrawn while the perihelion is inside 45 AU, as the planets clear such orbits; mean anomaly uniform.
+ oort:makeField(8000,17,0xb3c2e0,R=>{const a0=Math.pow(2000,-.5),a1=Math.pow(100000,-.5),a=Math.pow(a0-R()*(a0-a1),-2);let e;do{e=Math.sqrt(R())}while(a*(1-e)<45);
+  return{a,e,i:Math.acos(1-2*R())/DEG,om:R()*360,w:R()*360,M:R()*360}},10,[300,3000],{size:1.3,opacity:.3}),
  kuiper:makeField(3500,9,0x8fb0d6,R=>{const t=R();if(t<.25)return{a:39.4+(R()-.5)*.6,e:.1+R()*.2,i:ray(R,10),om:R()*360,w:R()*360,M:R()*360};const hot=R()<.4;return{a:42+R()*6,e:ray(R,.05),i:hot?ray(R,14):ray(R,2),om:R()*360,w:R()*360,M:R()*360}},40)};
 function updateField(F,jd,ch,fv,zoomBeyondDetail){
- // Keep a stable subset as zoom changes. The larger outer clouds thin more gradually.
- const scale=F.detailFalloffAU/(F.detailFalloffAU+zoomBeyondDetail);
- const count=Math.round(F.n*scale*scale);
+ // Keep a stable subset as zoom changes. The larger outer clouds thin more gradually. The Oort cloud does the opposite: it fades in as the
+ // camera moves out past fadeInAU[0] AU from the Sun, and is complete beyond fadeInAU[1], so it does not cover the view of the planets.
+ let count;
+ if(F.fadeInAU){const[a,b]=F.fadeInAU,x=Math.min(1,Math.max(0,(zoomBeyondDetail+BELT_FULL_DETAIL_AU-a)/(b-a)));count=Math.round(F.n*x*x*(3-2*x))}
+ else{const scale=F.detailFalloffAU/(F.detailFalloffAU+zoomBeyondDetail);count=Math.round(F.n*scale*scale)}
  if(count!==F.g.drawRange.count)F.g.setDrawRange(0,count);
  // the date, and the drawing origin (the body held still plus the camera's offset, in the scene's axes), split for single precision
  const dt=jd-J2000,hi=Math.round(dt/1024)*1024,u=F.u;u.dtHi.value=hi;u.dtLo.value=dt-hi;
@@ -1690,7 +1698,7 @@ function updOrbits(jd,now){const sun=byId.sun;
 
 /* ---------- camera ---------- */
 const cam={theta:.7,phi:1.05,dist:1,distT:1};
-const MAX_ZOOM_DISTANCE=2000*AU;
+const MAX_ZOOM_DISTANCE=250000*AU;   // far enough out to see the whole Oort cloud (100,000 AU across its radius)
 const fitDist=au=>au*AU/Math.tan(25*DEG)*1.25/(mobileView.matches?Math.min(1,innerWidth/innerHeight):1);
 const minD=()=>{const o=byId[S.focus];return Math.max((dispR(o)+(o.camOff||0))*1.3,2e-6)};
 const clampD=()=>{cam.distT=Math.min(MAX_ZOOM_DISTANCE,Math.max(minD(),cam.distT))};
@@ -1804,7 +1812,7 @@ $('moonUI').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else return;
  applyVis();buildMoonUI();save()});
 $('moonUI').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.p)d.open?openMP.add(d.dataset.p):openMP.delete(d.dataset.p)},true);
-const CATS=[['dwarf','Dwarf planets'],['candidate','Candidates'],['asteroid','Asteroids & centaurs'],['comet','Comets']],BELTS=[['belt','Main asteroid belt'],['hildas','Hilda asteroids'],['trojans','Jupiter trojans'],['ntrojans','Neptune trojans'],['kuiper','Kuiper belt']];
+const CATS=[['dwarf','Dwarf planets'],['candidate','Candidates'],['asteroid','Asteroids & centaurs'],['comet','Comets']],BELTS=[['belt','Main asteroid belt'],['hildas','Hilda asteroids'],['trojans','Jupiter trojans'],['ntrojans','Neptune trojans'],['kuiper','Kuiper belt'],['oort','Oort cloud']];
 const cnt=c=>OBJ.filter(o=>o.grp===c).length;
 $('catUI').innerHTML=CATS.map(([k,l])=>`<label class="sw"><input type="checkbox" data-cat="${k}"> ${l} <output>${cnt(k)}</output></label>`).join('');
 $('beltUI').innerHTML=BELTS.map(([k,l])=>`<label class="sw"><input type="checkbox" data-cat="${k}"> ${l}</label>`).join('');
@@ -1812,7 +1820,7 @@ document.querySelectorAll('[data-cat]').forEach(i=>i.onchange=()=>{S.cat[i.datas
 $('names').innerHTML=OBJ.map(o=>`<option value="${o.name}">${o.cat==='moon'?'Moon of '+o.par.name:o.kind}</option>`).join('');
 const findObj=v=>{v=v.trim().toLowerCase();return v&&(OBJ.find(o=>o.name.toLowerCase()===v)||OBJ.find(o=>o.name.toLowerCase().startsWith(v)))};
 const MAJOR_FAM={earth:'main',mars:'main',jupiter:'galilean',saturn:'main',uranus:'main',neptune:'triton',pluto:'charon'};
-const SMALLK=['dwarf','candidate','asteroid','comet'],BELTK=['belt','hildas','trojans','ntrojans','kuiper'];
+const SMALLK=['dwarf','candidate','asteroid','comet'],BELTK=['belt','hildas','trojans','ntrojans','kuiper','oort'];
 const allMoonKeys=()=>Object.keys(FAM).flatMap(p=>FAM[p].map(f=>p+':'+f[0]));
 function bulk(k){
  if(k==='everything'){allMoonKeys().forEach(g=>MG.add(g));[...SMALLK,...BELTK].forEach(c=>S.cat[c]=true)}
