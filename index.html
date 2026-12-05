@@ -129,7 +129,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 #focus .estc{color:var(--warn);font-size:12px;line-height:1.35;margin:-6px 0 10px}
 dl{margin:0;display:grid;grid-template-columns:auto auto;gap:6px 12px;font-size:14px}
 dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-#hold{width:100%;margin-top:12px}
+#holdRow{display:flex;align-items:center;gap:10px;margin-top:12px}   /* the switch always beside the button: on a narrow card their text wraps instead */
+#hold{flex:1 1 auto;width:auto;white-space:normal;line-height:1.2;padding:4px 10px}
+#aimSw{flex:0 1 auto;gap:8px;font-size:13px;line-height:1.2;color:var(--mute)}
+#aimSw[hidden]{display:none}
 .lbl.sky{background:rgba(3,5,10,.35);color:#b9c6e4;font-size:13px;font-weight:400;padding:3px 8px 3px 6px}
 .lbl.sky::before{width:6px;height:6px;border-radius:1px;transform:rotate(45deg);background:#8fb0ff}
 .lbl.sky[data-k=star]::before{border-radius:50%;background:#fff1cf;transform:none}
@@ -436,7 +439,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
   <dt class="more">Orbital period</dt><dd class="more" id="fPer">—</dd>
   <dd class="lk" id="fLinks"></dd>
  </dl>
- <button class="btn" id="hold">Hold this one still</button>
+ <div id="holdRow"><button class="btn" id="hold">Hold this one still</button><label class="sw" id="aimSw" hidden><input type="checkbox" id="aimBody"> <span id="aimLbl">Aim at the body</span></label></div>
 </section>
 <section id="cat" role="dialog" aria-modal="true" aria-labelledby="catTitle">
  <header id="catHead"><h2 id="catTitle"><svg aria-hidden="true"><use href="#catalogue-book"/></svg>Catalogue Menu</h2><input id="catFind" type="search" placeholder="Filter by name…" aria-label="Filter the catalogue by name" autocomplete="off"><span class="hint">Double-click an object to fly to it</span><button class="btn ib" id="catClose" title="Close (Esc)" aria-label="Close the catalogue">✕</button></header>
@@ -779,10 +782,14 @@ function plHelio(k,jd,out){const d=jd<PL_T1A?PL_T1A-jd:jd>PL_T1B?jd-PL_T1B:0;
  if(d<=0)return kep(EL[k],jd,out);if(d>=PL_FADE)return kep(EL2[k],jd,out);
  kep(EL[k],jd,out);kep(EL2[k],jd,_p2);const x=d/PL_FADE,w=x*x*(3-2*x);for(let i=0;i<3;i++)out[i]+=w*(_p2[i]-out[i]);return out}
 function addOffset(out,offset,f){for(let i=0;i<3;i++)out[i]+=f*offset[i];return out}
+// Pluto's small moons orbit the Pluto–Charon barycentre, not Pluto's centre: a moon of a binary primary that is not the pair's own moon is
+// placed from the barycentre (the primary plus f times the vector to the pair's moon), so it does not share the primary's wobble
+const _bs=[0,0,0],baryMoon=o=>!!(o.par&&o.par.binary&&o.par.binary.moon!==o);
+function baryShift(o,jd,out){if(!baryMoon(o))return out;const b=o.par.binary;return addOffset(out,ell(b.moon,jd,_bs),b.fraction)}
 function helio(o,jd,out){switch(o.orb){
  case'sun':out[0]=out[1]=out[2]=0;return out;
  case'em':plHelio('emb',jd,out);return addOffset(out,moonGeo(jd,_m),o.id==='earth'?-MU:1-MU);
- case'sat':helio(o.par,jd,out);return addOffset(out,ell(o,jd,_s),1);
+ case'sat':helio(o.par,jd,out);addOffset(out,ell(o,jd,_s),1);return baryShift(o,jd,out);
  case'pl':plHelio(o.id,jd,out);break;
  default:ell(o,jd,out)}
  // Keep the fitted primary-to-moon vector. Offsetting the primary by -f times that vector
@@ -1345,7 +1352,7 @@ function outFill(O,draw){for(;;){let n=0;const G=O.G,cap=G.cap,seg2=(ax,ay,az,bx
    while(E<TAU){v=Math.hypot(A*Math.sin(E),B*Math.cos(E));kap=A*B/(v*v*v);
     const dE=longest(Math.min(dE0,TAU-E,PIECE(kap,Math.hypot(_o0[0]-Ec[0],_o0[1]-Ec[1],_o0[2]-Ec[2]))/v),ok,allow);
     E+=dE;if(E>=TAU-1e-12){E=TAU;X(q,0,_o1)}else X(q,E,_o1);seg2(_o0[0],_o0[1],_o0[2],_o1[0],_o1[1],_o1[2]);_o0[0]=_o1[0];_o0[1]=_o1[1];_o0[2]=_o1[2]}};
-  const O={ls:null,G:precGeo(L.length*seg*2,true),mat:precMat(col,L.some(o=>o.major)?.22:.1),par:L[0].par,jd:J2000,t:0,cnt:0,any:0,dirty:1,Ec:[0,0,0]};
+  const O={ls:null,G:precGeo(L.length*seg*2,true),mat:precMat(col,L.some(o=>o.major)?.22:.1),par:L[0].par,bary:baryMoon(L[0]),jd:J2000,t:0,cnt:0,any:0,dirty:1,Ec:[0,0,0]};
   // Each orbit's segments are kept (hi and lo parts, as the line set's buffers take them) and rebuilt only when they could visibly change:
   // when its orbit has moved by more than 0.3 pixel at its distance from the camera since they were drawn (checked at two points of it),
   // or, for an orbit drawn with extra points near the camera, when the camera has moved by more than a fifth of its distance from it.
@@ -1724,7 +1731,13 @@ let fFrom='sun',fT=1;const fv=[0,0,0];
 const _cb=[0,0,0],_cpA=[0,0,0],_cpB=[0,0,0];
 function camPt(o,jd,out){const d=o.d;out[0]=d[0];out[1]=d[1];out[2]=d[2];o.camOff=0;let f;
  if(o.binary){f=o.binary.fraction;ell(o.binary.moon,jd,_cb)}else if(o.id==='earth'){f=MU;moonGeo(jd,_cb)}else return out;
+ f*=o.aimW??1;if(!f)return out;   // its card's "Aim at …" switch: on, the camera aims at the body itself
  out[0]+=f*_cb[0];out[1]+=f*_cb[2];out[2]-=f*_cb[1];o.camOff=f*Math.hypot(_cb[0],_cb[1],_cb[2]);return out}
+// bodies the camera aims at directly, not at their pair's barycentre (their card's switch; kept until the page is reloaded)
+const AIM=new Set(),hasBary=o=>!!o.binary||o.id==='earth';
+function aimStep(dt){for(const id of[S.focus,fFrom]){const o=byId[id];if(!o||!hasBary(o))continue;const t=AIM.has(id)?0:1,w=o.aimW??1;
+  if(w===t)continue;const n=REDUCE_MOTION.matches?t:w+(t-w)*(1-Math.exp(-dt*6));o.aimW=Math.abs(n-t)<1e-4?t:n;wake()}}
+const REDUCE_MOTION=matchMedia('(prefers-reduced-motion: reduce)');
 function flyDist(o){const r=dispR(o);return o.cat==='planet'||o.id==='sun'?r*(o.id==='sun'?6:12):Math.max(r*14,o.cat==='moon'?.0012:.004)}
 // selection history for Backspace: each new selection (a body or a sky object) saves the previous one, up to 50
 const HIST=[];let goingBack=false;
@@ -2088,6 +2101,8 @@ function renderUI(){
  const f=byId[S.focus];$('fDot').style.setProperty('--c',f.color);$('fName').textContent=f.name;$('fKind').textContent=f.kind;$('fSurf').textContent=surfNote(f);$('fSurf').hidden=!S.realTex;
  $('fDl').textContent='From '+byId[S.center].name;$('fRad').innerHTML=(f.est?'≈ ':'')+fmtR(f.R)+' km'+(f.est?' (est.)'+estLink(f):srcLink(f.id,'r'));rotRow(f);$('fPer').innerHTML=fmtP(f)+srcLink(f.id,'o');if(_lkId!==f.id){_lkId=f.id;$('fLinks').innerHTML=linksHTML(f.id)}
  const can=f.id!==S.center;$('hold').style.display=can?'block':'none';$('hold').textContent='Hold '+f.name+' still';
+  const ab=hasBary(f);$('aimSw').hidden=!ab;if(ab){$('aimBody').checked=AIM.has(f.id);$('aimLbl').textContent='Aim at '+f.name;
+   $('aimSw').title='On: the camera aims at '+f.name+' itself. Off: at the '+f.name+'–'+(f.binary?f.binary.moon.name:'Moon')+' barycentre, which '+f.name+' circles.'}
  $('speedOut').textContent=(S.dir<0?'−':'')+SPEEDS[S.speed][0];$('speed').value=S.speed;
  $('rev').setAttribute('aria-pressed',S.dir<0);$('playIco').innerHTML=S.playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5l12 7-12 7z"/>';
  $('play').setAttribute('aria-label',S.playing?'Pause':'Play');
@@ -2291,6 +2306,7 @@ for(const input of outlineInputs)input.onchange=()=>{S.ol[input.dataset.ol]=inpu
 $('olRule').href=DOCS_SRC+'sources.md#orbit-outlines';
 $('fitIn').onclick=()=>{cam.distT=fitDist(1.9);clampD();if(mobileView.matches)setMobilePanel('')};$('fitAll').onclick=()=>{cam.distT=fitDist(S.cat.dwarf||S.cat.candidate||S.cat.kuiper?55:36);clampD();if(mobileView.matches)setMobilePanel('')};
 $('hold').onclick=()=>setCenter(S.focus);
+$('aimBody').onchange=e=>{const id=S.focus;if(e.target.checked)AIM.add(id);else AIM.delete(id);wake()};
 $('speed').oninput=e=>{S.speed=+e.target.value;renderUI();syncTrails();save()};
 $('play').onclick=()=>{S.playing=!S.playing;renderUI()};
 $('rev').onclick=()=>{S.dir=-S.dir;renderUI()};
@@ -2477,12 +2493,12 @@ function frame(now){
  const jd=S.jd,C=byId[S.center];
  // positions: parents first (OBJ order guarantees it)
  for(const o of OBJ){o.need=o.orb!=='sat'||vis(o)||o.id===S.focus||o.id===fFrom;if(!o.need||o.positionJD===jd)continue;
-  if(o.orb==='sat'){o.h.set(o.par.h);addOffset(o.h,ell(o,jd,_s),1)}else helio(o,jd,o.h);
+  if(o.orb==='sat'){o.h.set(o.par.h);addOffset(o.h,ell(o,jd,_s),1);baryShift(o,jd,o.h)}else helio(o,jd,o.h);
   o.positionJD=jd}
  const ch=C.h;
  for(const o of OBJ){if(!o.need)continue;const x=o.h[0]-ch[0],y=o.h[1]-ch[1],z=o.h[2]-ch[2];
   o.d[0]=x;o.d[1]=z;o.d[2]=-y}
- if(fT<1)fT=Math.min(1,fT+dt/1.1);const e=fT<.5?4*fT**3:1-(-2*fT+2)**3/2,a=camPt(byId[fFrom],jd,_cpA),c=camPt(byId[S.focus],jd,_cpB);
+ aimStep(dt);if(fT<1)fT=Math.min(1,fT+dt/1.1);const e=fT<.5?4*fT**3:1-(-2*fT+2)**3/2,a=camPt(byId[fFrom],jd,_cpA),c=camPt(byId[S.focus],jd,_cpB);
  for(let i=0;i<3;i++)fv[i]=a[i]+(c[i]-a[i])*e;
  const originMoved=jd!==previousOrigin.jd||C!==previousOrigin.center||fv.some((v,i)=>v!==previousOrigin.offset[i]);
  if(originMoved){
@@ -2512,7 +2528,9 @@ function frame(now){
  // orbit outlines
  for(const k in OUT){const O=OUT[k],p=O.par,on=S.orbits&&MG.has(k)&&parOn(p)&&(LOD[p.id]||sysOf(byId[S.center])===p.id);O.ls.visible=on;
   if(on&&O.refresh&&(O.any?S.jd!==O.jd:Math.abs(S.jd-O.jd)>0.05&&now-O.t>250)){O.refresh(S.jd);O.jd=S.jd;O.t=now}   // close up: every frame
-  if(on){const c=camera.position,E=O.Ec;E[0]=c.x-(p.d[0]-fv[0]);E[1]=c.y-(p.d[1]-fv[1]);E[2]=c.z-(p.d[2]-fv[2]);setEye(O.mat,E[0],E[1],E[2]);   // the camera in the planet's frame
+  if(on){const c=camera.position,E=O.Ec;E[0]=c.x-(p.d[0]-fv[0]);E[1]=c.y-(p.d[1]-fv[1]);E[2]=c.z-(p.d[2]-fv[2]);   // the camera in the planet's frame
+   if(O.bary){const b=p.binary;ell(b.moon,jd,_bs);E[0]-=b.fraction*_bs[0];E[1]-=b.fraction*_bs[2];E[2]+=b.fraction*_bs[1]}   // or the pair's barycentre's
+   setEye(O.mat,E[0],E[1],E[2]);
    if(++O.cnt>=6){O.cnt=0;O.check()}if(O.dirty||O.any||O.moved){O.moved=0;O.draw()}}}
  updOrbits(jd,now);
  // belts thin out with the camera's distance from the Sun, where they are all centred (not from the object selected: from near Pluto the
