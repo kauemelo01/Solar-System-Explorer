@@ -28,7 +28,7 @@ Each row in the catalogue links to:
 
 ## Using the app
 
-- [The interface](interface.md): the layout, the start-up screen, every control and keyboard shortcut, the menu, the time bar, the object and camera position cards, the Catalogue Menu (this catalogue in the app, with a picture of every object), trails and orbit outlines, the settings the app remembers, and how it loads the sky and surface maps
+- [The interface](interface.md): the layout, the start-up screen, every control and keyboard shortcut, the menu, the time bar, the object and camera position cards (editable), the camera's orbit modes, the focused view, the view as YAML, the address flags, the Catalogue Menu (this catalogue in the app, with a picture of every object), trails and orbit outlines, the settings the app remembers, and how it loads the sky and surface maps
 
 ## Method and sources
 

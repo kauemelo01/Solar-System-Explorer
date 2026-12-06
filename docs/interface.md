@@ -18,7 +18,9 @@ Sol In Motion is designed primarily for desktop. A mobile version is also availa
 
 On desktop screens at least 1280 px wide, the menu (360 px) runs the full height of the window beside the centred time bar. On narrower desktop screens the menu stops above it, and the time bar shifts left as needed to make room for the camera position card.
 
-On phones, **Find an object** and **Catalogue** are at the top. The bottom dock has **Play / pause**, the date, the selected object's name and **Controls**. Tap the date, the object name or the controls icon to open a panel. Only one panel opens at a time. It sits above the dock in portrait or to the right on wider landscape screens. **Coordinates**, beside **Fullscreen** in the menu's View section, closes the menu and opens the camera position card there instead, across the full width; its × closes it. The view shifts into the space next to the open panel, and you can still drag or pinch on the exposed scene.
+**The phone layout** is used in windows up to 760 px wide, in windows up to 960 px wide and 540 px high (phones on their side), and on touch screens without a mouse up to 1,024 px wide; any other window gets the desktop layout. In portrait, the top bar, the dock and the panels span the width of the screen, 10 px in from each edge (more where the screen has rounded corners or a notch); on landscape screens at least 540 px wide, the top bar and dock take a left lane (52% of the width, at most 400 px) and the panels open in the column to their right, at most 390 px wide.
+
+On phones, **Find an object** and **Catalogue** are at the top. The bottom dock has **Play / pause**, the date, the selected object's name and **Controls**. Tap the date, the object name or the controls icon to open a panel. Only one panel opens at a time. It sits above the dock in portrait or to the right on wider landscape screens. **Coordinates**, beside **Fullscreen** in the menu's View section, closes the menu and opens the camera position card there instead, as wide as the other panels (the full width in portrait, the right-hand column on landscape screens); its × closes it. The view shifts into the space next to the open panel, and you can still drag or pinch on the exposed scene.
 
 **Fullscreen mode** hides the interface. Use **Controls → View → Fullscreen** on a phone, or the corner-arrows button at the top of the desktop menu or `F`. Use **Exit fullscreen**, `Esc` or `F` to return.
 
@@ -58,13 +60,24 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 | `Backspace` | Go back to the previously selected object |
 | `F` | Fullscreen mode on or off (`Esc` also leaves it) |
 | `W` `S` | Move the camera 1° up / down, exactly as dragging does, over the poles too: past a pole the camera carries on down the far side, with the longitude moved by 180° and the view turned 180°. From then on `W` keeps it going the same way round, lowering the latitude, until it goes over a pole again (by these keys, `↑` `↓` on the card, or dragging). `Esc` and selecting another object don't change this; `reset` does ([Address flags](#address-flags)) |
-| `A` `D` | Move the camera 1° left / right in galactic longitude |
-| `Q` `E` | Roll the view 1° left / right |
+| `A` `D` | Move the camera 1° left / right in galactic longitude (`A` lowers it, `D` raises it; left and right as seen in a level view) |
+| `Q` `E` | Roll the view 1° anticlockwise / clockwise |
 | `Esc` | Straighten a tilted view, once the Catalogue Menu, About, fullscreen mode or a phone panel is closed |
 
 ### Address flags
 
-Four words added to the app's address change what it shows: `perf` (the [performance readout](#performance-readout)), `fullres` (full resolution, even on slow frames: [Resolution on slow frames](#resolution-on-slow-frames)), `yaml` (the [view as YAML](#the-view-as-yaml)) and `reset`. `reset` clears the [saved settings](#saved-settings) and puts the app back as on first opening: the current date, the Sun held still, the opening camera view, every setting at its default, the menu's sections folded as when it opens, and `W` and `↑` moving the latitude up again. It then removes itself from the address, so it acts once. After `?` (as in `…/?perf`) the browser loads the app again with the flag on. After `#` (as in `…/#perf`) the flag also works in the app already open, without loading it again, and removing it turns the flag off. Several can be combined with `&`, as in `#perf&yaml`.
+Four words added to the app's address change what it shows. These are all the flags the app reads; any other word in the address is ignored.
+
+| Flag | What it does |
+|---|---|
+| `perf` | Shows the [performance readout](#performance-readout) at the top centre of the screen. |
+| `fullres` | Keeps full resolution, even on slow frames ([Resolution on slow frames](#resolution-on-slow-frames)). |
+| `yaml` | Opens the [view as YAML](#the-view-as-yaml) page. Closing the page removes the flag from the address. |
+| `reset` | Clears the [saved settings](#saved-settings) and puts the app back as on first opening: the current date, the Sun held still, the opening camera view (roll 0°, no orbit mode, no focused view, every barycentre aimed at), every setting at its default, the Catalogue Menu, YAML page and phone panels closed, fullscreen off, the menu's sections folded as when it opens, the history of selections (`Backspace`) emptied, and `W` and `↑` moving the latitude up again. It then removes itself from the address, so it acts once. |
+
+- **After `?`** (as in `…/?perf`): the browser loads the app again, with the flag on from the start. `perf` and `fullres` after `?` stay on until they are removed from the address, which loads the app again; `yaml` and `reset` remove themselves without reloading.
+- **After `#`** (as in `…/#perf`): the flag also works in the app already open, without loading it again, and removing it from the address turns it off (`perf`, `fullres`) or closes the page (`yaml`).
+- Several can be combined with `&`, as in `#perf&yaml`. A flag can carry a value (`#perf=1`); the value is ignored.
 
 ## The menu
 
@@ -125,6 +138,8 @@ Choose or type a date and select the checkmark to go to midnight UTC on that day
 
 Select an object in the scene or with **Find**. On a phone, tap the selected object's name in the dock to see its details.
 
+**Size.** On desktop the card is 344 px wide, 16 px from the top and right edges of the window, and as tall as its contents: it has no fixed height and does not scroll. On phones it opens above the dock, at most 344 px wide, with its right edge lined up with the right edge of the object button in the dock; it is at most 62% of the screen's height (less if the top bar and dock need the room), and scrolls when its contents are taller. On landscape phone screens it opens in the right-hand column, at most 344 px wide and as tall as the screen allows. The card of a star, nebula, galaxy or constellation has the same size. Its link buttons are centred, and the **Hold … still** and **Camera** buttons are 36 px tall.
+
 - its name and type, for example *Moon of Saturn · Norse group · retrograde irregular*;
 - the [surface note](#card-notes), and for a moon outside its fitted range an *Estimated position* note ([Moon orbits](sources.md#moon-orbits));
 - **From** the body held still: the distance, in kilometres below 20 million km and in AU above;
@@ -159,12 +174,12 @@ Some notes add a short detail: Earth "No city lights before 1950", Venus "Surfac
 
 ## The camera position card
 
-On desktop screens at least 840 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it (344 px) and as tall as the time bar, shows where the camera is. On phones it opens from **Coordinates** in the menu's View section, above the dock. Its values can be edited on the card itself ([Editing the card](#editing-the-card)).
+On desktop screens at least 840 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it (344 px) and as tall as the time bar, shows where the camera is. On phones it opens from **Coordinates** in the menu's View section, above the dock. In a desktop-layout window 761 to 839 px wide, or less than 540 px high, there is room for neither, and the card is not shown. Its values can be edited on the card itself ([Editing the card](#editing-the-card)).
 
 - **From** the selected object (the one the camera looks at and orbits, named on the card; for the Earth, Pluto, Orcus, Eris, Haumea and Patroclus, the camera looks at the system's barycentre unless its card's **Camera** buttons aim at the body, and the distance is still from the body itself; in the [focused view](#the-menu), the body held still): the camera's distance from it, in metres below 1 km, then in kilometres, megametres (Mm, 1,000 km) and gigametres (Gm, 1 million km) in steps of 1,000, and in AU from 1 AU (149.60 Gm); with two decimals, except for metres.
 - **Ecliptic latitude** (−90° to +90°): the camera's angle above or below the ecliptic (the plane of Earth's orbit), as seen from the selected object: from the plane parallel to the ecliptic through that object. At 0° the camera is in that plane; positive values are on the side of the ecliptic north pole. When the selected object is the body held still, that plane is the plane of the distance rings, and at 0° they appear as a single horizontal line.
 - **Galactic longitude** (−180° to +180°): the camera's longitude along the ecliptic around the selected object, with 0° where the camera looks towards the centre of the Milky Way (in Sagittarius) past the object. With the ecliptic latitude it works like latitude and longitude on a globe: any latitude goes with any longitude. It is not the galactic longitude of astronomers' galactic coordinates, which is measured along the Milky Way's plane.
-- **Roll** (−180° to +180°): the turn of the view about its centre, positive clockwise; 0° is level (ecliptic north up the screen) and ±180° upside down. In an orbit mode it shows the view's actual roll from that level.
+- **Roll** (−180° to +180°): the turn of the view about its centre, positive clockwise; 0° is level (ecliptic north up the screen) and ±180° upside down. In an orbit mode it shows the view's actual roll from that level. The roll stays when another object is selected or held still; `Esc`, leaving an orbit mode and `reset` set it back to 0°, and it is not saved.
 - **How:** the camera's position is taken in the app's J2000 ecliptic frame. The direction of the galactic centre comes from the standard rotation between equatorial and galactic coordinates of the Hipparcos catalogue (ESA 1997, vol. 1, §1.5.3), turned into the ecliptic frame: ecliptic longitude 266.84°.
 
 ### Editing the card
@@ -178,16 +193,16 @@ Select a value, type, then press `Enter` or select elsewhere to apply it; `Esc` 
 - `↑` and `↓` change a latitude, longitude or roll by 1° at once. On the latitude they move the camera exactly as dragging does, over the poles too: past a pole it carries on down the far side, with the longitude moved by 180° and the view turned 180°, and after that `↑` keeps it going the same way round, lowering the latitude, until it goes over a pole again. Like a drag, the steps turn the camera around the point it looks at: with **Bary**, the barycentre, whose pole differs from that of the body the card measures from, so there the card's latitude doesn't always turn back exactly where the view turns over. The longitude and roll wrap at ±180°.
 - A value the camera can't reach is refused, and the card says why in its label row for six seconds, for example *Latitude: −90° to +90°* or *Too close: the camera stays outside Earth*.
 
-On phones, these readouts are at the bottom of the selected body's details panel. They update several times a second while the view moves.
+The values update several times a second while the view moves. On phones, open them with **Coordinates** in the menu's View section ([Layout](#layout)).
 
 ### Camera buttons and orbit modes
 
-The object card's **Camera** buttons choose where the camera aims (**Bary** or the body itself, [The object card](#the-object-card)) or put it in an orbit mode, for the Sun, the planets, the dwarf planets, asteroids, centaurs and comets, and the moons that turn (the small moons, drawn as plain shapes that do not turn, have none). In an orbit mode the camera is in an equatorial orbit of the object, with the object below it: it looks east along the orbit, the horizon a quarter of the way up the view, and the object's north up.
+The object card's **Camera** buttons choose where the camera aims (**Bary** or the body itself, [The object card](#the-object-card)) or put it in an orbit mode, for the Sun, the planets, the dwarf planets, asteroids, centaurs and comets, and the moons that turn (the small moons, drawn as plain shapes that do not turn, have none). In an orbit mode the camera is in an equatorial orbit of the object, with the object below it: it looks east along the orbit, with the object's surface at the bottom of the view, the horizon a quarter of the way up, and the object's north to the left.
 
 - **Fixed:** the camera keeps still against the stars, and the object turns beneath it.
 - **Geo:** the camera stays above the same spot, turning with the object, which looks still.
 - **Entering:** the camera drops to an orbit a quarter of the object's radius above its surface, unless it is already lower, and the roll goes to 0°.
-- **While in orbit:** dragging looks around, left and right turns the view, up and down tilts it. Zooming changes the orbit's height, from 2% of the radius above the surface to 4.62 radii from the centre, where the object's centre would come into the bottom of the view. On the camera position card, the distance and roll can be edited; the latitude and longitude follow the orbit.
+- **While in orbit:** dragging looks around, left and right turns the view, up and down tilts it. Zooming changes the orbit's height, from 2% of the radius above the surface to 4.62 radii from the centre, where the object's centre would come into the bottom of the view. On the camera position card, the distance and roll can be edited; the latitude and longitude follow the orbit, so typing them, `↑` `↓` on them and `W` `A` `S` `D` are refused with *In orbit mode, drag to look around*. `Q` `E` still roll the view.
 - **Leaving:** choose **Bary** or the body's name, or select another object. The camera goes to the distance a double-click on the object's label gives, and the roll resets to 0°.
 
 ## The view as YAML
@@ -196,55 +211,85 @@ The object card's **Camera** buttons choose where the camera aims (**Bary** or t
 
 The text can be edited, or another view pasted in. When it is applied:
 
-- **The text is absolute:** it describes the whole screen, and nothing is kept from the one shown before. Anything left out is false: on/off settings are off, trails off, `moon_groups` none, `playing` paused, `direction` forward, and the camera's `lat`, `lon`, `roll`, `yaw` and `pitch` 0°.
+- **The text is absolute:** it describes the whole screen, and nothing is kept from the one shown before. Anything left out is false: on/off settings are off, trails off, `moon_groups` none, `playing` paused, `direction` forward, and the camera's `lat`, `lon` and `roll` 0°.
+- **Values that are accepted:** `true` / `false`, also `yes` / `no` and `on` / `off`; numbers with or without a `+`, a `−` or a `°`; bodies, speeds and trail lengths in any letter case.
 - **Values with no false take the app's first-opening value:** the date is now, the speed 1 month / s, the body held still the Sun, the selected body the one held still, the camera aims at the barycentre (for bodies that have one) from the distance a double-click on its label gives (in Fixed or Geo, a quarter of the radius above the surface), the constellation set all 88, the sky map size Auto, and no phone panel is open.
 - **Nothing changes if anything is wrong:** a misspelt name, a value out of range or a camera mode the object doesn't have. The page lists the problems.
 
 ```yaml
+# Sol In Motion — view description
 format: sol-in-motion-view/2
 
 time:
   date: 2029-04-13T21:46:00Z   # UTC
   playing: false
-  direction: forward           # forward | backward
-  speed: 1 hour / s            # as on the time bar
+  direction: forward   # forward | backward
+  speed: 1 hour / s   # Real time | 1 hour / s | 6 hours / s | 1 day / s | 1 week / s | 1 month / s | 3 months / s | 1 year / s | 5 years / s | 20 years / s | 100 years / s
 
 bodies:
-  reference: earth             # held still
+  reference: earth   # held still
   selected: apophis
 
-focused_view: true             # only the selected object and the body held still
+focused_view: true   # only the selected object and the reference
 
 camera:
-  mode: body                   # bary | body | fixed | geo
-  from: earth                  # what the card measures from (checked, not set)
-  distance: { value: 0.0008, unit: AU }   # m | km | Mm | Gm | AU
-  lat: +62.0                   # ecliptic latitude, as on the card
-  lon: -35.0                   # galactic longitude, as on the card
-  roll: 180.0                  # as on the card
-  # yaw: 0                     # fixed and geo only: looking left or right
-  # pitch: 12.5                # fixed and geo only: looking down from the horizon
+  mode: body   # bary | body | fixed | geo
+  from: earth   # what the distance and angles are measured from
+  distance: { value: 119.6783, unit: Mm }   # m | km | Mm | Gm | AU
+  lat: +62.000   # ecliptic latitude, -90 to +90
+  lon: -35.000   # galactic longitude, -180 to +180; 0 towards the galactic centre
+  roll: +180.000   # -180 to +180, positive clockwise
 
 screen:
   fullscreen: false
   menu_collapsed: false
-  phone_panel: none            # phones: none | time | object | controls | coordinates
+  phone_panel: none   # phones: none | time | object | controls | coordinates
 
 show:
   labels: true
   distance_rings: true
-  outlines: { moons: true, asteroids: true }
-  objects: { asteroids: true }
-  moon_groups: []              # e.g. [jupiter:galilean, saturn:main]
+  outlines:
+    moons: true
+    planets: false
+    dwarf_planets: false
+    candidates: false
+    asteroids: true
+    comets: false
+  objects:
+    dwarf_planets: false
+    candidates: false
+    asteroids: true
+    comets: false
+  moon_groups: []   # e.g. jupiter:galilean; the Moon is always shown
+  belts:
+    main_belt: false
+    hildas: false
+    jupiter_trojans: false
+    neptune_trojans: false
+    kuiper_belt: false
+    oort_cloud: false
+  sky:
+    milky_way: true
+    deep_sky: true
+    stars: true
+    exoplanet_hosts: true
+    constellations: { on: false, set: all, figures: true, boundaries: false }
+  realistic_textures: true
+  sky_resolution: auto   # auto | 4k | 8k
 
-trails:
+trails:   # off | 1 week | 1 month | 3 months | 1 year | 5 years | 12 years | 30 years | 100 years | 250 years
   planets: 30 years
+  major_moons: 1 year
+  minor_moons: off
+  dwarf_planets: 30 years
+  candidates: 30 years
   asteroids: 1 week
+  comets: 30 years
 ```
 
-The full list of settings is what the page shows when it opens. Bodies can be given by id (as in the [catalogue pages](README.md#object-catalogue-544-solar-system-objects-7-ring-systems--the-sky)) or by name.
+This is the text the page shows for that view, in full. Bodies can be given by id (as in the [catalogue pages](README.md#object-catalogue-544-solar-system-objects-7-ring-systems--the-sky)) or by name.
 
-**The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used; `yaw` and `pitch` say where it looks.
+**The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used. The camera then looks as on entering the mode from the card: east along the orbit, with the horizon a quarter of the way up the view. `roll` is the view's actual roll, as on the card.
 
 If the camera cannot go where the YAML says (too close to the object, or more than 250,000 AU away), the page applies everything else and says why the camera was not moved.
 
@@ -273,7 +318,7 @@ A planet's moons (their dots, labels and trails) appear as you zoom toward the p
 
 ## Saved settings
 
-The app remembers its settings on the device (in the browser's local storage): the body held still, the speed, trail lengths, labels, distance rings, which orbit outlines are on (per group), which moons, small bodies, belts and sky layers are shown (constellation options included), realistic surface textures, the sky map size and whether the menu is collapsed. The date is not saved: the app always opens at the current date and time.
+The app remembers its settings on the device (in the browser's local storage): the body held still, the speed, trail lengths, labels, distance rings, which orbit outlines are on (per group), which moons, small bodies, belts and sky layers are shown (constellation options included), realistic surface textures, the sky map size and whether the menu is collapsed. The date is not saved: the app always opens at the current date and time. Nor are the camera's position and roll, an orbit mode, the focused view, the **Bary** or body choice of each body, or the selected object (the app opens on the body held still). `reset` in the address clears what is saved ([Address flags](#address-flags)).
 
 ## How the app loads and draws data
 

@@ -58,7 +58,7 @@ Mechanical orreries have two built-in limits. They are almost never to scale, be
 
 ### Controls
 
-Drag to rotate, scroll or pinch to zoom, and click a name to fly to it. Press `Enter` to hold the selected body still, `C` to open the **Catalogue Menu**, or `O` to toggle orbit outlines. `Space` pauses, `←` `→` change the speed, `R` reverses time, and `/` opens **Find**. See **[the interface guide](docs/interface.md)** for the full list of controls and shortcuts.
+Drag to rotate (over the poles too), `Shift` + drag to tilt the view, scroll or pinch to zoom, and click a name to fly to it. `W` `A` `S` `D` move the camera 1° in latitude and longitude, `Q` `E` roll the view and `Esc` straightens it. Press `Enter` to hold the selected body still, `C` to open the **Catalogue Menu**, or `O` to toggle orbit outlines. `Space` pauses, `←` `→` change the speed, `R` reverses time, and `/` opens **Find**. See **[the interface guide](docs/interface.md)** for the full list of controls and shortcuts.
 
 ## Data provenance
 
@@ -163,7 +163,15 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 
 ## Releases
 
-- **Release 4.3** (current, branch `wip-release-4.3`):
+- **Release 5** (current, branch `preprod-release-5`):
+  - **A camera position card you can type into**: distance, ecliptic latitude (from the ecliptic plane through the selected object), a longitude along the ecliptic with 0° towards the galactic centre (in place of the galactic latitude), and the view's roll; select a value, type, then `Enter`, or step it with `↑` `↓` ([the camera position card](docs/interface.md#the-camera-position-card)).
+  - **Tilt and keys**: `Shift` + drag tilts the view and `Esc` straightens it; dragging, `↑` `↓` and `W` `S` go over the poles; `W` `A` `S` `D` move the camera 1° in latitude and longitude, `Q` `E` roll it ([Controls](docs/interface.md#controls)).
+  - **Camera buttons and orbit modes**: the object card's **Bary** and body buttons replace the *Aim at …* switch, and **Fixed** and **Geo** put the camera in an equatorial orbit of the object, still against the stars or turning with it ([Camera buttons and orbit modes](docs/interface.md#camera-buttons-and-orbit-modes)).
+  - **Focused view** (menu → Show): only the selected object and the body held still ([the menu](docs/interface.md#the-menu)).
+  - **View as YAML** (menu → View): the whole screen written out as YAML, which can be edited or pasted and applied ([The view as YAML](docs/interface.md#the-view-as-yaml)).
+  - **Address flags**: `perf`, `fullres` and `yaml` also work after `#`, in the app already open, and the new `reset` puts the app back as on first opening ([Address flags](docs/interface.md#address-flags)).
+  - **Phone layout** up to 760 px wide; on phones, **Coordinates** in the menu opens the camera position card, and the object card lines up with the object button ([Layout](docs/interface.md#layout)).
+- **Release 4.3** (branch `wip-release-4.3`):
   - **Pluto's small moons orbit the Pluto–Charon barycentre**: Styx, Nix, Kerberos and Hydra no longer share Pluto's wobble, and their positions are closer to JPL Horizons ([Binary system barycentres](docs/sources.md#binary-system-barycentres)).
   - **Haumea moves around its barycentre** with Hiʻiaka and Namaka, by about 150 km, using the masses of Proudfoot et al. (2024) ([Binary system barycentres](docs/sources.md#binary-system-barycentres)).
   - **Aim at the body or its barycentre**: the cards of the Earth, Pluto, Orcus, Eris, Haumea and Patroclus have an *Aim at …* switch beside *Hold … still*. Off, the camera aims at the system's barycentre, as before; on, at the body itself ([the object card](docs/interface.md#the-object-card)).

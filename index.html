@@ -2222,12 +2222,12 @@ function renderUI(){
 const _h=[0,0,0],_hc=[0,0,0];
 // camera position (docs/interface.md#the-camera-position-card): distance, ecliptic latitude and longitude, all as seen from the selected object
 // (latitude: from the ecliptic plane through it); the scene is the J2000 ecliptic as (x, z, -y),
-// 1 unit = 10^6 km (distances are true to scale); the direction goes to galactic coordinates through J2000 equatorial and the
-// ICRS-to-galactic rotation (Hipparcos, ESA 1997)
-const GAL=[[-0.0548755604162154,-0.8734370902348850,-0.4838350155487132],[0.4941094278755837,-0.4448296299600112,0.7469822444972189],[-0.8676661490190047,-0.1980763734312015,0.4559837761750669]];
+// 1 unit = 10^6 km (distances are true to scale); the longitude's 0° is the direction of the galactic centre:
+// GC, in J2000 equatorial coordinates, the first row of the ICRS-to-galactic rotation (Hipparcos, ESA 1997, vol. 1, §1.5.3)
+const GC=[-0.0548755604162154,-0.8734370902348850,-0.4838350155487132];
 function camPos(){const f=byId[aimId()].d,x=fv[0]+camera.position.x-f[0],y=fv[1]+camera.position.y-f[1],z=fv[2]+camera.position.z-f[2],r=Math.hypot(x,y,z);
- const e=[x,-z,y],q=[e[0],Math.cos(OBL)*e[1]-Math.sin(OBL)*e[2],Math.sin(OBL)*e[1]+Math.cos(OBL)*e[2]],g=GAL.map(m=>m[0]*q[0]+m[1]*q[1]+m[2]*q[2]);
- return{u:r,z:r>0?y/r:0,l:r>0?((Math.atan2(e[1],e[0])-CP_LGC)/DEG%360+540)%360-180:0,e:r>0?Math.asin(Math.max(-1,Math.min(1,y/r)))/DEG:0,b:r>0?Math.asin(Math.max(-1,Math.min(1,g[2]/r)))/DEG:0}}
+ const e=[x,-z,y];   // J2000 ecliptic
+ return{u:r,z:r>0?y/r:0,l:r>0?((Math.atan2(e[1],e[0])-CP_LGC)/DEG%360+540)%360-180:0,e:r>0?Math.asin(Math.max(-1,Math.min(1,y/r)))/DEG:0}}
 // m below 1 km; then km, Mm (10^3 km) and Gm (10^6 km) in steps of 1,000; AU from 1 AU; two decimals except for metres
 const fmtCam=u=>{const km=u*1e6,f=(v,un)=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+un;
  return km<1?Math.round(km*1000)+' m':km<1e3?f(km,'km'):km<1e6?f(km/1e3,'Mm'):u<AU?f(km/1e6,'Gm'):f(u/AU,'AU')};
@@ -2245,7 +2245,7 @@ function renderCam(){const el=$('campos');if(!el||!el.getClientRects().length)re
 // latitude and longitude on a globe. Distance: the camera moves straight towards or away from the selected object, as when zooming. Latitude:
 // the distance and longitude stay. Longitude: the distance and the camera's height above the ecliptic through the selected object stay.
 const CP=['cpDist','cpL','cpGl','cpRoll'],cpOld={},_cpT=[0,0,0],_cpU=new THREE.Vector3(),_cpZ=new THREE.Vector3(),_cpX=new THREE.Vector3(),_cpY=new THREE.Vector3();let cpMsgT=0,cpFresh=null,cpDone=false,cpLatDir=1;   // cpLatDir: which way ↑ moves the latitude (−1 after going over a pole)
-const CP_LGC=Math.atan2(Math.cos(OBL)*GAL[0][1]+Math.sin(OBL)*GAL[0][2],GAL[0][0])+Math.PI;   // 0°: the camera looks towards the galactic centre (ecliptic longitude about 266.8°) past the selected object
+const CP_LGC=Math.atan2(Math.cos(OBL)*GC[1]+Math.sin(OBL)*GC[2],GC[0])+Math.PI;   // 0°: the camera looks towards the galactic centre (ecliptic longitude about 266.8°) past the selected object
 const cpShow=(id,t)=>{const el=$(id);if(document.activeElement!==el&&el.textContent!==t)el.textContent=t};
 function cpMsg(t){clearTimeout(cpMsgT);const m=$('cpMsg');m.textContent=t;m.title=t;$('campos').classList.toggle('msg',!!t);if(t)cpMsgT=setTimeout(()=>cpMsg(''),6000)}
 const CP_UNIT={m:KM/1000,km:KM,Mm:KM*1e3,Gm:KM*1e6,AU:AU},CP_UNIT_LC={m:'m',km:'km',mm:'Mm',gm:'Gm',au:'AU'};
@@ -2783,7 +2783,6 @@ function yamlOut(){const a=byId[aimId()],c=camPos(),km=c.u*1e6,un=km<1?'m':km<1e
   '  distance: { value: '+(+(c.u/CP_UNIT[un]).toPrecision(7))+', unit: '+un+' }   # m | km | Mm | Gm | AU',
   '  lat: '+yNum(c.e,3)+'   # ecliptic latitude, -90 to +90','  lon: '+yNum(c.l,3)+'   # galactic longitude, -180 to +180; 0 towards the galactic centre',
   '  roll: '+yNum(roll,3)+'   # -180 to +180, positive clockwise');
- if(cam.orbit)L.push('  yaw: '+yNum(((cam.orbit.yaw/DEG)%360+540)%360-180,3)+'   # fixed and geo: looking left (-) or right (+)','  pitch: '+yNum(cam.orbit.pitch/DEG,3)+'   # fixed and geo: looking down from the horizon');
  L.push('','screen:','  fullscreen: '+b(document.body.classList.contains('fs')),'  menu_collapsed: '+b(!!S.pmin),
   '  phone_panel: '+(Y_PANEL[document.body.dataset.mobilePanel||'']||'none')+'   # phones: none | time | object | controls | coordinates','',
   'show:','  labels: '+b(S.labels),'  distance_rings: '+b(S.rings),'  outlines:',...Y_OUT.map(([n,k])=>'    '+n+': '+b(k?S.ol[k]:S.orbits)),
@@ -2838,7 +2837,7 @@ function yamlPlan(doc){const E=[],P={},isMap=v=>v&&typeof v==='object'&&!Array.i
  const bd=map(doc.bodies,'bodies');keys(bd,['reference','selected'],'bodies');
  P.center=body(bd.reference,'bodies.reference')||'sun';P.focus=body(bd.selected,'bodies.selected')||P.center;
  P.pair=bool(doc.focused_view,'focused_view')&&P.focus!==P.center;const aim=P.pair?P.center:P.focus;
- const c=map(doc.camera,'camera');keys(c,['mode','from','distance','lat','lon','roll','yaw','pitch'],'camera');
+ const c=map(doc.camera,'camera');keys(c,['mode','from','distance','lat','lon','roll'],'camera');
  const md=pick(c.mode,'camera.mode',['bary','body','fixed','geo']);P.mode=md==null?null:['bary','body','fixed','geo'][md];
  if(P.mode==='bary'&&!hasBary(byId[aim]))E.push('camera.mode: '+byId[aim].name+' has no barycentre to aim at');
  if((P.mode==='fixed'||P.mode==='geo')){if(P.pair)E.push('camera.mode: '+P.mode+' cannot be used with focused_view');else if(!canOrbit(byId[aim]))E.push('camera.mode: '+P.mode+' is not available for '+byId[aim].name)}
@@ -2848,7 +2847,6 @@ function yamlPlan(doc){const E=[],P={},isMap=v=>v&&typeof v==='object'&&!Array.i
   if(!isMap(c.distance)||d.value==null)E.push('camera.distance: expected { value: …, unit: … }');else if(!u)E.push('camera.distance.unit: m, km, Mm, Gm or AU');else if(v!=null)P.r=v*CP_UNIT[u];
   if(P.r!=null&&!(P.r>0))E.push('camera.distance: must be above 0')}
  P.lat=num(c.lat,'camera.lat',-90,90);P.lon=num(c.lon,'camera.lon',-180,180);P.roll=num(c.roll,'camera.roll',-180,180);
- P.yaw=num(c.yaw,'camera.yaw',-180,180);P.pitch=num(c.pitch,'camera.pitch',-1.2/DEG,2.6/DEG);
  const sc=map(doc.screen,'screen');keys(sc,['fullscreen','menu_collapsed','phone_panel'],'screen');
  P.fs=bool(sc.fullscreen,'screen.fullscreen');P.pmin=bool(sc.menu_collapsed,'screen.menu_collapsed');
  const pp=pick(sc.phone_panel,'screen.phone_panel',Object.values(Y_PANEL));P.panel=pp==null?'':Object.keys(Y_PANEL)[pp];
@@ -2887,7 +2885,7 @@ function yamlApply(P,done){
    if(r<R*1.02||r>R*O_MAXR)err='camera.distance: in '+P.mode+' mode, '+fmtCam(R*1.02)+' to '+fmtCam(R*O_MAXR)+' from the centre of '+o.name;
    else{// over the equator: where it meets the vertical plane through the longitude (the latitude adds nothing in orbit)
     const N=_oN.copy(_oY).applyQuaternion(orbitQ(o,P.mode,S.jd)),D=_oT.set(Math.cos(la),0,-Math.sin(la)),w=_ob.set(Math.sin(la),0,Math.cos(la)).cross(N).negate();
-    if(w.lengthSq()<1e-12)w.copy(D);if(w.dot(D)<0)w.negate();orbitAim(o,w.normalize());cam.orbit.yaw=(P.yaw??0)*DEG;cam.orbit.pitch=(P.pitch??0)*DEG;cam.dist=cam.distT=r}}
+    if(w.lengthSq()<1e-12)w.copy(D);if(w.dot(D)<0)w.negate();orbitAim(o,w.normalize());cam.orbit.yaw=0;cam.orbit.pitch=O_PITCH;cam.dist=cam.distT=r}}
   else{let z=Math.sin(lat);
    {z=Math.max(-.9999995,Math.min(.9999995,z));const cz=Math.sqrt(1-z*z),u=[cz*Math.cos(la),z,-cz*Math.sin(la)],T=camPt(o,S.jd,_cpT),
      w=[f[0]+r*u[0]-T[0],f[1]+r*u[1]-T[1],f[2]+r*u[2]-T[2]],d=Math.hypot(...w);
