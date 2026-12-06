@@ -57,6 +57,9 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 | `O` | Turn all orbit outlines off or restore the groups that were on |
 | `Backspace` | Go back to the previously selected object |
 | `F` | Fullscreen mode on or off (`Esc` also leaves it) |
+| `W` `S` | Move the camera 1° up / down in ecliptic latitude, over the poles as when dragging |
+| `A` `D` | Move the camera 1° left / right in galactic longitude |
+| `Q` `E` | Roll the view 1° left / right |
 | `Esc` | Straighten a tilted view, once the Catalogue Menu, About, fullscreen mode or a phone panel is closed |
 
 ## The menu

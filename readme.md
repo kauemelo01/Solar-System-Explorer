@@ -20,10 +20,12 @@ This branch keeps only the files needed to bring this work into the project: it 
   - **Editable in place**: select a value, type, then `Enter`; `Esc` cancels; `↑` `↓` change an angle by 1°. A value the camera can't reach is refused, with the reason on the card.
   - The card is 344 px wide (284 px before), and shows in windows at least 840 px wide (780 px before).
 - **Tilting the view**: `Shift` + drag turns the view about its centre; a plain drag then follows the tilted view; `Esc` straightens it.
+- **Camera keys**: `W` `S` move the camera 1° in ecliptic latitude (over the poles too), `A` `D` 1° in galactic longitude, `Q` `E` roll the view 1°, the same steps as `↑` `↓` on the card.
 - **Over the poles**: dragging, or `↑` `↓` on the card's latitude, no longer stops at ±90°: the camera goes over the pole and down the far side, with the longitude moved by 180° and the view turned 180°.
 - **Object card**:
   - **Camera** buttons replace the *Aim at …* switch: **Bary** or the body's name choose where the camera aims; **Fixed** and **Geo** are orbit modes, in which the camera is in an equatorial orbit of the object, with the object below it. In Fixed it keeps still against the stars; in Geo it turns with the object.
   - The **JPL** link is now **JPL Horizons**.
+  - The Camera buttons and the **Hold … still** button are 36 px tall (44 px before), like the sidebar's header buttons.
   - The object card and the sky-object card are 344 px wide, and their link buttons are centred.
 - **Focused view** (menu → Show, while the selected object is not the body held still): shows only the selected object and the body held still, with the camera on the body held still.
 - **Phone layout** up to 760 px wide (680 px before).
@@ -61,6 +63,7 @@ This branch keeps only the files needed to bring this work into the project: it 
 5. Open the app and check these by hand:
    - **Camera position card:** edit each value; `↑` `↓` on an angle.
    - **Tilting:** `Shift` + drag, then `Esc`.
+   - **Camera keys:** `W` `S` `A` `D` `Q` `E`, with the card visible; `W` past a pole.
    - **Over the poles:** drag up past +90°, then hold `↑` on the card's latitude past ±90°; the longitude moves by 180° and the view turns over.
    - **Camera buttons:** Bary, the body's name, Fixed and Geo, on the Earth and on Jupiter.
    - **Focused view:** turn it on, select another object with trails on, then turn it off.

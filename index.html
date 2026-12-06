@@ -130,9 +130,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 dl{margin:0;display:grid;grid-template-columns:auto auto;gap:6px 12px;font-size:14px}
 dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 #camRow{margin-top:10px}#camRow[hidden]{display:none}#camRow>span{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
-#camMode{display:flex}#camMode button{flex:1 1 auto;padding:0 8px;font-size:13px;white-space:nowrap}
+#camMode{display:flex}#camMode button{flex:1 1 auto;min-height:36px;padding:0 8px;font-size:13px;white-space:nowrap}
 #holdRow{display:flex;align-items:center;gap:10px;margin-top:12px}   /* the switch always beside the button: on a narrow card their text wraps instead */
-#hold{flex:1 1 auto;width:auto;white-space:normal;line-height:1.2;padding:4px 10px}
+#hold{flex:1 1 auto;width:auto;min-height:36px;white-space:normal;line-height:1.2;padding:4px 10px}
 .lbl.sky{background:rgba(3,5,10,.35);color:#b9c6e4;font-size:13px;font-weight:400;padding:3px 8px 3px 6px}
 .lbl.sky::before{width:6px;height:6px;border-radius:1px;transform:rotate(45deg);background:#8fb0ff}
 .lbl.sky[data-k=star]::before{border-radius:50%;background:#fff1cf;transform:none}
@@ -2247,10 +2247,13 @@ function cpApply(el,over){const t=el.textContent.trim();if(t===cpOld[el.id])retu
  fT=1;turn=null;cam.theta=Math.atan2(w[0],w[2]);cam.phi=ph;cam.dist=cam.distT=d;cpOld[el.id]=t;wake();
  cpMsg(pole?'The camera stops just short of the pole':'');return true}
 // ↑ / ↓ while typing a latitude, longitude or roll: one degree up or down, applied at once (latitude goes over the pole, to the far side; longitude and roll wrap at ±180°)
-function cpStep(el,dir){let n=cpNum(el.textContent.trim());if(!n||(n.u&&n.u!=='°'))n=cpNum(cpOld[el.id]||'');if(!n)return;
+function cpStep(el,dir,key){let n=cpNum(el.textContent.trim());if(!n||(n.u&&n.u!=='°'))n=cpNum(cpOld[el.id]||'');if(!n)return;
  if(el.id==='cpL'&&Math.cos(cam.roll)<0)dir=-dir;   // view upside down (as after going over a pole): ↑ moves the camera up the screen, as a drag does
  let v=n.v+dir,over=false;if(el.id==='cpL'){if(Math.abs(v)>90){v=Math.sign(v)*180-v;over=true}}else{if(v>180)v-=360;if(v<-180)v+=360}
- v=+v.toFixed(3);el.textContent=(v<0?'−':'+')+Math.abs(v)+'°';if(cpApply(el,over))cpSelect(el)}
+ v=+v.toFixed(3);el.textContent=(v<0?'−':'+')+Math.abs(v)+'°';if(cpApply(el,over)&&!key)cpSelect(el)}
+// W / S, A / D, Q / E outside the card: the same 1° steps as ↑ / ↓ on its latitude, longitude and roll, from the camera's exact values
+function cpKey(id,dir){const el=$(id),c=camPos(),v=id==='cpL'?c.e:id==='cpGl'?c.l:((camRoll()/DEG)%360+540)%360-180,t=(v<0?'−':'+')+Math.abs(v).toFixed(4)+'°';
+ el.textContent=t;cpOld[id]=t;cpStep(el,dir,true)}
 function cpSelect(el){const g=getSelection(),r=document.createRange();r.selectNodeContents(el);g.removeAllRanges();g.addRange(r)}
 for(const id of CP){const el=$(id);
  try{el.contentEditable='plaintext-only'}catch(_){el.contentEditable='true'}
@@ -2508,6 +2511,8 @@ addEventListener('keydown',e=>{
  if(k==='f'||k==='F'){setFS(!document.body.classList.contains('fs'));return}if(k==='Escape'&&document.body.classList.contains('fs')){setFS(false);return}
  if(k==='Escape'&&mobileView.matches&&document.body.dataset.mobilePanel){setMobilePanel('',true);return}
  if(k==='Escape'&&cam.roll){cam.roll=0;wake();return}   // Esc: straighten a view tilted with Shift + drag
+ const ck={w:['cpL',1],s:['cpL',-1],a:['cpGl',-1],d:['cpGl',1],q:['cpRoll',-1],e:['cpRoll',1]}[k.toLowerCase()];   // move the camera 1°, as on the camera position card
+ if(ck){e.preventDefault();cpKey(ck[0],ck[1]);return}
  if(k===' '){e.preventDefault();S.playing=!S.playing}else if(k==='ArrowRight')S.speed=Math.min(10,S.speed+1);else if(k==='ArrowLeft')S.speed=Math.max(0,S.speed-1);
  else if(k==='r'||k==='R')S.dir=-S.dir;else if(k==='t'||k==='T')toggleTrails();else if(k==='/'){e.preventDefault();$('find').focus();return}else if(k==='Backspace'){e.preventDefault();goBack();return}else return;renderUI();syncTrails();save()});
 function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);camera.aspect=starCam.aspect=W/H;camera.updateProjectionMatrix();starCam.updateProjectionMatrix();PXR=(H/2)/Math.tan(25*DEG);frameMobileScene()}
