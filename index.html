@@ -2891,9 +2891,9 @@ function yamlApply(P,done){
  after(2,()=>{if(P.home){cam.theta=.7;cam.phi=1.05;cam.dist=cam.distT=fitDist(1.9);fT=1;turn=null;return after(2,()=>{cam.roll=0;done('')})}   // #reset: the opening view
   const o=byId[aimId()],r=P.r??(orbit?dispR(o)*1.25:P.pair?pairDist():flyDist(o)),lat=(P.lat??0)*DEG,lon=P.lon??0,f=o.d,la=CP_LGC+lon*DEG;   // left out: the distance of a double-click (orbit: entering it), angles 0
   let err='';
-  if(orbit){if(!cam.orbit||cam.orbit.mode!==P.mode)setOrbit(P.mode);const R=dispR(o);
+  if(orbit){const R=dispR(o);   // the range is checked first: a camera that cannot go there is not moved, nor put in the orbit
    if(r<R*1.02||r>R*O_MAXR)err='camera.distance: in '+P.mode+' mode, '+fmtCam(R*1.02)+' to '+fmtCam(R*O_MAXR)+' from the centre of '+o.name;
-   else{// over the equator: where it meets the vertical plane through the longitude (the latitude adds nothing in orbit)
+   else{if(!cam.orbit||cam.orbit.mode!==P.mode)setOrbit(P.mode);// over the equator: where it meets the vertical plane through the longitude (the latitude adds nothing in orbit)
     const N=_oN.copy(_oY).applyQuaternion(orbitQ(o,P.mode,S.jd)),D=_oT.set(Math.cos(la),0,-Math.sin(la)),w=_ob.set(Math.sin(la),0,Math.cos(la)).cross(N).negate();
     if(w.lengthSq()<1e-12)w.copy(D);if(w.dot(D)<0)w.negate();orbitAim(o,w.normalize());cam.orbit.yaw=0;cam.orbit.pitch=O_PITCH;cam.dist=cam.distT=r}}
   else{let z=Math.sin(lat);

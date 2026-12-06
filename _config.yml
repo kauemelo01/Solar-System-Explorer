@@ -27,12 +27,12 @@ defaults:
       path: "docs/interface.md"
     values:
       title: "The interface"
-      description: "How to use Sol In Motion, and how it draws its data: the layout, every control and keyboard shortcut, the menu, the Catalogue Menu with a picture of every object, the About screen, the time bar, the cards and their notes, trails and orbit outlines, saved settings, how sky and surface maps are loaded, the visual aids that are not to scale, drawing only when something changes, lowering the resolution on slow frames, and the ?perf performance readout."
+      description: "How to use Sol In Motion, and how it draws its data: the layout, every control and keyboard shortcut, the menu, the Catalogue Menu with a picture of every object, the About screen, the time bar, the cards and their notes, the editable camera position card, the camera's orbit modes, the focused view, View/Edit YAML, the address flags (perf, fullres, yaml, reset), trails and orbit outlines, saved settings, how sky and surface maps are loaded, the visual aids that are not to scale, drawing only when something changes, lowering the resolution on slow frames, and the performance readout."
   - scope:
       path: "docs/presets/README.md"
     values:
       title: "Preset examples"
-      description: "Five ready-made Sol In Motion views to paste into View/Edit YAML: the whole solar system, Pluto and its moons, the 2029 Apophis flyby from the Earth and from Apophis, and Haumea with its moons."
+      description: "Ten ready-made Sol In Motion views to paste into View/Edit YAML: the whole solar system, Pluto and its moons, the 2029 Apophis flyby from the Earth and from Apophis, Haumea with its moons, Mars's loop seen from the Earth, Jupiter's Galilean moons, Saturn's moons, Halley's comet in 1986 and the Oort cloud."
   - scope:
       path: "docs/catalogue/sun-planets.md"
     values:
