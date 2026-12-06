@@ -160,7 +160,7 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #focus .lk a{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;color:var(--accent);text-decoration:none;font-size:13px;white-space:nowrap}
 #focus .lk a:hover,#focus .lk a:focus-visible{background:var(--hi);border-color:var(--accent)}
 #focus dd a.src{color:var(--accent);text-decoration:none;font-size:12px}#focus dd a.src:hover,#focus dd a.src:focus-visible{text-decoration:underline}
-:root{--timebar-width:448px;--camera-card-width:284px}
+:root{--timebar-width:448px;--camera-card-width:344px}
 #timebar{left:50%;bottom:16px;transform:translateX(-50%);width:min(var(--timebar-width),calc(100% - 32px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:8px 10px}
 .timeTransport,.timeActions{display:flex;align-items:center;gap:4px}
 .timeTransport .ib{width:36px;height:38px;min-height:38px;color:var(--icon-blue)}
@@ -213,7 +213,7 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 /* Wide screens have room for the sidebar to extend to the bottom beside the time bar. */
 @media(min-width:1280px){#panel{max-height:calc(100% - 32px)}}
 /* camera position: bottom right on wide screens, as wide as the object card (#focus) and as tall as the time bar (docs/interface.md#the-camera-position-card) */
-#campos{right:16px;bottom:16px;width:var(--camera-card-width);box-sizing:border-box;display:none;grid-template-columns:minmax(0,1fr) auto auto;align-content:center;gap:2px 10px;padding:10px 14px;font-variant-numeric:tabular-nums}
+#campos{right:16px;bottom:16px;width:var(--camera-card-width);box-sizing:border-box;display:none;grid-template-columns:minmax(0,1fr) auto auto auto;align-content:center;gap:2px 10px;padding:10px 14px;font-variant-numeric:tabular-nums}
 #campos span{color:var(--mute);font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #campos b{font-weight:500;font-size:15px;line-height:1.3;white-space:nowrap}
 #campos b[contenteditable]{cursor:text;border-radius:4px;outline:1px solid transparent;outline-offset:1px}
@@ -221,8 +221,8 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #campos b[contenteditable]:focus{outline-color:var(--accent);background:#080e19}
 #cpMsg{display:none;grid-column:1/-1;color:var(--warn)}
 #campos.msg #cpMsg{display:block}#campos.msg>span:not(#cpMsg){display:none}
-/* 780 px fits both cards with 16 px at each edge and between them. */
-@media(min-width:780px) and (min-height:540px){
+/* 840 px fits both cards with 16 px at each edge and between them. */
+@media(min-width:840px) and (min-height:540px){
  body:not(.mobile-ui) #campos{display:grid}
  body:not(.mobile-ui) #timebar{left:min(50%,calc(100% - var(--camera-card-width) - 32px - var(--timebar-width)/2))}
 }
@@ -514,8 +514,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  </form>
 </dialog>
 <aside id="campos" class="card" aria-label="Camera position">
- <span id="cpMsg" role="status" aria-live="polite"></span><span id="cpFrom" title="Distance of the camera from the selected object">From the Sun</span><span title="Angle of the camera above or below the plane of the distance rings (the ecliptic): 0° in that plane, where the rings appear as one line">Ecliptic lat.</span><span title="Longitude along the ecliptic of the camera as seen from the selected object, from −180° to +180°: 0° when the camera looks towards the centre of the Milky Way (in Sagittarius)">Galactic lon.</span>
- <b id="cpDist" aria-label="Distance from the selected object" title="Type a distance in m, km, Mm, Gm or AU, then Enter (Esc cancels)">—</b><b id="cpL" aria-label="Ecliptic latitude" title="Type an angle from −90° to +90°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpGl" aria-label="Galactic longitude" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b>
+ <span id="cpMsg" role="status" aria-live="polite"></span><span id="cpFrom" title="Distance of the camera from the selected object">From the Sun</span><span title="Angle of the camera above or below the plane of the distance rings (the ecliptic): 0° in that plane, where the rings appear as one line">Ecliptic lat.</span><span title="Longitude along the ecliptic of the camera as seen from the selected object, from −180° to +180°: 0° when the camera looks towards the centre of the Milky Way (in Sagittarius)">Galactic lon.</span><span title="Turn of the view about its centre: 0° level (Esc), ±180° upside down, positive clockwise; Shift + drag turns it">Roll</span>
+ <b id="cpDist" aria-label="Distance from the selected object" title="Type a distance in m, km, Mm, Gm or AU, then Enter (Esc cancels)">—</b><b id="cpL" aria-label="Ecliptic latitude" title="Type an angle from −90° to +90°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpGl" aria-label="Galactic longitude" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpRoll" aria-label="Roll" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b>
 </aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1724,7 +1724,7 @@ const ptrs=new Map();let downAt=null,moved=0,pinch=0;
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){downAt={x:e.clientX,y:e.clientY};moved=0}canvas.classList.add('drag')});
 canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
  if(ptrs.size===1&&e.shiftKey){const r=canvas.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,a=Math.atan2(e.clientY-cy,e.clientX-cx)-Math.atan2(p.y-cy,p.x-cx);   // Shift: twist the view about its centre
-  moved+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);cam.roll+=Math.atan2(Math.sin(a),Math.cos(a));wake()}
+  moved+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);cam.roll=Math.atan2(Math.sin(cam.roll+a),Math.cos(cam.roll+a));wake()}
  else if(ptrs.size===1){   // plain drag, in the tilted view's own directions
   const mx=e.clientX-p.x,my=e.clientY-p.y,cr=Math.cos(cam.roll),sr=Math.sin(cam.roll),dx=mx*cr+my*sr,dy=my*cr-mx*sr;moved+=Math.abs(mx)+Math.abs(my);cam.theta-=dx*.005;cam.phi=Math.min(Math.PI-.02,Math.max(.02,cam.phi-dy*.005))}
  p.x=e.clientX;p.y=e.clientY;
@@ -2157,12 +2157,12 @@ const fmtCam=u=>{const km=u*1e6,f=(v,un)=>v.toLocaleString('en-US',{minimumFract
 function renderCam(){const el=$('campos');if(!el||!el.getClientRects().length)return;const c=camPos();
  if(!mobileView.matches){const tb=$('timebar').getBoundingClientRect().height;if(tb&&el.style.height!==tb+'px')el.style.height=tb+'px'}
  $('cpFrom').textContent='From '+byId[S.focus].name;cpShow('cpDist',fmtCam(c.u));
- const sg=v=>{v=Math.abs(v)<.05?0:v;return(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'°'};cpShow('cpL',sg(c.e));cpShow('cpGl',sg(Math.round(c.l*10)/10===-180?180:c.l))}
+ const sg=v=>{v=Math.abs(v)<.05?0:v;return(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'°'};cpShow('cpL',sg(c.e));cpShow('cpGl',sg(Math.round(c.l*10)/10===-180?180:c.l));const ro=((cam.roll/DEG)%360+540)%360-180;cpShow('cpRoll',sg(Math.round(ro*10)/10===-180?180:ro))}
 // The camera card's values can be typed over: Enter (or leaving the value) applies, Esc cancels. Latitude (the card's: the camera's height above
 // the ecliptic through the body held still, over the distance) and longitude (along the ecliptic, 0° towards the galactic centre) work like
 // latitude and longitude on a globe. Distance: the camera moves straight towards or away from the selected object, as when zooming. Latitude:
 // the distance and longitude stay. Longitude: the distance and the camera's height above the ecliptic through the selected object stay.
-const CP=['cpDist','cpL','cpGl'],cpOld={},_cpT=[0,0,0];let cpMsgT=0,cpFresh=null,cpDone=false;
+const CP=['cpDist','cpL','cpGl','cpRoll'],cpOld={},_cpT=[0,0,0];let cpMsgT=0,cpFresh=null,cpDone=false;
 const CP_LGC=Math.atan2(Math.cos(OBL)*GAL[0][1]+Math.sin(OBL)*GAL[0][2],GAL[0][0])+Math.PI;   // 0°: the camera looks towards the galactic centre (ecliptic longitude about 266.8°) past the selected object
 const cpShow=(id,t)=>{const el=$(id);if(document.activeElement!==el&&el.textContent!==t)el.textContent=t};
 function cpMsg(t){clearTimeout(cpMsgT);const m=$('cpMsg');m.textContent=t;m.title=t;$('campos').classList.toggle('msg',!!t);if(t)cpMsgT=setTimeout(()=>cpMsg(''),6000)}
@@ -2170,7 +2170,10 @@ const CP_UNIT={m:KM/1000,km:KM,Mm:KM*1e3,Gm:KM*1e6,AU:AU},CP_UNIT_LC={m:'m',km:'
 function cpNum(t){const m=t.replace(/[\s,]/g,'').replace(/[−–]/g,'-').match(/^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(°|[a-z]+)?$/i);return m?{v:+m[1],u:m[2]||''}:null}
 // apply the value typed in el; true if the camera moved (or nothing changed), false with a message if the value is refused
 function cpApply(el){const t=el.textContent.trim();if(t===cpOld[el.id])return true;
- const n=cpNum(t),c=camPos(),o=byId[S.focus],f=o.d;let r=c.u,z=c.z,lon=c.l;
+ const n=cpNum(t),c=camPos(),o=byId[S.focus],f=o.d;
+ if(el.id==='cpRoll'){if(!n||(n.u&&n.u!=='°')){cpMsg('Type an angle in degrees');return false}if(n.v<-180||n.v>180){cpMsg('Roll: −180° to +180°');return false}
+  cam.roll=n.v*DEG;cpOld[el.id]=t;cpMsg('');wake();return true}   // roll: turn of the view about its centre, positive clockwise
+ let r=c.u,z=c.z,lon=c.l;
  if(el.id==='cpDist'){if(!n||n.u==='°'){cpMsg('Type a distance, in m, km, Mm, Gm or AU');return false}
   const u=n.u?CP_UNIT[n.u]?n.u:CP_UNIT_LC[n.u.toLowerCase()]:(cpOld.cpDist||'').split(' ').pop();if(!CP_UNIT[u]){cpMsg('Units: m, km, Mm, Gm or AU');return false}
   r=n.v*CP_UNIT[u];if(!(r>0)){cpMsg('The distance must be above 0');return false}}
