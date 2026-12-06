@@ -11,14 +11,14 @@ Sol In Motion is designed primarily for desktop. A mobile version is also availa
 - **The menu** (left): every control, in folding sections ([The menu](#the-menu)).
 - **The object card** (top right): the selected body ([The object card](#the-object-card)), or the selected star, nebula, galaxy or constellation.
 - **The time bar** (along the bottom): the date and the speed of time ([The time bar](#the-time-bar)).
-- **The camera position card** (bottom right on wide desktop screens, inside the object panel on phones): where the camera is ([The camera position card](#the-camera-position-card)).
-- **The performance readout** (top centre, only when `?perf` is added to the address): the frame rate and how much drawing each frame takes ([Performance readout](#performance-readout)).
+- **The camera position card** (bottom right on wide desktop screens; on phones, **Coordinates** in the menu's View section): where the camera is ([The camera position card](#the-camera-position-card)).
+- **The performance readout** (top centre, only when `?perf` or `#perf` is added to the address): the frame rate and how much drawing each frame takes ([Performance readout](#performance-readout)).
 - **Catalogue Menu** (full screen, opened with the book icon): every object with a picture and a short description ([Catalogue Menu](#catalogue-menu)).
 - **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, select the logo to the left of **Sol In Motion** at the top of the menu. Use **✕** or `Esc` to return.
 
 On desktop screens at least 1280 px wide, the menu (360 px) runs the full height of the window beside the centred time bar. On narrower desktop screens the menu stops above it, and the time bar shifts left as needed to make room for the camera position card.
 
-On phones, **Find an object** and **Catalogue** are at the top. The bottom dock has **Play / pause**, the date, the selected object's name and **Controls**. Tap the date, the object name or the controls icon to open a panel. Only one panel opens at a time. It sits above the dock in portrait or to the right on wider landscape screens. The view shifts into the space next to the open panel, and you can still drag or pinch on the exposed scene.
+On phones, **Find an object** and **Catalogue** are at the top. The bottom dock has **Play / pause**, the date, the selected object's name and **Controls**. Tap the date, the object name or the controls icon to open a panel. Only one panel opens at a time. It sits above the dock in portrait or to the right on wider landscape screens. **Coordinates**, beside **Fullscreen** in the menu's View section, closes the menu and opens the camera position card there instead, across the full width; its × closes it. The view shifts into the space next to the open panel, and you can still drag or pinch on the exposed scene.
 
 **Fullscreen mode** hides the interface. Use **Controls → View → Fullscreen** on a phone, or the corner-arrows button at the top of the desktop menu or `F`. Use **Exit fullscreen**, `Esc` or `F` to return.
 
@@ -34,7 +34,8 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 
 | Action | How |
 |---|---|
-| Rotate / zoom | Drag to rotate. Scroll or pinch to zoom. The maximum distance is 250,000 AU, far enough to see the whole Oort cloud. |
+| Rotate / zoom | Drag to rotate. Dragging past a pole carries the camera over it and down the far side, with the view turned 180° (the card's **Roll**) so the picture moves on smoothly. Scroll or pinch to zoom. The maximum distance is 250,000 AU, far enough to see the whole Oort cloud. |
+| Tilt the view | `Shift` + drag turns the view about its centre, following the pointer like a dial (the card's **Roll**). A plain drag then follows the tilted view. `Esc` straightens it. |
 | Fly to an object | Select its name in the scene or in **Find** (`/`). In the **Catalogue Menu**, tap its entry on a phone or double-click it on desktop. |
 | Browse every object | Press `C` or select the book icon next to **Fullscreen** on desktop or next to **Find an object** on a phone. [Catalogue Menu](#catalogue-menu) |
 | **Make an object the centre** (hold it still) | Double-click it, pick it under *Reference body*, use the **Hold … still** button on its card, or press `Enter` for the selected one |
@@ -56,6 +57,14 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 | `O` | Turn all orbit outlines off or restore the groups that were on |
 | `Backspace` | Go back to the previously selected object |
 | `F` | Fullscreen mode on or off (`Esc` also leaves it) |
+| `W` `S` | Move the camera 1° up / down in ecliptic latitude, over the poles as when dragging |
+| `A` `D` | Move the camera 1° left / right in galactic longitude |
+| `Q` `E` | Roll the view 1° left / right |
+| `Esc` | Straighten a tilted view, once the Catalogue Menu, About, fullscreen mode or a phone panel is closed |
+
+### Address flags
+
+Four words added to the app's address change what it shows: `perf` (the [performance readout](#performance-readout)), `fullres` (full resolution, even on slow frames: [Resolution on slow frames](#resolution-on-slow-frames)), `yaml` (the [view as YAML](#the-view-as-yaml)) and `reset`. `reset` clears the [saved settings](#saved-settings) and puts the app back as on first opening: the current date, the Sun held still, the opening camera view and every setting at its default. It then removes itself from the address, so it acts once. After `?` (as in `…/?perf`) the browser loads the app again with the flag on. After `#` (as in `…/#perf`) the flag also works in the app already open, without loading it again, and removing it turns the flag off. Several can be combined with `&`, as in `#perf&yaml`.
 
 ## The menu
 
@@ -66,6 +75,7 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
 - **Show**:
   - quick views: **Show everything** or **Planets only**;
   - **Moons**: **Major moons**, **All moons** or **No moons**, or open a planet, *Dwarf planets & candidates* or *Asteroids* and switch moon groups on one at a time (**All** / **None** per group). Switching on a moon of a dwarf planet or asteroid also shows its parent. A planet's moons appear only as you zoom towards it ([When moons appear](#when-moons-appear));
+  - **Focused view** (shown only while the selected object is not the body held still): **Only … and …**, for example *Only Mars and Sun*, hides every other body of the solar system, with its label, trail and orbit outline, and the belts; the sky beyond the solar system stays. The camera turns to the body held still and moves out to frame the selected object too, about 2.6 times the distance between them; the selected object keeps its card. Selecting another object keeps the view on the body held still and shows the new pair. Turning it off brings back what the **Show** settings had, unchanged, and the camera returns to the selected object at the distance a double-click on its label gives. It is kept until the page is reloaded. The orbit modes and the focused view exclude each other: choosing **Fixed** or **Geo** turns the focused view off, and turning it on ends an orbit;
   - **Small bodies**: **Dwarf planets**, **Candidates**, **Asteroids & centaurs**, **Comets**, or **All** / **None**;
   - **Belts**: **Main asteroid belt**, **Hilda asteroids**, **Jupiter trojans**, **Neptune trojans**, **Kuiper belt**, **Oort cloud** (statistical clouds, not catalogued objects; [Belts](sources.md#belts)), or **All** / **None**. When the camera is more than 10 AU from the Sun, the app draws fewer points to keep the view clear, whichever object is selected: the belts are all centred on the Sun, so they look the same from a given distance whether the camera is looking at the Sun or at Pluto. The wider Neptune trojan and Kuiper belt clouds thin more gradually. The Oort cloud does the opposite: it surrounds the whole solar system, so it appears only as the camera moves out beyond about 300 AU from the Sun, and is complete beyond 3,000 AU; from inside, its points lie all around the view. Each point's orbit is sent to the graphics card once, and the graphics card works out every point's position for the date each frame, so a running clock costs the app no work for the belts.
   - **Orbit outlines**: **Moons** (on by default), **Planets**, **Dwarf planets**, **Candidates**, **Asteroids & centaurs** and **Comets** (off by default), or **All** / **None**. The link beside the heading explains how bodies are selected for outlines. An outline shows the orbit on the date shown and is redrawn as the date moves on. It appears for a body that is shown and is not the one held still, drawn faintly in the body's own colour (the moons' in pale blue).
@@ -75,7 +85,7 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
     - **Up close**, an outline the camera comes close to is drawn with extra points near the camera, so it stays a smooth curve instead of showing as straight pieces, each piece bowing out from the true orbit by at most half a pixel. The orbits are true ellipses, so the extra points lie exactly on them (for a planet between its two tables of elements, or a small body between two fitted time windows, the two ellipses blended as the body's position is); the Moon's path is drawn as a curve through 257 points of its lunar theory (and one more beyond each end), within about 20 m of it, where straight lines would cut corners by up to 33 km. Outlines are drawn as precisely as trails ([Trails](#trails)).
 - **Beyond the solar system**: **Milky Way & faint stars**, **Nebulae, clusters & galaxies**, **Bright star names**, **Stars with known planets**, and **Constellations (IAU)** (off by default) with **All 88** or **Zodiac (13)**, **Figures** and **Boundaries** ([constellations](catalogue/constellations.md)).
 - **Trails**: a length slider for each group of bodies ([Trails](#trails)).
-- **View**: **Labels**, **Distance rings (AU)** (circles at 1, 2, 5, 10, 20, 30, 50 and 100 AU around the body held still, in the ecliptic plane), and framing buttons: **Inner planets** or **Whole system**.
+- **View**: **Labels**, **Distance rings (AU)** (circles at 1, 2, 5, 10, 20, 30, 50 and 100 AU around the body held still, in the ecliptic plane), and framing buttons: **Inner planets** or **Whole system**. **View as YAML** opens the screen as text ([The view as YAML](#the-view-as-yaml)).
 - **Images**:
   - **Realistic surface textures** (on by default): off, every body uses its painted texture, Saturn's rings the painted ring, the Earth shows no city lights, the surface notes on the cards are hidden, and no map files are downloaded; turning it back on reuses any maps already downloaded ([Surface maps](sources.md#surface-maps));
   - **Sky map detail**: **Auto** (8K on capable devices, otherwise 4K), **4K** or **8K**. Forcing 8K still falls back to 4K if the 8K file fails to load; the 8K option is disabled on devices whose graphics cannot show textures 8192 pixels wide. Each map is downloaded at most once per visit ([Sky map loading](#sky-map-loading)).
@@ -120,9 +130,12 @@ Select an object in the scene or with **Find**. On a phone, tap the selected obj
 - **From** the body held still: the distance, in kilometres below 20 million km and in AU above;
 - **Light time:** how long light takes to cover that distance;
 - **From the Sun**, **Radius** (with ≈ and *est.* for a [placeholder size](#what-is-not-to-scale)), **Rotation** (dwarf planets, asteroids, centaurs and comets: the spin period the app uses, in minutes, hours or days, or *illustrative* where none is published) and **Orbital period** (in hours, days or years; *retrograde* for moons that orbit backwards; for the moons of dwarf planets and asteroids fitted in time windows, the period of the orbit on the date shown: Dimorphos's is 11.9 hours before NASA's DART impact on 26 September 2022 and 11.4 hours after; for asteroids and comets whose orbits planets reshape, the period of the orbit they follow on the date shown, worked out from their position and speed: 81P/Wild 2 reads about 49 years before its 1974 Jupiter flyby and 6.2 years after, Apophis 324 days before its 2029 Earth flyby and 423 days after. Near perihelion it gives the value from the outer part of the orbit, where it is meaningful; during a close pass by a planet it reads *changing*; long-period comets keep their JPL value). Where a radius, rotation period or orbital period does not come from NASA or JPL, a **source** link after the value opens the paper or record it comes from (for example Uranus's irregular moons' radii, the IAU rotation rates of the bodies turned to their prime meridian, and the orbits of Hiʻiaka, Namaka, Xiangliu, Skamandrios, Queta and Menoetius); a placeholder, which has no source, links instead to the note that explains it (**why est.** for a [placeholder size](#what-is-not-to-scale), **why** for an illustrative rotation). Which values: [moon sizes](sources.md#moon-sizes), [small bodies](catalogue/small-bodies.md#notes-on-sizes-and-rotation), [moons of dwarf planets and asteroids](catalogue/moons-small-bodies.md#notes);
-- links: **Details** (its catalogue entry), **Rings** (for ringed bodies), **JPL** (its JPL Horizons record) or **JPL SBDB** (small bodies), and **NASA** (its NASA Science page, for 142 objects);
+- links: **Details** (its catalogue entry), **Rings** (for ringed bodies), **JPL Horizons** (its JPL Horizons record) or **JPL SBDB** (small bodies), and **NASA** (its NASA Science page, for 142 objects);
 - a **Hold … still** button, which makes it the reference body;
-- for the Earth, Pluto, Orcus, Eris, Haumea and Patroclus, an **Aim at …** switch beside it. Off (the default), the camera aims at the system's barycentre, so the body is seen to circle it; on, at the body itself. The camera moves smoothly between the two. Each body keeps its choice until the page is reloaded.
+- **Camera** buttons, for bodies that have a barycentre or that turn ([Camera buttons and orbit modes](#camera-buttons-and-orbit-modes)):
+  - **Bary** (the Earth, Pluto, Orcus, Eris, Haumea and Patroclus; the default): the camera aims at the system's barycentre, so the body is seen to circle it;
+  - the body's name: the camera aims at the body itself. The camera moves smoothly between the two, and each body keeps its choice until the page is reloaded;
+  - **Fixed** and **Geo**: the orbit modes.
 
 Objects in the sky have their own card: deep-sky objects give their distance, constellation and apparent size; named stars their magnitude and spectral type; stars with planets their distance and number of planets; all three their position (RA and Dec). Constellations give their abbreviation, area, size rank and, for the zodiac, the dates the Sun passes through. Links go to the catalogue entry and SIMBAD, plus the NASA image or the NASA Exoplanet Archive where there is one. Use **Return to selected body** on a phone or the card's **✕** on desktop to go back to the selected body.
 
@@ -146,14 +159,94 @@ Some notes add a short detail: Earth "No city lights before 1950", Venus "Surfac
 
 ## The camera position card
 
-On desktop screens at least 780 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it and as tall as the time bar, shows where the camera is:
+On desktop screens at least 840 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it (344 px) and as tall as the time bar, shows where the camera is. On phones it opens from **Coordinates** in the menu's View section, above the dock. Its values can be edited on the card itself ([Editing the card](#editing-the-card)).
 
-- **From** the selected object (the one the camera looks at and orbits, named on the card; for the Earth, Pluto, Orcus, Eris, Haumea and Patroclus, the camera looks at the system's barycentre unless the card's **Aim at …** switch is on, and the distance is still from the body itself): the camera's distance from it, in metres below 1 km, then in kilometres, megametres (Mm, 1,000 km) and gigametres (Gm, 1 million km) in steps of 1,000, and in AU from 1 AU (149.60 Gm); with two decimals, except for metres.
-- **Ecliptic latitude** (−90° to +90°): the camera's angle above or below the plane of the distance rings, which is the ecliptic (the plane of Earth's orbit) through the body held still. At 0° the camera is in that plane and the rings appear as a single horizontal line; positive values are on the side of the ecliptic north pole.
-- **Galactic latitude** (*b*, −90° to +90°) of the camera's direction as seen from the selected object: 0° is the plane of the Milky Way's disk, and positive values are on the side of the north galactic pole (in Coma Berenices).
-- **How:** the camera's position is taken in the app's J2000 ecliptic frame; for the galactic latitude its direction is turned into J2000 equatorial coordinates and then into galactic coordinates with the standard rotation from the Hipparcos catalogue (ESA 1997, vol. 1, §1.5.3). Checked: a camera towards the galactic centre reads *b* = 0°, and one towards the north galactic pole *b* = +90°; a camera level with the rings reads 0° ecliptic latitude.
+- **From** the selected object (the one the camera looks at and orbits, named on the card; for the Earth, Pluto, Orcus, Eris, Haumea and Patroclus, the camera looks at the system's barycentre unless its card's **Camera** buttons aim at the body, and the distance is still from the body itself; in the [focused view](#the-menu), the body held still): the camera's distance from it, in metres below 1 km, then in kilometres, megametres (Mm, 1,000 km) and gigametres (Gm, 1 million km) in steps of 1,000, and in AU from 1 AU (149.60 Gm); with two decimals, except for metres.
+- **Ecliptic latitude** (−90° to +90°): the camera's angle above or below the ecliptic (the plane of Earth's orbit), as seen from the selected object: from the plane parallel to the ecliptic through that object. At 0° the camera is in that plane; positive values are on the side of the ecliptic north pole. When the selected object is the body held still, that plane is the plane of the distance rings, and at 0° they appear as a single horizontal line.
+- **Galactic longitude** (−180° to +180°): the camera's longitude along the ecliptic around the selected object, with 0° where the camera looks towards the centre of the Milky Way (in Sagittarius) past the object. With the ecliptic latitude it works like latitude and longitude on a globe: any latitude goes with any longitude. It is not the galactic longitude of astronomers' galactic coordinates, which is measured along the Milky Way's plane.
+- **Roll** (−180° to +180°): the turn of the view about its centre, positive clockwise; 0° is level (ecliptic north up the screen) and ±180° upside down. In an orbit mode it shows the view's actual roll from that level.
+- **How:** the camera's position is taken in the app's J2000 ecliptic frame. The direction of the galactic centre comes from the standard rotation between equatorial and galactic coordinates of the Hipparcos catalogue (ESA 1997, vol. 1, §1.5.3), turned into the ecliptic frame: ecliptic longitude 266.84°.
+
+### Editing the card
+
+Select a value, type, then press `Enter` or select elsewhere to apply it; `Esc` cancels. The shortcut keys are off while you type.
+
+- **Distance:** in m, km, Mm, Gm or AU (`0.5 AU`, `38,000 km`); without a unit, the one shown. The camera moves straight towards or away from the selected object, as when zooming.
+- **Ecliptic latitude:** the distance and longitude stay. ±90° puts the camera just short of the pole.
+- **Galactic longitude:** the distance and latitude stay.
+- **Roll:** turns the view.
+- `↑` and `↓` change a latitude, longitude or roll by 1° at once; past ±90° the latitude goes over the pole and down the far side, as when dragging (the longitude moves by 180° and the view turns 180°); the longitude and roll wrap at ±180°.
+- A value the camera can't reach is refused, and the card says why in its label row for six seconds, for example *Latitude: −90° to +90°* or *Too close: the camera stays outside Earth*.
 
 On phones, these readouts are at the bottom of the selected body's details panel. They update several times a second while the view moves.
+
+### Camera buttons and orbit modes
+
+The object card's **Camera** buttons choose where the camera aims (**Bary** or the body itself, [The object card](#the-object-card)) or put it in an orbit mode, for the Sun, the planets and the moons that turn (the small moons, drawn as plain shapes that do not turn, have none). In an orbit mode the camera is in an equatorial orbit of the object, with the object below it: it looks east along the orbit, the horizon a quarter of the way up the view, and the object's north up.
+
+- **Fixed:** the camera keeps still against the stars, and the object turns beneath it.
+- **Geo:** the camera stays above the same spot, turning with the object, which looks still.
+- **Entering:** the camera drops to an orbit a quarter of the object's radius above its surface, unless it is already lower, and the roll goes to 0°.
+- **While in orbit:** dragging looks around, left and right turns the view, up and down tilts it. Zooming changes the orbit's height, from 2% of the radius above the surface to 4.62 radii from the centre, where the object's centre would come into the bottom of the view. On the camera position card, the distance and roll can be edited; the latitude and longitude follow the orbit.
+- **Leaving:** choose **Bary** or the body's name, or select another object. The camera goes to the distance a double-click on the object's label gives, and the roll resets to 0°.
+
+## The view as YAML
+
+**View as YAML** (menu → View) opens a page with the whole screen written out as YAML: the date and speed, the body held still and the selected one, the focused view, the camera, the screen and every **Show** setting and trail length. Adding `?yaml` or `#yaml` to the address opens the same page directly ([Address flags](#address-flags)). The text is colour-coded (setting names, true and false, numbers, dates and comments each in their own colour), and **Wrap text** (on by default) wraps long lines. **Copy** copies the text; **Apply** sets the screen from it, and closes the page; **✕**, `Esc` or the browser's back button closes it without changing anything.
+
+The text can be edited, or another view pasted in. When it is applied:
+
+- **The text is absolute:** it describes the whole screen, and nothing is kept from the one shown before. Anything left out is false: on/off settings are off, trails off, `moon_groups` none, `playing` paused, `direction` forward, and the camera's `lat`, `lon`, `roll`, `yaw` and `pitch` 0°.
+- **Values with no false take the app's first-opening value:** the date is now, the speed 1 month / s, the body held still the Sun, the selected body the one held still, the camera aims at the barycentre (for bodies that have one) from the distance a double-click on its label gives (in Fixed or Geo, a quarter of the radius above the surface), the constellation set all 88, the sky map size Auto, and no phone panel is open.
+- **Nothing changes if anything is wrong:** a misspelt name, a value out of range or a camera mode the object doesn't have. The page lists the problems.
+
+```yaml
+format: sol-in-motion-view/2
+
+time:
+  date: 2029-04-13T21:46:00Z   # UTC
+  playing: false
+  direction: forward           # forward | backward
+  speed: 1 hour / s            # as on the time bar
+
+bodies:
+  reference: earth             # held still
+  selected: apophis
+
+focused_view: true             # only the selected object and the body held still
+
+camera:
+  mode: body                   # bary | body | fixed | geo
+  from: earth                  # what the card measures from (checked, not set)
+  distance: { value: 0.0008, unit: AU }   # m | km | Mm | Gm | AU
+  lat: +62.0                   # ecliptic latitude, as on the card
+  lon: -35.0                   # galactic longitude, as on the card
+  roll: 180.0                  # as on the card
+  # yaw: 0                     # fixed and geo only: looking left or right
+  # pitch: 12.5                # fixed and geo only: looking down from the horizon
+
+screen:
+  fullscreen: false
+  menu_collapsed: false
+  phone_panel: none            # phones: none | time | object | controls | coordinates
+
+show:
+  labels: true
+  distance_rings: true
+  outlines: { moons: true, asteroids: true }
+  objects: { asteroids: true }
+  moon_groups: []              # e.g. [jupiter:galilean, saturn:main]
+
+trails:
+  planets: 30 years
+  asteroids: 1 week
+```
+
+The full list of settings is what the page shows when it opens. Bodies can be given by id (as in the [catalogue](catalogue.md)) or by name.
+
+**The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used; `yaw` and `pitch` say where it looks.
+
+If the camera cannot go where the YAML says (too close to the object, or more than 250,000 AU away), the page applies everything else and says why the camera was not moved.
 
 ## Trails
 
@@ -277,11 +370,11 @@ After the last change it goes on drawing for 45 more frames (about three quarter
 
 When frames are slow, the app draws fewer pixels and lets the browser scale the picture up to the window: 85%, then 72%, then 60% of the screen's resolution. It goes one step down when the median of the last 30 frames is slower than about 43 frames a second, and one step back up when frames run near 60 a second again, at most every 4 seconds. If a step up makes frames slow again within 3 seconds, it waits 30 seconds before trying again, and twice as long after each further failure, up to 5 minutes, so it does not flicker between two steps. Dots (bodies, stars, belts) keep their size on screen at every step.
 
-Pauses longer than a quarter of a second are not counted: browsers draw a window that is behind others only about once a second, which says nothing about how fast the app can draw. Add `?fullres` to the address to keep full resolution.
+Pauses longer than a quarter of a second are not counted: browsers draw a window that is behind others only about once a second, which says nothing about how fast the app can draw. Add `?fullres` or `#fullres` to the address to keep full resolution.
 
 ### Performance readout
 
-Add `?perf` to the address (for example `…/Solar-System-Explorer/?perf`) to show a small panel at the top centre of the screen. Updated four times a second, it shows:
+Add `?perf` or `#perf` to the address (for example `…/Solar-System-Explorer/#perf`) to show a small panel at the top centre of the screen. Updated four times a second, it shows:
 
 - the frame rate and the frame time (the median and 95th percentile of the last 120 frames);
 - the app's own time per frame: its JavaScript work, and the time spent handing the drawing to the graphics card;
