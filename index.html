@@ -120,7 +120,7 @@ output{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hint{font-size:13px;color:var(--mute);margin:14px 0 0}
 .src{font-size:13px;color:#6f7a90;margin:8px 0 0}
-#focus{top:16px;right:16px;width:284px;padding:16px 18px}
+#focus{top:16px;right:16px;width:var(--camera-card-width);padding:16px 18px}
 #focus .nm{display:flex;align-items:center;gap:10px}
 #focus .nm i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);flex:none}
 #focus h3{margin:0;font-size:22px;font-weight:600;line-height:1.05;color:var(--ink)}
@@ -129,10 +129,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 #focus .estc{color:var(--warn);font-size:12px;line-height:1.35;margin:-6px 0 10px}
 dl{margin:0;display:grid;grid-template-columns:auto auto;gap:6px 12px;font-size:14px}
 dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#camRow{margin-top:10px}#camRow[hidden]{display:none}#camRow>span{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
+#camMode{display:flex}#camMode button{flex:1 1 auto;padding:0 8px;font-size:13px;white-space:nowrap}
 #holdRow{display:flex;align-items:center;gap:10px;margin-top:12px}   /* the switch always beside the button: on a narrow card their text wraps instead */
 #hold{flex:1 1 auto;width:auto;white-space:normal;line-height:1.2;padding:4px 10px}
-#aimSw{flex:0 1 auto;gap:8px;font-size:13px;line-height:1.2;color:var(--mute)}
-#aimSw[hidden]{display:none}
 .lbl.sky{background:rgba(3,5,10,.35);color:#b9c6e4;font-size:13px;font-weight:400;padding:3px 8px 3px 6px}
 .lbl.sky::before{width:6px;height:6px;border-radius:1px;transform:rotate(45deg);background:#8fb0ff}
 .lbl.sky[data-k=star]::before{border-radius:50%;background:#fff1cf;transform:none}
@@ -146,17 +146,17 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 .tlrow output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.tlrow.all{border-bottom:1px solid var(--line);margin-bottom:4px;font-weight:600}.tlrow.all output{color:var(--ink)}
 .conopts .seg{margin:4px 0}
 .lbl.sky.on{background:rgba(20,28,46,.9);outline:1px solid #8fb0ff}
-#sky{top:16px;right:16px;width:284px;padding:16px 18px;display:none}
+#sky{top:16px;right:16px;width:var(--camera-card-width);padding:16px 18px;display:none}
 #sky .nm{display:flex;align-items:center;gap:10px}
 #sky .nm i{width:12px;height:12px;border-radius:2px;transform:rotate(45deg);background:#8fb0ff;flex:none}
 #sky h3{margin:0;font-size:22px;font-weight:600;line-height:1.05;color:var(--ink);flex:1}
 #sky .x,.hbtns .ib{width:36px;height:36px;min-width:36px;min-height:36px;padding:0}
 #sky .kind{color:var(--mute);font-size:13px;margin:4px 0 10px}
-#sky .lk{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#sky .lk{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px}
 #sky .lk a{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;color:var(--accent);text-decoration:none;font-size:13px;white-space:nowrap}
 #sky .lk a:hover,#sky .lk a:focus-visible{background:var(--hi);border-color:var(--accent)}
 #sky .cr{grid-column:1/-1;color:var(--mute);font-size:12px;text-align:left;margin-top:2px}
-#focus .lk{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#focus .lk{grid-column:1/-1;text-align:left;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px}
 #focus .lk a{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;color:var(--accent);text-decoration:none;font-size:13px;white-space:nowrap}
 #focus .lk a:hover,#focus .lk a:focus-visible{background:var(--hi);border-color:var(--accent)}
 #focus dd a.src{color:var(--accent);text-decoration:none;font-size:12px}#focus dd a.src:hover,#focus dd a.src:focus-visible{text-decoration:underline}
@@ -209,7 +209,7 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #splash button{font:inherit;color:var(--ink);background:var(--hi);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
 #splash button:hover{border-color:var(--accent)}
 #splash a{color:var(--accent)}
-@media(min-width:681px){#panel h1{white-space:nowrap;min-width:0;overflow:hidden;flex:1 1 auto}#panel header{gap:4px;padding-right:8px;min-height:60px}body:not(.mobile-ui) #panel.min #pbody>:not(#find){display:none}body:not(.mobile-ui) #panel.min{max-height:none}}
+@media(min-width:761px){#panel h1{white-space:nowrap;min-width:0;overflow:hidden;flex:1 1 auto}#panel header{gap:4px;padding-right:8px;min-height:60px}body:not(.mobile-ui) #panel.min #pbody>:not(#find){display:none}body:not(.mobile-ui) #panel.min{max-height:none}}
 /* Wide screens have room for the sidebar to extend to the bottom beside the time bar. */
 @media(min-width:1280px){#panel{max-height:calc(100% - 32px)}}
 /* camera position: bottom right on wide screens, as wide as the object card (#focus) and as tall as the time bar (docs/interface.md#the-camera-position-card) */
@@ -444,7 +444,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
   <dt class="more">Orbital period</dt><dd class="more" id="fPer">—</dd>
   <dd class="lk" id="fLinks"></dd>
  </dl>
- <div id="holdRow"><button class="btn" id="hold">Hold this one still</button><label class="sw" id="aimSw" hidden><input type="checkbox" id="aimBody"> <span id="aimLbl">Aim at the body</span></label></div>
+ <div id="holdRow"><button class="btn" id="hold">Hold this one still</button></div>
+ <div id="camRow" hidden><span id="camLbl">Camera</span><div class="seg" id="camMode" role="group" aria-labelledby="camLbl"></div></div>
 </section>
 <section id="cat" role="dialog" aria-modal="true" aria-labelledby="catTitle">
  <header id="catHead"><h2 id="catTitle"><svg aria-hidden="true"><use href="#catalogue-book"/></svg>Catalogue Menu</h2><input id="catFind" type="search" placeholder="Filter by name…" aria-label="Filter the catalogue by name" autocomplete="off"><span class="hint">Double-click an object to fly to it</span><button class="btn ib" id="catClose" title="Close (Esc)" aria-label="Close the catalogue">✕</button></header>
@@ -533,7 +534,7 @@ const MOONS=[["Io","jupiter",421800,0.004,49.1,330.9,0.0,0.0,1.762732,268.1,64.5
 {
 window.__boot&&__boot.status('Building the solar system…');
 const $=id=>document.getElementById(id);
-const mobileView=matchMedia('(max-width:680px), (max-width:960px) and (max-height:540px), (hover:none) and (pointer:coarse) and (max-width:1024px)');
+const mobileView=matchMedia('(max-width:760px), (max-width:960px) and (max-height:540px), (hover:none) and (pointer:coarse) and (max-width:1024px)');
 if(typeof THREE==='undefined'){window.__boot&&__boot.fail('Part of the app could not be downloaded.','three.js (the 3D library) did not load');throw new Error('THREE missing')}
 const AU=149.5978707,KM=1e-6,DEG=Math.PI/180,TAU=Math.PI*2,CKMS=299792.458,OBL=23.4392911*DEG,J2000=2451545;
 /* Standish & Williams's Keplerian elements for the planets (JPL SSD), J2000 ecliptic: a (AU), e, I, L, long. peri., long. node (deg), then their rates per century.
@@ -1715,8 +1716,9 @@ function updOrbits(jd,now){const sun=byId.sun;
 const cam={theta:.7,phi:1.05,dist:1,distT:1,roll:0};   // roll: turn of the view about the line of sight (Shift + drag)
 const MAX_ZOOM_DISTANCE=250000*AU;   // far enough out to see the whole Oort cloud (100,000 AU across its radius)
 const fitDist=au=>au*AU/Math.tan(25*DEG)*1.25/(mobileView.matches?Math.min(1,innerWidth/innerHeight):1);
-const minD=()=>{const o=byId[S.focus];return Math.max((dispR(o)+(o.camOff||0))*1.3,2e-6)};
-const clampD=()=>{cam.distT=Math.min(MAX_ZOOM_DISTANCE,Math.max(minD(),cam.distT))};
+const minD=()=>{const o=byId[S.focus];if(cam.orbit)return dispR(o)*1.02;return Math.max((dispR(o)+(o.camOff||0))*1.3,2e-6)};
+const maxD=()=>cam.orbit?dispR(byId[S.focus])*O_MAXR:MAX_ZOOM_DISTANCE;
+const clampD=()=>{cam.distT=Math.min(maxD(),Math.max(minD(),cam.distT))};
 cam.distT=fitDist(S.center==='sun'?1.9:3);
 clampD();
 cam.dist=cam.distT;
@@ -1726,7 +1728,8 @@ canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)re
  if(ptrs.size===1&&e.shiftKey){const r=canvas.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,a=Math.atan2(e.clientY-cy,e.clientX-cx)-Math.atan2(p.y-cy,p.x-cx);   // Shift: twist the view about its centre
   moved+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);cam.roll=Math.atan2(Math.sin(cam.roll+a),Math.cos(cam.roll+a));wake()}
  else if(ptrs.size===1){   // plain drag, in the tilted view's own directions
-  const mx=e.clientX-p.x,my=e.clientY-p.y,cr=Math.cos(cam.roll),sr=Math.sin(cam.roll),dx=mx*cr+my*sr,dy=my*cr-mx*sr;moved+=Math.abs(mx)+Math.abs(my);cam.theta-=dx*.005;cam.phi=Math.min(Math.PI-.02,Math.max(.02,cam.phi-dy*.005))}
+  const mx=e.clientX-p.x,my=e.clientY-p.y,cr=Math.cos(cam.roll),sr=Math.sin(cam.roll),dx=mx*cr+my*sr,dy=my*cr-mx*sr;moved+=Math.abs(mx)+Math.abs(my);if(cam.orbit){cam.orbit.yaw+=dx*.003;cam.orbit.pitch=Math.max(-1.2,Math.min(2.6,cam.orbit.pitch+dy*.003))}   // orbit mode: look around
+  else{cam.theta-=dx*.005;cam.phi=Math.min(Math.PI-.02,Math.max(.02,cam.phi-dy*.005))}}
  p.x=e.clientX;p.y=e.clientY;
  if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){cam.distT*=pinch/d;clampD()}pinch=d;moved=99}});
 const up=e=>{if(ptrs.size===1&&downAt&&moved<6)pick(e.clientX,e.clientY);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;if(!ptrs.size)canvas.classList.remove('drag')};
@@ -1758,10 +1761,39 @@ const curSel=()=>S.sky?{k:'sky',id:S.sky}:{k:'body',id:S.focus};
 function pushSel(k,id){if(goingBack)return;const c=curSel();if(c.k===k&&c.id===id)return;HIST.push(c);if(HIST.length>50)HIST.shift()}
 function goBack(){while(HIST.length){const h=HIST.pop(),c=curSel();if(h.k===c.k&&h.id===c.id)continue;
   goingBack=true;try{if(h.k==='sky'&&skyById[h.id]){selectSky(h.id);turnTo(skyById[h.id])}else if(h.k==='body'&&byId[h.id])setFocus(h.id,true);else continue}finally{goingBack=false}return}}
-function setFocus(id,fly){pushSel('body',id);clearSky();const o=byId[id];if(!vis(o))reveal(o);
+// Orbit mode: the camera is in an equatorial orbit of the selected object, with the object below it, filling the lower part of the view.
+// Fixed: the camera keeps still against the stars and the object turns beneath it. Geostationary: the camera turns with the object, which looks still.
+// cam.orbit={mode,lon,yaw,pitch}: lon, the camera's longitude in the object's frame (spin axis y); yaw and pitch, where it looks:
+// yaw 0 is east, along the orbit, positive towards north; pitch, above the horizon. cam.dist is then from the object's centre.
+const _oq=new THREE.Quaternion(),_oq2=new THREE.Quaternion(),_ov=new THREE.Vector3(),_ob=new THREE.Vector3(),_oY=new THREE.Vector3(0,1,0),
+ _oP=new THREE.Vector3(),_oT=new THREE.Vector3(),_oN=new THREE.Vector3(),_oL=new THREE.Vector3();
+const canOrbit=o=>!!(o&&o.major&&o.tg&&o.mesh&&(o.pm||o.rot)),O_PITCH=50/4*DEG;   // a quarter of the view's height: the horizon a quarter of the way up
+// highest orbit: where the object's centre, looking as set, would come up to the bottom of the view (4.6 radii from the centre): above it the whole object shows
+const O_MAXR=1/Math.cos(Math.PI/2-50/2*DEG+O_PITCH);
+function orbitQ(o,mode,jd){_oq.copy(o.tg.quaternion);if(mode==='geo')_oq.multiply(_oq2.setFromAxisAngle(_oY,o.pm?pmAngle(o,jd):((jd*24/o.rot)%1)*TAU));return _oq}
+function orbitAim(o,w){const v=_ov.copy(w).applyQuaternion(orbitQ(o,cam.orbit.mode,S.jd).invert());cam.orbit.lon=Math.atan2(v.x,v.z)}   // w: from the centre to the camera
+function setOrbit(mode,fly){const o=byId[S.focus];if(mode&&!canOrbit(o))mode='';
+ if(!mode){if(cam.orbit){cam.orbit=null;camera.up.set(0,1,0);cam.roll=0;   // the roll resets, as with Esc
+   const p=camera.position,d=p.length();   // back to the usual camera, from where it is now
+   cam.theta=Math.atan2(p.x,p.z);cam.phi=Math.min(Math.PI-.02,Math.max(.02,Math.acos(p.y/d)));cam.dist=cam.distT=d;turn=null;if(fly){cam.distT=flyDist(o);clampD()}}}
+ else{const w=_ob.set(o.d[0]-fv[0],o.d[1]-fv[1],o.d[2]-fv[2]).negate().add(camera.position);   // from the object's centre to the camera
+  const was=cam.orbit;cam.orbit={mode,lon:0,yaw:was?was.yaw:0,pitch:was?was.pitch:O_PITCH};orbitAim(o,w);turn=null;
+  if(!was){cam.roll=0;cam.dist=w.length();cam.distT=Math.min(cam.dist,dispR(o)*1.25)}}   // drop to an orbit a quarter of the radius up, unless already lower
+ syncCam();wake()}
+// the object card's Camera buttons: where the camera aims (a pair's barycentre or the object itself) or an orbit mode
+let _camKey='';
+function syncCam(){const f=byId[S.focus],ab=hasBary(f),co=canOrbit(f),row=$('camRow'),sel=$('camMode');row.hidden=!(ab||co);if(row.hidden)return;
+ const bn=f.name+'–'+(f.binary?f.binary.moons.map(x=>x[0].name).join('–'):'Moon'),opts=[];
+ if(ab)opts.push(['bary','Bary','The camera aims at the '+bn+' barycentre, which '+f.name+' circles']);
+ opts.push(['body',f.name,'The camera aims at '+f.name+' itself']);
+ if(co)opts.push(['fixed','Fixed','The camera orbits over the equator, '+f.name+' below it, and keeps still against the stars: '+f.name+' turns beneath it. Drag to look around'],
+  ['geo','Geo','The camera orbits over the equator, '+f.name+' below it, above the same spot, turning with it: '+f.name+' looks still. Drag to look around']);
+ const key=f.id+opts.length;if(key!==_camKey){_camKey=key;sel.innerHTML=opts.map(([v,t,d])=>`<button type="button" data-v="${v}" title="${d}" aria-label="${d}" aria-pressed="false">${t}</button>`).join('')}
+ const v=cam.orbit?cam.orbit.mode:ab&&!AIM.has(f.id)?'bary':'body';sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+function setFocus(id,fly){if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(!vis(o))reveal(o);
  if(id!==S.focus||fT<1){fFrom=S.focus;S.focus=id;fT=matchMedia('(prefers-reduced-motion: reduce)').matches?1:0}
  if(fly){cam.distT=flyDist(o);clampD()}renderUI()}
-function setCenter(id){pushSel('body',id);clearSky();const o=byId[id];if(o.grp!=='core'&&!(o.cat==='moon'?MG.has(o.grp):S.cat[o.grp]))reveal(o);S.center=id;if(S.focus!==id){fFrom=S.focus=id;fT=1}if(mobileView.matches)setMobilePanel('');syncTrails(true);renderUI();save()}
+function setCenter(id){if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(o.grp!=='core'&&!(o.cat==='moon'?MG.has(o.grp):S.cat[o.grp]))reveal(o);S.center=id;if(S.focus!==id){fFrom=S.focus=id;fT=1}if(mobileView.matches)setMobilePanel('');syncTrails(true);renderUI();save()}
 function reveal(o){if(o.cat==='moon'){MG.add(o.grp);if(!parOn(o.par))S.cat[o.par.grp]=true}else if(o.grp!=='core')S.cat[o.grp]=true;applyVis();buildMoonUI()}
 
 /* ---------- labels (pooled) ---------- */
@@ -2114,7 +2146,7 @@ const SRC={"pluto":{"r":["JPL Horizons record (999)","https://ssd.jpl.nasa.gov/a
 const DOCS='https://github.com/kauemelo01/Solar-System-Explorer/blob/HEAD/docs/catalogue/';
 function linksHTML(id){const l=LINKS[id];if(!l)return'';const[pg,ref,nasa]=l,a=(h,t,ti)=>`<a href="${h}" target="_blank" rel="noopener" title="${ti}">${t}</a>`;let h=a(DOCS+pg+'.md#'+id,'Details','Catalogue entry and sources');if(RINGSYS[id]||id==='saturn')h+=a(DOCS+'rings.md#'+id,'Rings','Ring system: sizes and sources');
  if(typeof ref==='string')h+=a('https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr='+ref.slice(1),'JPL SBDB','JPL Small-Body Database record');
- else if(ref)h+=a("https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27"+ref+"%27&OBJ_DATA=YES&MAKE_EPHEM=NO",'JPL','JPL Horizons object record');
+ else if(ref)h+=a("https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27"+ref+"%27&OBJ_DATA=YES&MAKE_EPHEM=NO",'JPL Horizons','JPL Horizons object record');
  if(nasa)h+=a('https://science.nasa.gov/'+nasa,'NASA','NASA Science page');return h}
 // radius with enough digits for small bodies (1998 KY26 is 5.5 m)
 const fmtR=R=>R<0.1?R.toFixed(4):R<10?R.toFixed(R<1?2:1):Math.round(R).toLocaleString('en-US');
@@ -2132,8 +2164,7 @@ function renderUI(){
  const f=byId[S.focus];$('fDot').style.setProperty('--c',f.color);$('fName').textContent=f.name;$('fKind').textContent=f.kind;$('fSurf').textContent=surfNote(f);$('fSurf').hidden=!S.realTex;
  $('fDl').textContent='From '+byId[S.center].name;$('fRad').innerHTML=(f.est?'≈ ':'')+fmtR(f.R)+' km'+(f.est?' (est.)'+estLink(f):srcLink(f.id,'r'));rotRow(f);$('fPer').innerHTML=fmtP(f)+srcLink(f.id,'o');if(_lkId!==f.id){_lkId=f.id;$('fLinks').innerHTML=linksHTML(f.id)}
  const can=f.id!==S.center;$('hold').style.display=can?'block':'none';$('hold').textContent='Hold '+f.name+' still';
-  const ab=hasBary(f);$('aimSw').hidden=!ab;if(ab){$('aimBody').checked=AIM.has(f.id);$('aimLbl').textContent='Aim at '+f.name;
-   $('aimSw').title='On: the camera aims at '+f.name+' itself. Off: at the '+f.name+'–'+(f.binary?f.binary.moons.map(x=>x[0].name).join('–'):'Moon')+' barycentre, which '+f.name+' circles.'}
+ syncCam();
  $('speedOut').textContent=(S.dir<0?'−':'')+SPEEDS[S.speed][0];$('speed').value=S.speed;
  $('rev').setAttribute('aria-pressed',S.dir<0);$('playIco').innerHTML=S.playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5l12 7-12 7z"/>';
  $('play').setAttribute('aria-label',S.playing?'Pause':'Play');
@@ -2154,10 +2185,15 @@ function camPos(){const f=byId[S.focus].d,x=fv[0]+camera.position.x-f[0],y=fv[1]
 // m below 1 km; then km, Mm (10^3 km) and Gm (10^6 km) in steps of 1,000; AU from 1 AU; two decimals except for metres
 const fmtCam=u=>{const km=u*1e6,f=(v,un)=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+un;
  return km<1?Math.round(km*1000)+' m':km<1e3?f(km,'km'):km<1e6?f(km/1e3,'Mm'):u<AU?f(km/1e6,'Gm'):f(u/AU,'AU')};
+// the view's actual roll: the turn of the camera's up from the level up (ecliptic north up the screen) for the same line of sight, positive clockwise
+const _rF=new THREE.Vector3(),_rU=new THREE.Vector3(),_rB=new THREE.Vector3(),_r0=new THREE.Vector3();
+function camRoll(){const q=camera.quaternion;_rF.set(0,0,-1).applyQuaternion(q);_rU.set(0,1,0).applyQuaternion(q);_rB.set(0,0,1).applyQuaternion(q);
+ _r0.set(0,1,0).addScaledVector(_rF,-_rF.y);if(_r0.lengthSq()<1e-12)return cam.roll;_r0.normalize();   // looking straight along the ecliptic pole: no level, keep the set roll
+ return Math.atan2(_r0.clone().cross(_rU).dot(_rB),_r0.dot(_rU))}
 function renderCam(){const el=$('campos');if(!el||!el.getClientRects().length)return;const c=camPos();
  if(!mobileView.matches){const tb=$('timebar').getBoundingClientRect().height;if(tb&&el.style.height!==tb+'px')el.style.height=tb+'px'}
  $('cpFrom').textContent='From '+byId[S.focus].name;cpShow('cpDist',fmtCam(c.u));
- const sg=v=>{v=Math.abs(v)<.05?0:v;return(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'°'};cpShow('cpL',sg(c.e));cpShow('cpGl',sg(Math.round(c.l*10)/10===-180?180:c.l));const ro=((cam.roll/DEG)%360+540)%360-180;cpShow('cpRoll',sg(Math.round(ro*10)/10===-180?180:ro))}
+ const sg=v=>{v=Math.abs(v)<.05?0:v;return(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'°'};cpShow('cpL',sg(c.e));cpShow('cpGl',sg(Math.round(c.l*10)/10===-180?180:c.l));const ro=((camRoll()/DEG)%360+540)%360-180;cpShow('cpRoll',sg(Math.round(ro*10)/10===-180?180:ro))}
 // The camera card's values can be typed over: Enter (or leaving the value) applies, Esc cancels. Latitude (the card's: the camera's height above
 // the ecliptic through the body held still, over the distance) and longitude (along the ecliptic, 0° towards the galactic centre) work like
 // latitude and longitude on a globe. Distance: the camera moves straight towards or away from the selected object, as when zooming. Latitude:
@@ -2172,7 +2208,7 @@ function cpNum(t){const m=t.replace(/[\s,]/g,'').replace(/[−–]/g,'-').match(
 function cpApply(el){const t=el.textContent.trim();if(t===cpOld[el.id])return true;
  const n=cpNum(t),c=camPos(),o=byId[S.focus],f=o.d;
  if(el.id==='cpRoll'){if(!n||(n.u&&n.u!=='°')){cpMsg('Type an angle in degrees');return false}if(n.v<-180||n.v>180){cpMsg('Roll: −180° to +180°');return false}
-  cam.roll=n.v*DEG;cpOld[el.id]=t;cpMsg('');wake();return true}   // roll: turn of the view about its centre, positive clockwise
+  cam.roll=n.v*DEG-(cam.orbit?camRoll()-cam.roll:0);cpOld[el.id]=t;cpMsg('');wake();return true}   // roll: turn of the view about its centre, positive clockwise
  let r=c.u,z=c.z,lon=c.l;
  if(el.id==='cpDist'){if(!n||n.u==='°'){cpMsg('Type a distance, in m, km, Mm, Gm or AU');return false}
   const u=n.u?CP_UNIT[n.u]?n.u:CP_UNIT_LC[n.u.toLowerCase()]:(cpOld.cpDist||'').split(' ').pop();if(!CP_UNIT[u]){cpMsg('Units: m, km, Mm, Gm or AU');return false}
@@ -2182,6 +2218,9 @@ function cpApply(el){const t=el.textContent.trim();if(t===cpOld[el.id])return tr
    if(Math.abs(z)>1){const lim=Math.asin(Math.max(-1,Math.min(1,(f[1]+(f[1]>0?r:-r))/r)))/DEG;cpMsg('At this distance it can only read '+(lim>=0?'+':'−')+Math.abs(lim).toFixed(1)+'°');return false}}
   else{if(n.v<-180||n.v>180){cpMsg('Longitude: −180° to +180°');return false}lon=n.v}}
  const la=CP_LGC+lon*DEG,cz=Math.sqrt(Math.max(0,1-z*z)),u=[cz*Math.cos(la),z,-cz*Math.sin(la)];   // scene axes: x, ecliptic north up, −y
+ if(cam.orbit&&el.id!=='cpDist'){cpMsg('In orbit mode, drag to look around');return false}
+ if(cam.orbit){if(r>maxD()){cpMsg('In orbit mode: at most '+fmtCam(maxD())+' from the centre');return false}if(r<minD()){cpMsg('Too close: the camera stays outside '+o.name);return false}   // orbit mode: around the centre
+  orbitAim(o,_ob.set(u[0],u[1],u[2]));cam.dist=cam.distT=r;cpOld[el.id]=t;cpMsg('');wake();return true}
  const T=camPt(o,S.jd,_cpT),w=[f[0]+r*u[0]-T[0],f[1]+r*u[1]-T[1],f[2]+r*u[2]-T[2]],d=Math.hypot(...w);   // T: where the camera aims
  if(d>MAX_ZOOM_DISTANCE){cpMsg('At most 250,000 AU away');return false}
  if(d<minD()){cpMsg('Too close: the camera stays outside '+o.name);return false}
@@ -2385,7 +2424,9 @@ for(const input of outlineInputs)input.onchange=()=>{S.ol[input.dataset.ol]=inpu
 $('olRule').href=DOCS_SRC+'sources.md#orbit-outlines';
 $('fitIn').onclick=()=>{cam.distT=fitDist(1.9);clampD();if(mobileView.matches)setMobilePanel('')};$('fitAll').onclick=()=>{cam.distT=fitDist(S.cat.dwarf||S.cat.candidate||S.cat.kuiper?55:36);clampD();if(mobileView.matches)setMobilePanel('')};
 $('hold').onclick=()=>setCenter(S.focus);
-$('aimBody').onchange=e=>{const id=S.focus;if(e.target.checked)AIM.add(id);else AIM.delete(id);wake()};
+$('camMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v,o=byId[S.focus];
+ if(v==='fixed'||v==='geo')setOrbit(v);
+ else{if(hasBary(o)){if(v==='body')AIM.add(o.id);else AIM.delete(o.id)}if(cam.orbit)setOrbit('',true);else syncCam();wake()}};
 $('speed').oninput=e=>{S.speed=+e.target.value;renderUI();syncTrails();save()};
 $('play').onclick=()=>{S.playing=!S.playing;renderUI()};
 $('rev').onclick=()=>{S.dir=-S.dir;renderUI()};
@@ -2589,7 +2630,15 @@ function frame(now){
  }
  // camera
  clampD();const kk=1-Math.exp(-dt*7);cam.dist=Math.exp(Math.log(cam.dist)+(Math.log(cam.distT)-Math.log(cam.dist))*kk);
- turnStep(dt);const sp=Math.sin(cam.phi);camera.position.set(cam.dist*sp*Math.sin(cam.theta),cam.dist*Math.cos(cam.phi),cam.dist*sp*Math.cos(cam.theta));camera.lookAt(0,0,0);if(cam.roll)camera.rotateZ(cam.roll);
+ turnStep(dt);const oo=cam.orbit&&byId[S.focus];
+ if(oo){const Q=orbitQ(oo,cam.orbit.mode,jd),O=cam.orbit,bx=oo.d[0]-fv[0],by=oo.d[1]-fv[1],bz=oo.d[2]-fv[2];   // orbit mode
+  _oP.set(Math.sin(O.lon),0,Math.cos(O.lon)).applyQuaternion(Q);_oT.set(Math.cos(O.lon),0,-Math.sin(O.lon)).applyQuaternion(Q);_oN.copy(_oY).applyQuaternion(Q);   // up from the surface, east, north
+  const dip=Math.acos(Math.min(1,dispR(oo)/cam.dist)),e=Math.max(-1.55,Math.min(1.55,O.pitch-dip)),ce=Math.cos(e),se=Math.sin(e);   // dip: the horizon below level
+  _ov.copy(_oT).multiplyScalar(Math.cos(O.yaw)).addScaledVector(_oN,Math.sin(O.yaw));   // level, towards yaw
+  camera.position.set(bx+cam.dist*_oP.x,by+cam.dist*_oP.y,bz+cam.dist*_oP.z);camera.up.copy(_oP).multiplyScalar(ce).addScaledVector(_ov,-se);
+  _oL.copy(_ov).multiplyScalar(ce).addScaledVector(_oP,se).add(camera.position);camera.lookAt(_oL)}
+ else{const sp=Math.sin(cam.phi);camera.position.set(cam.dist*sp*Math.sin(cam.theta),cam.dist*Math.cos(cam.phi),cam.dist*sp*Math.cos(cam.theta));camera.lookAt(0,0,0)}
+ if(cam.roll)camera.rotateZ(cam.roll);
  camera.updateMatrixWorld();starCam.quaternion.copy(camera.quaternion);
  EYE[0]=camera.position.x+fv[0];EYE[1]=camera.position.y+fv[1];EYE[2]=camera.position.z+fv[2];setEye(trailMat,EYE[0],EYE[1],EYE[2]);   // the camera in the trails' frame
  // level of detail per moon system
