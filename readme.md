@@ -20,6 +20,7 @@ This branch keeps only the files needed to bring this work into the project: it 
   - **Editable in place**: select a value, type, then `Enter`; `Esc` cancels; `↑` `↓` change an angle by 1°. A value the camera can't reach is refused, with the reason on the card.
   - The card is 344 px wide (284 px before), and shows in windows at least 840 px wide (780 px before).
 - **Tilting the view**: `Shift` + drag turns the view about its centre; a plain drag then follows the tilted view; `Esc` straightens it.
+- **Over the poles**: dragging, or `↑` `↓` on the card's latitude, no longer stops at ±90°: the camera goes over the pole and down the far side, with the longitude moved by 180° and the view turned 180°.
 - **Object card**:
   - **Camera** buttons replace the *Aim at …* switch: **Bary** or the body's name choose where the camera aims; **Fixed** and **Geo** are orbit modes, in which the camera is in an equatorial orbit of the object, with the object below it. In Fixed it keeps still against the stars; in Geo it turns with the object.
   - The **JPL** link is now **JPL Horizons**.
@@ -60,6 +61,7 @@ This branch keeps only the files needed to bring this work into the project: it 
 5. Open the app and check these by hand:
    - **Camera position card:** edit each value; `↑` `↓` on an angle.
    - **Tilting:** `Shift` + drag, then `Esc`.
+   - **Over the poles:** drag up past +90°, then hold `↑` on the card's latitude past ±90°; the longitude moves by 180° and the view turns over.
    - **Camera buttons:** Bary, the body's name, Fixed and Geo, on the Earth and on Jupiter.
    - **Focused view:** turn it on, select another object with trails on, then turn it off.
    - **Layout:** a window narrower than 760 px shows the phone layout.

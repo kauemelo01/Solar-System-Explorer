@@ -34,7 +34,7 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 
 | Action | How |
 |---|---|
-| Rotate / zoom | Drag to rotate. Scroll or pinch to zoom. The maximum distance is 250,000 AU, far enough to see the whole Oort cloud. |
+| Rotate / zoom | Drag to rotate. Dragging past a pole carries the camera over it and down the far side, with the view turned 180° (the card's **Roll**) so the picture moves on smoothly. Scroll or pinch to zoom. The maximum distance is 250,000 AU, far enough to see the whole Oort cloud. |
 | Tilt the view | `Shift` + drag turns the view about its centre, following the pointer like a dial (the card's **Roll**). A plain drag then follows the tilted view. `Esc` straightens it. |
 | Fly to an object | Select its name in the scene or in **Find** (`/`). In the **Catalogue Menu**, tap its entry on a phone or double-click it on desktop. |
 | Browse every object | Press `C` or select the book icon next to **Fullscreen** on desktop or next to **Find an object** on a phone. [Catalogue Menu](#catalogue-menu) |
@@ -165,10 +165,10 @@ On desktop screens at least 840 px wide and 540 px high, a small card at the bot
 Select a value, type, then press `Enter` or select elsewhere to apply it; `Esc` cancels. The shortcut keys are off while you type.
 
 - **Distance:** in m, km, Mm, Gm or AU (`0.5 AU`, `38,000 km`); without a unit, the one shown. The camera moves straight towards or away from the selected object, as when zooming.
-- **Ecliptic latitude:** the distance and longitude stay. ±90° puts the camera just short of the pole, as when dragging.
+- **Ecliptic latitude:** the distance and longitude stay. ±90° puts the camera just short of the pole.
 - **Galactic longitude:** the distance and latitude stay.
 - **Roll:** turns the view.
-- `↑` and `↓` change a latitude, longitude or roll by 1° at once; the latitude stops at ±90°, the longitude and roll wrap at ±180°.
+- `↑` and `↓` change a latitude, longitude or roll by 1° at once; past ±90° the latitude goes over the pole and down the far side, as when dragging (the longitude moves by 180° and the view turns 180°); the longitude and roll wrap at ±180°.
 - A value the camera can't reach is refused, and the card says why in its label row for six seconds, for example *Latitude: −90° to +90°* or *Too close: the camera stays outside Earth*. When the selected object is far above or below the ecliptic through the body held still, some latitudes can't be reached at a short distance, and the card says which value it can show.
 
 On phones, these readouts are at the bottom of the selected body's details panel. They update several times a second while the view moves.

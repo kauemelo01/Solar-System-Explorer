@@ -1738,7 +1738,9 @@ canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)re
   moved+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);cam.roll=Math.atan2(Math.sin(cam.roll+a),Math.cos(cam.roll+a));wake()}
  else if(ptrs.size===1){   // plain drag, in the tilted view's own directions
   const mx=e.clientX-p.x,my=e.clientY-p.y,cr=Math.cos(cam.roll),sr=Math.sin(cam.roll),dx=mx*cr+my*sr,dy=my*cr-mx*sr;moved+=Math.abs(mx)+Math.abs(my);if(cam.orbit){cam.orbit.yaw+=dx*.003;cam.orbit.pitch=Math.max(-1.2,Math.min(2.6,cam.orbit.pitch+dy*.003))}   // orbit mode: look around
-  else{cam.theta-=dx*.005;cam.phi=Math.min(Math.PI-.02,Math.max(.02,cam.phi-dy*.005))}}
+  else{cam.theta-=dx*.005;let ph=cam.phi-dy*.005;   // over a pole: carry on down the far side, turned 180° so the drag stays continuous
+   if(ph<1e-3||ph>Math.PI-1e-3){ph=ph<1e-3?Math.max(1e-3,-ph):Math.min(Math.PI-1e-3,2*Math.PI-ph);cam.theta+=Math.PI;cam.roll=Math.atan2(-Math.sin(cam.roll),-Math.cos(cam.roll))}
+   cam.phi=ph}}
  p.x=e.clientX;p.y=e.clientY;
  if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){cam.distT*=pinch/d;clampD()}pinch=d;moved=99}});
 const up=e=>{if(ptrs.size===1&&downAt&&moved<6)pick(e.clientX,e.clientY);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;if(!ptrs.size)canvas.classList.remove('drag')};
@@ -2220,7 +2222,7 @@ function cpMsg(t){clearTimeout(cpMsgT);const m=$('cpMsg');m.textContent=t;m.titl
 const CP_UNIT={m:KM/1000,km:KM,Mm:KM*1e3,Gm:KM*1e6,AU:AU},CP_UNIT_LC={m:'m',km:'km',mm:'Mm',gm:'Gm',au:'AU'};
 function cpNum(t){const m=t.replace(/[\s,]/g,'').replace(/[−–]/g,'-').match(/^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(°|[a-z]+)?$/i);return m?{v:+m[1],u:m[2]||''}:null}
 // apply the value typed in el; true if the camera moved (or nothing changed), false with a message if the value is refused
-function cpApply(el){const t=el.textContent.trim();if(t===cpOld[el.id])return true;
+function cpApply(el,over){const t=el.textContent.trim();if(t===cpOld[el.id])return true;   // over: the ↑/↓ step went over a pole
  const n=cpNum(t),c=camPos(),o=byId[aimId()],f=o.d;
  if(el.id==='cpRoll'){if(!n||(n.u&&n.u!=='°')){cpMsg('Type an angle in degrees');return false}if(n.v<-180||n.v>180){cpMsg('Roll: −180° to +180°');return false}
   cam.roll=n.v*DEG-(cam.orbit?camRoll()-cam.roll:0);cpOld[el.id]=t;cpMsg('');wake();return true}   // roll: turn of the view about its centre, positive clockwise
@@ -2229,9 +2231,10 @@ function cpApply(el){const t=el.textContent.trim();if(t===cpOld[el.id])return tr
   const u=n.u?CP_UNIT[n.u]?n.u:CP_UNIT_LC[n.u.toLowerCase()]:(cpOld.cpDist||'').split(' ').pop();if(!CP_UNIT[u]){cpMsg('Units: m, km, Mm, Gm or AU');return false}
   r=n.v*CP_UNIT[u];if(!(r>0)){cpMsg('The distance must be above 0');return false}}
  else{if(!n||(n.u&&n.u!=='°')){cpMsg('Type an angle in degrees');return false}
-  if(el.id==='cpL'){if(n.v<-90||n.v>90){cpMsg('Latitude: −90° to +90°');return false}z=(r*Math.sin(n.v*DEG)-f[1])/r;
+  if(el.id==='cpL'){if(n.v<-90||n.v>90){cpMsg('Latitude: −90° to +90°');return false}if(over)lon+=180;z=(r*Math.sin(n.v*DEG)-f[1])/r;
    if(Math.abs(z)>1){const lim=Math.asin(Math.max(-1,Math.min(1,(f[1]+(f[1]>0?r:-r))/r)))/DEG;cpMsg('At this distance it can only read '+(lim>=0?'+':'−')+Math.abs(lim).toFixed(1)+'°');return false}}
   else{if(n.v<-180||n.v>180){cpMsg('Longitude: −180° to +180°');return false}lon=n.v}}
+ z=Math.max(-.9999995,Math.min(.9999995,z));   // just short of the pole (1e-3 rad), so the longitude is kept
  const la=CP_LGC+lon*DEG,cz=Math.sqrt(Math.max(0,1-z*z)),u=[cz*Math.cos(la),z,-cz*Math.sin(la)];   // scene axes: x, ecliptic north up, −y
  if(cam.orbit&&el.id!=='cpDist'){cpMsg('In orbit mode, drag to look around');return false}
  if(cam.orbit){if(r>maxD()){cpMsg('In orbit mode: at most '+fmtCam(maxD())+' from the centre');return false}if(r<minD()){cpMsg('Too close: the camera stays outside '+o.name);return false}   // orbit mode: around the centre
@@ -2239,13 +2242,15 @@ function cpApply(el){const t=el.textContent.trim();if(t===cpOld[el.id])return tr
  const T=camPt(o,S.jd,_cpT),w=[f[0]+r*u[0]-T[0],f[1]+r*u[1]-T[1],f[2]+r*u[2]-T[2]],d=Math.hypot(...w);   // T: where the camera aims
  if(d>MAX_ZOOM_DISTANCE){cpMsg('At most 250,000 AU away');return false}
  if(d<minD()){cpMsg('Too close: the camera stays outside '+o.name);return false}
- let ph=Math.acos(Math.max(-1,Math.min(1,w[1]/d)));const pole=ph<.02||ph>Math.PI-.02;ph=Math.min(Math.PI-.02,Math.max(.02,ph));   // as when dragging
+ let ph=Math.acos(Math.max(-1,Math.min(1,w[1]/d)));const pole=ph<1e-3||ph>Math.PI-1e-3;ph=Math.min(Math.PI-1e-3,Math.max(1e-3,ph));   // as when dragging
+ if(over)cam.roll=Math.atan2(-Math.sin(cam.roll),-Math.cos(cam.roll));   // down the far side: turned 180°, as when dragging over a pole
  fT=1;turn=null;cam.theta=Math.atan2(w[0],w[2]);cam.phi=ph;cam.dist=cam.distT=d;cpOld[el.id]=t;wake();
  cpMsg(pole?'The camera stops just short of the pole':'');return true}
-// ↑ / ↓ while typing a latitude or longitude: one degree up or down, applied at once (latitude stops at ±90°, longitude wraps at ±180°)
+// ↑ / ↓ while typing a latitude, longitude or roll: one degree up or down, applied at once (latitude goes over the pole, to the far side; longitude and roll wrap at ±180°)
 function cpStep(el,dir){let n=cpNum(el.textContent.trim());if(!n||(n.u&&n.u!=='°'))n=cpNum(cpOld[el.id]||'');if(!n)return;
- let v=n.v+dir;if(el.id==='cpL')v=Math.max(-90,Math.min(90,v));else{if(v>180)v-=360;if(v<-180)v+=360}
- v=+v.toFixed(3);el.textContent=(v<0?'−':'+')+Math.abs(v)+'°';if(cpApply(el))cpSelect(el)}
+ if(el.id==='cpL'&&Math.cos(cam.roll)<0)dir=-dir;   // view upside down (as after going over a pole): ↑ moves the camera up the screen, as a drag does
+ let v=n.v+dir,over=false;if(el.id==='cpL'){if(Math.abs(v)>90){v=Math.sign(v)*180-v;over=true}}else{if(v>180)v-=360;if(v<-180)v+=360}
+ v=+v.toFixed(3);el.textContent=(v<0?'−':'+')+Math.abs(v)+'°';if(cpApply(el,over))cpSelect(el)}
 function cpSelect(el){const g=getSelection(),r=document.createRange();r.selectNodeContents(el);g.removeAllRanges();g.addRange(r)}
 for(const id of CP){const el=$(id);
  try{el.contentEditable='plaintext-only'}catch(_){el.contentEditable='true'}
