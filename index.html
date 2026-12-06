@@ -292,7 +292,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 #aboutContent nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #aboutContent nav a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none}
 </style>
-<link rel="stylesheet" href="mobile.css?v=compact-time-panel">
+<link rel="stylesheet" href="mobile.css?v=object-button-width">
 </head>
 <body>
 <div id="splash"><div class="box">
@@ -419,7 +419,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <label class="sw"><input type="checkbox" id="lbls" checked> Labels</label>
    <label class="sw"><input type="checkbox" id="rings" checked> Distance rings (AU)</label>
    <div class="grid2"><button class="btn" id="fitIn">Inner planets</button><button class="btn" id="fitAll">Whole system</button></div>
-    <button class="btn mobile-only" id="mFullscreen" type="button">Fullscreen</button>
+    <div class="grid2 mobile-only" id="mViewBtns"><button class="btn" id="mFullscreen" type="button">Fullscreen</button><button class="btn" id="mCoords" type="button" aria-controls="campos">Coordinates</button></div>
   </details>
   <details class="sec" open><summary>Images</summary>
    <label class="sw"><input type="checkbox" id="realTex" checked> Realistic surface textures</label>
@@ -519,6 +519,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 <aside id="campos" class="card" aria-label="Camera position">
  <span id="cpMsg" role="status" aria-live="polite"></span><span id="cpFrom" title="Distance of the camera from the selected object">From the Sun</span><span title="Angle of the camera above or below the plane of the distance rings (the ecliptic): 0° in that plane, where the rings appear as one line">Ecliptic lat.</span><span title="Longitude along the ecliptic of the camera as seen from the selected object, from −180° to +180°: 0° when the camera looks towards the centre of the Milky Way (in Sagittarius)">Galactic lon.</span><span title="Turn of the view about its centre: 0° level (Esc), ±180° upside down, positive clockwise; Shift + drag turns it">Roll</span>
  <b id="cpDist" aria-label="Distance from the selected object" title="Type a distance in m, km, Mm, Gm or AU, then Enter (Esc cancels)">—</b><b id="cpL" aria-label="Ecliptic latitude" title="Type an angle from −90° to +90°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpGl" aria-label="Galactic longitude" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpRoll" aria-label="Roll" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b>
+ <button class="btn ib mDismiss mobile-only" id="cpClose" type="button" aria-label="Close coordinates">×</button>
 </aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -2292,7 +2293,7 @@ function renderInfo(){renderCam();const f=byId[S.focus];helio(f,S.jd,_h);helio(b
  const sp=f.span,t=S.jd-J2000,fe=$('fEst'),yr=x=>new Date((x+J2000-2440587.5)*864e5).getUTCFullYear(),ex=(!!sp&&!out&&(t<sp[0]||t>sp[1]))||(!!f.nohz&&!out);fe.hidden=!ex;
  if(ex)fe.textContent=f.nohz?'Estimated position: not yet in JPL Horizons; JPL mean elements':'Estimated position: fitted to '+(f.fit&&f.fit.src||'JPL Horizons')+' for '+yr(sp[0])+'–'+yr(sp[1])+' AD only'}
 /* Mobile navigation. Move shared controls between layouts so their state and handlers stay the same. */
-const mobileDock=$('mobileDock'),mobileSearch=$('mobileSearch'),findInput=$('find'),cameraHome=$('campos').nextElementSibling;
+const mobileDock=$('mobileDock'),mobileSearch=$('mobileSearch'),findInput=$('find');
 const mobileTabs=[...mobileDock.querySelectorAll('[data-sheet]')],settingsSections=[...$('pbody').querySelectorAll('details.sec')];
 const compactSettings=settingsSections.map(()=>false);
 let desktopSettings=settingsSections.map(s=>s.open);
@@ -2318,7 +2319,7 @@ function frameMobileScene(){
   if(camera.view?.enabled){camera.clearViewOffset();starCam.clearViewOffset()}
   return;
  }
- const active=$(panel==='controls'?'panel':panel==='time'?'timebar':S.sky?'sky':'focus').getBoundingClientRect();
+ const active=$(panel==='controls'?'panel':panel==='time'?'timebar':panel==='coords'?'campos':S.sky?'sky':'focus').getBoundingClientRect();
  const search=$('mobileTop').getBoundingClientRect();
  if(!active.height||!search.height)return;
  const beside=active.left>=search.right;
@@ -2344,12 +2345,12 @@ function syncMobileLayout(){
  if(on){
   desktopSettings=settingsSections.map(s=>s.open);
   settingsSections.forEach((s,i)=>s.open=compactSettings[i]);
-  mobileSearch.prepend(findInput);$('focus').append($('campos'));
+  mobileSearch.prepend(findInput);
   findInput.type='search';findInput.removeAttribute('list');findInput.placeholder='Find an object…';findInput.setAttribute('aria-controls','mobileResults');
   mobileViewport();syncMobileObject();
  }else{
   settingsSections.forEach((s,i)=>{compactSettings[i]=s.open;s.open=desktopSettings[i]});
-  $('pbody').prepend(findInput);document.body.insertBefore($('campos'),cameraHome);
+  $('pbody').prepend(findInput);
   findInput.type='text';findInput.setAttribute('list','findNames');findInput.placeholder='Find and fly to… (camera only)';findInput.removeAttribute('aria-controls');
   closeMobileSearch();
  }
@@ -2383,6 +2384,7 @@ mobileResults.addEventListener('click',e=>flyFromMobileSearch(e.target.closest('
 for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{if(!mobileSearch.contains(e.target))closeMobileSearch()});
 mobileTabs.forEach(b=>b.onclick=()=>setMobilePanel(document.body.dataset.mobilePanel===b.dataset.sheet?'':b.dataset.sheet));
 document.querySelectorAll('.mDismiss').forEach(b=>b.onclick=()=>setMobilePanel('',true));
+$('mCoords').onclick=()=>setMobilePanel('coords');   // phones: the camera position card above the dock, in place of the menu
 $('catMenuBtn').onclick=$('mCatalogue').onclick=openCat;
 $('mPlay').onclick=()=>$('play').click();$('mSkyReturn').onclick=clearSky;
 mobileView.addEventListener('change',()=>{syncMobileLayout();renderUI();renderInfo();fitTitle()});

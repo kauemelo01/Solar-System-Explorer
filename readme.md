@@ -1,12 +1,13 @@
 # Interface (work in progress)
 
-This branch keeps only the files needed to bring this work into the project: it doesn't hold the rest of the app, so it won't run on its own. The work changes two files, `index.html` and `docs/interface.md`, starting from the default branch `wip-release-4.3` at commit `f4247c5`.
+This branch keeps only the files needed to bring this work into the project: it doesn't hold the rest of the app, so it won't run on its own. The work changes three files, `index.html`, `mobile.css` and `docs/interface.md`, starting from the default branch `wip-release-4.3` at commit `f4247c5`.
 
 ## What's in this branch
 
 | File | What it is | Copy it into the project? |
 |---|---|---|
 | `index.html` | The app, with all the changes below | Yes |
+| `mobile.css` | The phone layout's styles, with the changes below | Yes |
 | `docs/interface.md` | The interface documentation, describing all the changes below | Yes |
 | `interface.patch` | The same changes as a patch against `f4247c5`, for when the default branch has moved on | No: it's used to apply them |
 | `readme.md` | This file | No |
@@ -28,7 +29,9 @@ This branch keeps only the files needed to bring this work into the project: it 
   - The Camera buttons and the **Hold … still** button are 36 px tall (44 px before), like the sidebar's header buttons.
   - The object card and the sky-object card are 344 px wide, and their link buttons are centred.
 - **Focused view** (menu → Show, while the selected object is not the body held still): shows only the selected object and the body held still, with the camera on the body held still.
-- **Phone layout** up to 760 px wide (680 px before).
+- **Phone layout** up to 760 px wide (680 px before), and on phones:
+  - The camera position card is no longer a row of the object card. **Coordinates**, beside **Fullscreen** in the menu's View section, closes the menu and opens it above the dock, across the full width, with a × to close it.
+  - The object button on the dock is at most 344 px wide, next to **Controls**, and the object card (or sky card) is at most 344 px wide, lined up with the button's right edge.
 
 ## How to merge it into the default branch
 
@@ -36,14 +39,14 @@ This branch keeps only the files needed to bring this work into the project: it 
 
    ```
    git checkout wip-release-4.3
-   git log --oneline f4247c5..HEAD -- index.html docs/interface.md
+   git log --oneline f4247c5..HEAD -- index.html mobile.css docs/interface.md
    ```
 
 2. Bring the changes in:
-   - **If that printed nothing** (neither file has changed since `f4247c5`), copy the two files from this branch:
+   - **If that printed nothing** (none of the three files has changed since `f4247c5`), copy the three files from this branch:
 
      ```
-     git checkout origin/wip-interface -- index.html docs/interface.md
+     git checkout origin/wip-interface -- index.html mobile.css docs/interface.md
      ```
 
    - **If it printed commits**, don't copy the files: that would undo those commits. Apply the patch with a three-way merge instead, which keeps both sides:
@@ -67,6 +70,6 @@ This branch keeps only the files needed to bring this work into the project: it 
    - **Over the poles:** drag up past +90°, then hold `↑` on the card's latitude past ±90°; the longitude moves by 180° and the view turns over.
    - **Camera buttons:** Bary, the body's name, Fixed and Geo, on the Earth and on Jupiter.
    - **Focused view:** turn it on, select another object with trails on, then turn it off.
-   - **Layout:** a window narrower than 760 px shows the phone layout.
+   - **Layout:** a window narrower than 760 px shows the phone layout; there, **Coordinates** in the menu opens the camera position card, and the object card lines up with the object button.
 
 6. Commit, and push.

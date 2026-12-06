@@ -1,7 +1,24 @@
 diff --git a/docs/interface.md b/docs/interface.md
-index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..c5631af36bab7903aee64ac589f00704bc464273 100644
+index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..d9e43d9d599b48c018dee5cd690320f408b164d6 100644
 --- a/docs/interface.md
 +++ b/docs/interface.md
+@@ -11,14 +11,14 @@ Sol In Motion is designed primarily for desktop. A mobile version is also availa
+ - **The menu** (left): every control, in folding sections ([The menu](#the-menu)).
+ - **The object card** (top right): the selected body ([The object card](#the-object-card)), or the selected star, nebula, galaxy or constellation.
+ - **The time bar** (along the bottom): the date and the speed of time ([The time bar](#the-time-bar)).
+-- **The camera position card** (bottom right on wide desktop screens, inside the object panel on phones): where the camera is ([The camera position card](#the-camera-position-card)).
++- **The camera position card** (bottom right on wide desktop screens; on phones, **Coordinates** in the menu's View section): where the camera is ([The camera position card](#the-camera-position-card)).
+ - **The performance readout** (top centre, only when `?perf` is added to the address): the frame rate and how much drawing each frame takes ([Performance readout](#performance-readout)).
+ - **Catalogue Menu** (full screen, opened with the book icon): every object with a picture and a short description ([Catalogue Menu](#catalogue-menu)).
+ - **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, select the logo to the left of **Sol In Motion** at the top of the menu. Use **✕** or `Esc` to return.
+ 
+ On desktop screens at least 1280 px wide, the menu (360 px) runs the full height of the window beside the centred time bar. On narrower desktop screens the menu stops above it, and the time bar shifts left as needed to make room for the camera position card.
+ 
+-On phones, **Find an object** and **Catalogue** are at the top. The bottom dock has **Play / pause**, the date, the selected object's name and **Controls**. Tap the date, the object name or the controls icon to open a panel. Only one panel opens at a time. It sits above the dock in portrait or to the right on wider landscape screens. The view shifts into the space next to the open panel, and you can still drag or pinch on the exposed scene.
++On phones, **Find an object** and **Catalogue** are at the top. The bottom dock has **Play / pause**, the date, the selected object's name and **Controls**. Tap the date, the object name or the controls icon to open a panel. Only one panel opens at a time. It sits above the dock in portrait or to the right on wider landscape screens. **Coordinates**, beside **Fullscreen** in the menu's View section, closes the menu and opens the camera position card there instead, across the full width; its × closes it. The view shifts into the space next to the open panel, and you can still drag or pinch on the exposed scene.
+ 
+ **Fullscreen mode** hides the interface. Use **Controls → View → Fullscreen** on a phone, or the corner-arrows button at the top of the desktop menu or `F`. Use **Exit fullscreen**, `Esc` or `F` to return.
+ 
 @@ -34,7 +34,8 @@ While the app loads, a splash screen shows its name and what it is doing, such a
  
  | Action | How |
@@ -51,7 +68,7 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..c5631af36bab7903aee64ac589f00704
  ## The camera position card
  
 -On desktop screens at least 780 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it and as tall as the time bar, shows where the camera is:
-+On desktop screens at least 840 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it (344 px) and as tall as the time bar, shows where the camera is. Its values can be edited on the card itself ([Editing the card](#editing-the-card)).
++On desktop screens at least 840 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it (344 px) and as tall as the time bar, shows where the camera is. On phones it opens from **Coordinates** in the menu's View section, above the dock. Its values can be edited on the card itself ([Editing the card](#editing-the-card)).
  
 -- **From** the selected object (the one the camera looks at and orbits, named on the card; for the Earth, Pluto, Orcus, Eris, Haumea and Patroclus, the camera looks at the system's barycentre unless the card's **Aim at …** switch is on, and the distance is still from the body itself): the camera's distance from it, in metres below 1 km, then in kilometres, megametres (Mm, 1,000 km) and gigametres (Gm, 1 million km) in steps of 1,000, and in AU from 1 AU (149.60 Gm); with two decimals, except for metres.
 +- **From** the selected object (the one the camera looks at and orbits, named on the card; for the Earth, Pluto, Orcus, Eris, Haumea and Patroclus, the camera looks at the system's barycentre unless its card's **Camera** buttons aim at the body, and the distance is still from the body itself; in the [focused view](#the-menu), the body held still): the camera's distance from it, in metres below 1 km, then in kilometres, megametres (Mm, 1,000 km) and gigametres (Gm, 1 million km) in steps of 1,000, and in AU from 1 AU (149.60 Gm); with two decimals, except for metres.
@@ -89,7 +106,7 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..c5631af36bab7903aee64ac589f00704
  
  A trail is the path a body has followed **as seen from the body held still**. With the Sun held still, planets trace their orbits; with Earth held still, Mars traces its loops in the sky; and a moon's trail combines its orbit with its planet's path.
 diff --git a/index.html b/index.html
-index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92947b1a48 100644
+index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..be290083f957fb6318276c8b8b5f622de4977f4f 100644
 --- a/index.html
 +++ b/index.html
 @@ -120,7 +120,7 @@ output{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
@@ -166,6 +183,15 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
   body:not(.mobile-ui) #campos{display:grid}
   body:not(.mobile-ui) #timebar{left:min(50%,calc(100% - var(--camera-card-width) - 32px - var(--timebar-width)/2))}
  }
+@@ -287,7 +292,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
+ #aboutContent nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+ #aboutContent nav a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none}
+ </style>
+-<link rel="stylesheet" href="mobile.css?v=compact-time-panel">
++<link rel="stylesheet" href="mobile.css?v=object-button-width">
+ </head>
+ <body>
+ <div id="splash"><div class="box">
 @@ -372,6 +377,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
     <div class="qrow"><button class="g q" data-bulk="moons-major">Major moons</button><button class="g q" data-bulk="moons-all">All moons</button><button class="g q" data-bulk="moons-none">No moons</button></div>
     <div id="moonUI"></div>
@@ -175,6 +201,15 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
     <h3>Small bodies</h3>
     <div class="qrow"><button class="g q" data-bulk="small-all">All</button><button class="g q" data-bulk="small-none">None</button></div>
     <div id="catUI"></div>
+@@ -412,7 +419,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
+    <label class="sw"><input type="checkbox" id="lbls" checked> Labels</label>
+    <label class="sw"><input type="checkbox" id="rings" checked> Distance rings (AU)</label>
+    <div class="grid2"><button class="btn" id="fitIn">Inner planets</button><button class="btn" id="fitAll">Whole system</button></div>
+-    <button class="btn mobile-only" id="mFullscreen" type="button">Fullscreen</button>
++    <div class="grid2 mobile-only" id="mViewBtns"><button class="btn" id="mFullscreen" type="button">Fullscreen</button><button class="btn" id="mCoords" type="button" aria-controls="campos">Coordinates</button></div>
+   </details>
+   <details class="sec" open><summary>Images</summary>
+    <label class="sw"><input type="checkbox" id="realTex" checked> Realistic surface textures</label>
 @@ -439,7 +446,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <dt class="more">Orbital period</dt><dd class="more" id="fPer">—</dd>
    <dd class="lk" id="fLinks"></dd>
@@ -185,7 +220,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
  </section>
  <section id="cat" role="dialog" aria-modal="true" aria-labelledby="catTitle">
   <header id="catHead"><h2 id="catTitle"><svg aria-hidden="true"><use href="#catalogue-book"/></svg>Catalogue Menu</h2><input id="catFind" type="search" placeholder="Filter by name…" aria-label="Filter the catalogue by name" autocomplete="off"><span class="hint">Double-click an object to fly to it</span><button class="btn ib" id="catClose" title="Close (Esc)" aria-label="Close the catalogue">✕</button></header>
-@@ -509,8 +517,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
+@@ -509,8 +517,9 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
   </form>
  </dialog>
  <aside id="campos" class="card" aria-label="Camera position">
@@ -193,10 +228,11 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
 - <b id="cpDist">—</b><b id="cpL">—</b><b id="cpB">—</b>
 + <span id="cpMsg" role="status" aria-live="polite"></span><span id="cpFrom" title="Distance of the camera from the selected object">From the Sun</span><span title="Angle of the camera above or below the plane of the distance rings (the ecliptic): 0° in that plane, where the rings appear as one line">Ecliptic lat.</span><span title="Longitude along the ecliptic of the camera as seen from the selected object, from −180° to +180°: 0° when the camera looks towards the centre of the Milky Way (in Sagittarius)">Galactic lon.</span><span title="Turn of the view about its centre: 0° level (Esc), ±180° upside down, positive clockwise; Shift + drag turns it">Roll</span>
 + <b id="cpDist" aria-label="Distance from the selected object" title="Type a distance in m, km, Mm, Gm or AU, then Enter (Esc cancels)">—</b><b id="cpL" aria-label="Ecliptic latitude" title="Type an angle from −90° to +90°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpGl" aria-label="Galactic longitude" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpRoll" aria-label="Roll" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b>
++ <button class="btn ib mDismiss mobile-only" id="cpClose" type="button" aria-label="Close coordinates">×</button>
  </aside>
  
  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-@@ -528,7 +536,7 @@ const MOONS=[["Io","jupiter",421800,0.004,49.1,330.9,0.0,0.0,1.762732,268.1,64.5
+@@ -528,7 +537,7 @@ const MOONS=[["Io","jupiter",421800,0.004,49.1,330.9,0.0,0.0,1.762732,268.1,64.5
  {
  window.__boot&&__boot.status('Building the solar system…');
  const $=id=>document.getElementById(id);
@@ -205,7 +241,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
  if(typeof THREE==='undefined'){window.__boot&&__boot.fail('Part of the app could not be downloaded.','three.js (the 3D library) did not load');throw new Error('THREE missing')}
  const AU=149.5978707,KM=1e-6,DEG=Math.PI/180,TAU=Math.PI*2,CKMS=299792.458,OBL=23.4392911*DEG,J2000=2451545;
  /* Standish & Williams's Keplerian elements for the planets (JPL SSD), J2000 ecliptic: a (AU), e, I, L, long. peri., long. node (deg), then their rates per century.
-@@ -859,7 +867,14 @@ let MG=new Set(S.mg);
+@@ -859,7 +868,14 @@ let MG=new Set(S.mg);
   if(S.trails===false)for(const k in S.tl)S.tl[k]=0;delete S.trails;delete S.tlen;delete S.tset}
  const save=()=>{try{S.mg=[...MG];const{center,speed,tl,labels,rings,orbits,ol,mg,cat,skyp,pmin,realTex,skyRes}=S;localStorage.setItem('sse-prefs-v2',JSON.stringify({center,speed,tl,labels,rings,orbits,ol,mg,cat,skyp,pmin,realTex,skyRes}))}catch(e){}};
  const parOn=p=>p.grp==='core'||!!S.cat[p.grp];
@@ -221,7 +257,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
  const dispR=o=>o.R*KM;
  
  /* ---------- renderer ---------- */
-@@ -1707,18 +1722,25 @@ function updOrbits(jd,now){const sun=byId.sun;
+@@ -1707,18 +1723,25 @@ function updOrbits(jd,now){const sun=byId.sun;
    outFill(R,seg2=>{R.split=curveWalk(F,TAU/128,E,seg2,bmax)})}}
  
  /* ---------- camera ---------- */
@@ -251,7 +287,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
   p.x=e.clientX;p.y=e.clientY;
   if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){cam.distT*=pinch/d;clampD()}pinch=d;moved=99}});
  const up=e=>{if(ptrs.size===1&&downAt&&moved<6)pick(e.clientX,e.clientY);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;if(!ptrs.size)canvas.classList.remove('drag')};
-@@ -1750,10 +1772,39 @@ const curSel=()=>S.sky?{k:'sky',id:S.sky}:{k:'body',id:S.focus};
+@@ -1750,10 +1773,39 @@ const curSel=()=>S.sky?{k:'sky',id:S.sky}:{k:'body',id:S.focus};
  function pushSel(k,id){if(goingBack)return;const c=curSel();if(c.k===k&&c.id===id)return;HIST.push(c);if(HIST.length>50)HIST.shift()}
  function goBack(){while(HIST.length){const h=HIST.pop(),c=curSel();if(h.k===c.k&&h.id===c.id)continue;
    goingBack=true;try{if(h.k==='sky'&&skyById[h.id]){selectSky(h.id);turnTo(skyById[h.id])}else if(h.k==='body'&&byId[h.id])setFocus(h.id,true);else continue}finally{goingBack=false}return}}
@@ -295,7 +331,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
  function reveal(o){if(o.cat==='moon'){MG.add(o.grp);if(!parOn(o.par))S.cat[o.par.grp]=true}else if(o.grp!=='core')S.cat[o.grp]=true;applyVis();buildMoonUI()}
  
  /* ---------- labels (pooled) ---------- */
-@@ -2074,7 +2125,7 @@ $('catFind').addEventListener('input',e=>{const v=e.target.value.trim().toLowerC
+@@ -2074,7 +2126,7 @@ $('catFind').addEventListener('input',e=>{const v=e.target.value.trim().toLowerC
  function applyVis(){
   if(!vis(byId[S.focus]))setFocus(S.center,false);
   document.querySelectorAll('[data-cat]').forEach(i=>i.checked=!!S.cat[i.dataset.cat]);
@@ -304,7 +340,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
  const fmtD=u=>{const km=u*1e6;return km<2e7?Math.round(km).toLocaleString('en-US')+' km':(u/AU).toFixed(u/AU<10?3:u/AU<100?2:1)+' AU'};
  const fmtL=u=>{const s=u*1e6/CKMS;return s<120?s.toFixed(2)+' s':s<7200?(s/60).toFixed(1)+' min':s<172800?(s/3600).toFixed(2)+' h':(s/86400).toFixed(1)+' days'};
  const fmtT=d=>d<2?(d*24).toFixed(1)+' hours':d<1000?d.toFixed(d<100?2:1)+' days':(d/365.25).toFixed(d<36525?2:0)+' years';
-@@ -2106,7 +2157,7 @@ const SRC={"pluto":{"r":["JPL Horizons record (999)","https://ssd.jpl.nasa.gov/a
+@@ -2106,7 +2158,7 @@ const SRC={"pluto":{"r":["JPL Horizons record (999)","https://ssd.jpl.nasa.gov/a
  const DOCS='https://github.com/kauemelo01/Solar-System-Explorer/blob/HEAD/docs/catalogue/';
  function linksHTML(id){const l=LINKS[id];if(!l)return'';const[pg,ref,nasa]=l,a=(h,t,ti)=>`<a href="${h}" target="_blank" rel="noopener" title="${ti}">${t}</a>`;let h=a(DOCS+pg+'.md#'+id,'Details','Catalogue entry and sources');if(RINGSYS[id]||id==='saturn')h+=a(DOCS+'rings.md#'+id,'Rings','Ring system: sizes and sources');
   if(typeof ref==='string')h+=a('https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr='+ref.slice(1),'JPL SBDB','JPL Small-Body Database record');
@@ -313,7 +349,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
   if(nasa)h+=a('https://science.nasa.gov/'+nasa,'NASA','NASA Science page');return h}
  // radius with enough digits for small bodies (1998 KY26 is 5.5 m)
  const fmtR=R=>R<0.1?R.toFixed(4):R<10?R.toFixed(R<1?2:1):Math.round(R).toLocaleString('en-US');
-@@ -2119,13 +2170,18 @@ function rotRow(f){const sb=['dwarf','asteroid','comet'].includes(f.cat);$('fRot
+@@ -2119,13 +2171,18 @@ function rotRow(f){const sb=['dwarf','asteroid','comet'].includes(f.cat);$('fRot
   const w=IAU_W[f.id],h=w?360/Math.abs(w[3])*24:f.rot,v=h<1?(h*60).toFixed(1)+' min':h<48?(+h.toFixed(2))+' h':(+(h/24).toFixed(2))+' days';
   $('fRot').innerHTML=ILLUS.has(f.id)?'12 h (illustrative; no published period) · <a class="src" href="'+DOCS_SRC+'catalogue/small-bodies.md#notes-on-sizes-and-rotation" target="_blank" rel="noopener" title="Placeholder: no published period. What it means">why</a>':v+srcLink(f.id,'p')}
  let _lkId=null;
@@ -334,7 +370,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
   $('speedOut').textContent=(S.dir<0?'−':'')+SPEEDS[S.speed][0];$('speed').value=S.speed;
   $('rev').setAttribute('aria-pressed',S.dir<0);$('playIco').innerHTML=S.playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5l12 7-12 7z"/>';
   $('play').setAttribute('aria-label',S.playing?'Pause':'Play');
-@@ -2139,17 +2195,78 @@ const _h=[0,0,0],_hc=[0,0,0];
+@@ -2139,17 +2196,78 @@ const _h=[0,0,0],_hc=[0,0,0];
  // 1 unit = 10^6 km (distances are true to scale); the direction goes to galactic coordinates through J2000 equatorial and the
  // ICRS-to-galactic rotation (Hipparcos, ESA 1997)
  const GAL=[[-0.0548755604162154,-0.8734370902348850,-0.4838350155487132],[0.4941094278755837,-0.4448296299600112,0.7469822444972189],[-0.8676661490190047,-0.1980763734312015,0.4559837761750669]];
@@ -417,7 +453,48 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
  const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
  const dateReadout=$('date'),clockReadout=$('clock'),timebar=$('timebar');
  const dockDate=$('mDate'),dockClock=$('mClock');
-@@ -2288,6 +2405,7 @@ function peek(){if(!document.body.classList.contains('fs'))return;document.body.
+@@ -2175,7 +2293,7 @@ function renderInfo(){renderCam();const f=byId[S.focus];helio(f,S.jd,_h);helio(b
+  const sp=f.span,t=S.jd-J2000,fe=$('fEst'),yr=x=>new Date((x+J2000-2440587.5)*864e5).getUTCFullYear(),ex=(!!sp&&!out&&(t<sp[0]||t>sp[1]))||(!!f.nohz&&!out);fe.hidden=!ex;
+  if(ex)fe.textContent=f.nohz?'Estimated position: not yet in JPL Horizons; JPL mean elements':'Estimated position: fitted to '+(f.fit&&f.fit.src||'JPL Horizons')+' for '+yr(sp[0])+'–'+yr(sp[1])+' AD only'}
+ /* Mobile navigation. Move shared controls between layouts so their state and handlers stay the same. */
+-const mobileDock=$('mobileDock'),mobileSearch=$('mobileSearch'),findInput=$('find'),cameraHome=$('campos').nextElementSibling;
++const mobileDock=$('mobileDock'),mobileSearch=$('mobileSearch'),findInput=$('find');
+ const mobileTabs=[...mobileDock.querySelectorAll('[data-sheet]')],settingsSections=[...$('pbody').querySelectorAll('details.sec')];
+ const compactSettings=settingsSections.map(()=>false);
+ let desktopSettings=settingsSections.map(s=>s.open);
+@@ -2201,7 +2319,7 @@ function frameMobileScene(){
+   if(camera.view?.enabled){camera.clearViewOffset();starCam.clearViewOffset()}
+   return;
+  }
+- const active=$(panel==='controls'?'panel':panel==='time'?'timebar':S.sky?'sky':'focus').getBoundingClientRect();
++ const active=$(panel==='controls'?'panel':panel==='time'?'timebar':panel==='coords'?'campos':S.sky?'sky':'focus').getBoundingClientRect();
+  const search=$('mobileTop').getBoundingClientRect();
+  if(!active.height||!search.height)return;
+  const beside=active.left>=search.right;
+@@ -2227,12 +2345,12 @@ function syncMobileLayout(){
+  if(on){
+   desktopSettings=settingsSections.map(s=>s.open);
+   settingsSections.forEach((s,i)=>s.open=compactSettings[i]);
+-  mobileSearch.prepend(findInput);$('focus').append($('campos'));
++  mobileSearch.prepend(findInput);
+   findInput.type='search';findInput.removeAttribute('list');findInput.placeholder='Find an object…';findInput.setAttribute('aria-controls','mobileResults');
+   mobileViewport();syncMobileObject();
+  }else{
+   settingsSections.forEach((s,i)=>{compactSettings[i]=s.open;s.open=desktopSettings[i]});
+-  $('pbody').prepend(findInput);document.body.insertBefore($('campos'),cameraHome);
++  $('pbody').prepend(findInput);
+   findInput.type='text';findInput.setAttribute('list','findNames');findInput.placeholder='Find and fly to… (camera only)';findInput.removeAttribute('aria-controls');
+   closeMobileSearch();
+  }
+@@ -2266,6 +2384,7 @@ mobileResults.addEventListener('click',e=>flyFromMobileSearch(e.target.closest('
+ for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{if(!mobileSearch.contains(e.target))closeMobileSearch()});
+ mobileTabs.forEach(b=>b.onclick=()=>setMobilePanel(document.body.dataset.mobilePanel===b.dataset.sheet?'':b.dataset.sheet));
+ document.querySelectorAll('.mDismiss').forEach(b=>b.onclick=()=>setMobilePanel('',true));
++$('mCoords').onclick=()=>setMobilePanel('coords');   // phones: the camera position card above the dock, in place of the menu
+ $('catMenuBtn').onclick=$('mCatalogue').onclick=openCat;
+ $('mPlay').onclick=()=>$('play').click();$('mSkyReturn').onclick=clearSky;
+ mobileView.addEventListener('change',()=>{syncMobileLayout();renderUI();renderInfo();fitTitle()});
+@@ -2288,6 +2407,7 @@ function peek(){if(!document.body.classList.contains('fs'))return;document.body.
  $('fsBtn').onclick=$('mFullscreen').onclick=()=>setFS(true);$('fsExit').onclick=()=>setFS(false);
  addEventListener('pointermove',peek);
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFS(false)});
@@ -425,7 +502,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
  $('lbls').onchange=e=>{S.labels=e.target.checked;save()};
  $('rings').onchange=e=>{S.rings=e.target.checked;renderUI();save()};
  $('realTex').onchange=e=>{S.realTex=e.target.checked;applyTextures();refreshCatalogueTextures();renderUI();save()};
-@@ -2330,7 +2448,9 @@ for(const input of outlineInputs)input.onchange=()=>{S.ol[input.dataset.ol]=inpu
+@@ -2330,7 +2450,9 @@ for(const input of outlineInputs)input.onchange=()=>{S.ol[input.dataset.ol]=inpu
  $('olRule').href=DOCS_SRC+'sources.md#orbit-outlines';
  $('fitIn').onclick=()=>{cam.distT=fitDist(1.9);clampD();if(mobileView.matches)setMobilePanel('')};$('fitAll').onclick=()=>{cam.distT=fitDist(S.cat.dwarf||S.cat.candidate||S.cat.kuiper?55:36);clampD();if(mobileView.matches)setMobilePanel('')};
  $('hold').onclick=()=>setCenter(S.focus);
@@ -436,7 +513,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
  $('speed').oninput=e=>{S.speed=+e.target.value;renderUI();syncTrails();save()};
  $('play').onclick=()=>{S.playing=!S.playing;renderUI()};
  $('rev').onclick=()=>{S.dir=-S.dir;renderUI()};
-@@ -2390,6 +2510,9 @@ addEventListener('keydown',e=>{
+@@ -2390,6 +2512,9 @@ addEventListener('keydown',e=>{
   if(k===' '&&(e.target===dateControl||(mobileView.matches&&e.target.closest?.('button,summary,a'))))return;
   if(k==='f'||k==='F'){setFS(!document.body.classList.contains('fs'));return}if(k==='Escape'&&document.body.classList.contains('fs')){setFS(false);return}
   if(k==='Escape'&&mobileView.matches&&document.body.dataset.mobilePanel){setMobilePanel('',true);return}
@@ -446,7 +523,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
   if(k===' '){e.preventDefault();S.playing=!S.playing}else if(k==='ArrowRight')S.speed=Math.min(10,S.speed+1);else if(k==='ArrowLeft')S.speed=Math.max(0,S.speed-1);
   else if(k==='r'||k==='R')S.dir=-S.dir;else if(k==='t'||k==='T')toggleTrails();else if(k==='/'){e.preventDefault();$('find').focus();return}else if(k==='Backspace'){e.preventDefault();goBack();return}else return;renderUI();syncTrails();save()});
  function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);camera.aspect=starCam.aspect=W/H;camera.updateProjectionMatrix();starCam.updateProjectionMatrix();PXR=(H/2)/Math.tan(25*DEG);frameMobileScene()}
-@@ -2522,7 +2645,7 @@ function frame(now){
+@@ -2522,7 +2647,7 @@ function frame(now){
   const ch=C.h;
   for(const o of OBJ){if(!o.need)continue;const x=o.h[0]-ch[0],y=o.h[1]-ch[1],z=o.h[2]-ch[2];
    o.d[0]=x;o.d[1]=z;o.d[2]=-y}
@@ -455,7 +532,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
   for(let i=0;i<3;i++)fv[i]=a[i]+(c[i]-a[i])*e;
   const originMoved=jd!==previousOrigin.jd||C!==previousOrigin.center||fv.some((v,i)=>v!==previousOrigin.offset[i]);
   if(originMoved){
-@@ -2533,7 +2656,15 @@ function frame(now){
+@@ -2533,7 +2658,15 @@ function frame(now){
   }
   // camera
   clampD();const kk=1-Math.exp(-dt*7);cam.dist=Math.exp(Math.log(cam.dist)+(Math.log(cam.distT)-Math.log(cam.dist))*kk);
@@ -472,7 +549,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
   camera.updateMatrixWorld();starCam.quaternion.copy(camera.quaternion);
   EYE[0]=camera.position.x+fv[0];EYE[1]=camera.position.y+fv[1];EYE[2]=camera.position.z+fv[2];setEye(trailMat,EYE[0],EYE[1],EYE[2]);   // the camera in the trails' frame
   // level of detail per moon system
-@@ -2550,7 +2681,7 @@ function frame(now){
+@@ -2550,7 +2683,7 @@ function frame(now){
   updateSmallMoons(originMoved,jd);
   for(const m of MK)updateMarkers(m,originMoved);
   // orbit outlines
@@ -481,3 +558,73 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..4de8a8882cadd793d0adefbfdf61ba92
    if(on&&O.refresh&&(O.any?S.jd!==O.jd:Math.abs(S.jd-O.jd)>0.05&&now-O.t>250)){O.refresh(S.jd);O.jd=S.jd;O.t=now}   // close up: every frame
    if(on){const c=camera.position,E=O.Ec;E[0]=c.x-(p.d[0]-fv[0]);E[1]=c.y-(p.d[1]-fv[1]);E[2]=c.z-(p.d[2]-fv[2]);   // the camera in the planet's frame
     if(O.bary)for(const[m,f]of p.binary.moons){ell(m,jd,_bs);E[0]-=f*_bs[0];E[1]-=f*_bs[2];E[2]+=f*_bs[1]}   // or the system's barycentre's
+diff --git a/mobile.css b/mobile.css
+index 70300f712a16fb36b12cfb063a679426c003db43..346eed5a6e82e6feeed04d5ea3556af9dd364c23 100644
+--- a/mobile.css
++++ b/mobile.css
+@@ -122,7 +122,7 @@ body.mobile-ui {
+ .mobile-ui #mobileDock.estm #mDate,
+ .mobile-ui #mobileDock.estm #mClock { color: var(--warn); }
+ 
+-.mobile-ui :is(#panel, #focus, #sky, #timebar) {
++.mobile-ui :is(#panel, #focus, #sky, #timebar, #campos) {
+   display: none !important;
+   z-index: 3;
+   top: auto;
+@@ -146,6 +146,7 @@ body.mobile-ui {
+ .mobile-ui[data-mobile-panel="object"]:not([data-mobile-sky]):not(.fs) #focus,
+ .mobile-ui[data-mobile-panel="object"][data-mobile-sky]:not(.fs) #sky { display: block !important; }
+ .mobile-ui[data-mobile-panel="time"]:not(.fs) #timebar { display: grid !important; }
++.mobile-ui[data-mobile-panel="coords"]:not(.fs) #campos { display: grid !important; }
+ 
+ .mobile-ui .mDismiss {
+   display: grid;
+@@ -162,7 +163,7 @@ body.mobile-ui {
+ .mobile-ui details.sec > summary { min-height: 46px; }
+ .mobile-ui details.sec[open] { padding-bottom: 12px; }
+ .mobile-ui #pbody .hint { display: none; }
+-.mobile-ui #mFullscreen { display: block; width: 100%; margin-top: 8px; }
++.mobile-ui #mViewBtns { display: grid; margin-top: 8px; }
+ .mobile-ui #pbody .grid2 .btn { white-space: normal; }
+ .mobile-ui #pbody .chip { overflow-wrap: anywhere; }
+ .mobile-ui #pbody .chip output { overflow: hidden; text-overflow: ellipsis; }
+@@ -182,22 +183,15 @@ body.mobile-ui {
+ .mobile-ui #sky #sClose { display: none; }
+ .mobile-ui #mSkyReturn { display: block; width: 100%; margin-top: 12px; }
+ .mobile-ui #hold { white-space: normal; }
+-.mobile-ui #focus #campos {
+-  display: grid;
+-  position: static;
+-  width: 100%;
+-  margin-top: 10px;
+-  padding: 10px 0 0;
+-  grid-template-columns: repeat(3, minmax(0, 1fr));
+-  border: 0;
+-  border-top: 1px solid var(--line);
+-  border-radius: 0;
+-  background: none;
+-  box-shadow: none;
+-  backdrop-filter: none;
+-  -webkit-backdrop-filter: none;
+-}
++/* The object button and its card are no wider than on desktop (344 px). The button keeps to the right of its column, next to Controls,
++   and the card (object or sky) lines up with its right edge: the dock's border (1 px) and padding (4 px), Controls (44 px) and the gap (4 px) */
++.mobile-ui #mObject { justify-self: end; width: 100%; max-width: var(--camera-card-width); }
++.mobile-ui :is(#focus, #sky) { right: calc(var(--ui-right) + 53px); max-width: var(--camera-card-width); margin-left: auto; }
++/* Coordinates: the camera position card, opened from the menu's View section; the × spans both rows at the right */
++.mobile-ui #campos { grid-template-columns: repeat(4, minmax(0, auto)) 44px; justify-content: space-between; align-items: center; gap: 2px 10px; padding: 8px 8px 8px 14px; }
+ .mobile-ui #campos b { font-size: 14px; }
++.mobile-ui #cpMsg { grid-column: 1 / 5; }
++.mobile-ui #cpClose { grid-column: 5; grid-row: 1 / span 2; margin: 0; }
+ 
+ .mobile-ui #timebar {
+   column-gap: 8px;
+@@ -235,7 +229,7 @@ body.mobile-ui.fs #fsExit { top: var(--ui-top); right: var(--ui-right); opacity:
+ @media (orientation: landscape) and (min-width: 540px) {
+   body.mobile-ui { --left-lane: min(400px, calc((100vw - var(--ui-left) - var(--ui-right) - 8px) * .52)); }
+   .mobile-ui :is(#mobileTop, #mobileDock) { right: auto; width: var(--left-lane); }
+-  .mobile-ui :is(#panel, #focus, #sky, #timebar) {
++  .mobile-ui :is(#panel, #focus, #sky, #timebar, #campos) {
+     top: var(--ui-top);
+     bottom: auto;
+     left: auto;
