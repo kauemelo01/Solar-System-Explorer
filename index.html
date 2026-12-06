@@ -377,6 +377,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <div class="qrow"><button class="g q" data-bulk="moons-major">Major moons</button><button class="g q" data-bulk="moons-all">All moons</button><button class="g q" data-bulk="moons-none">No moons</button></div>
    <div id="moonUI"></div>
    <p class="note">Moons appear as you zoom toward their parent body.</p>
+   <div id="pairSec" hidden><h3>Focused view</h3>
+   <label class="sw" id="pairSw"><input type="checkbox" id="pairOnly"> <span>Only <span id="pairLbl"></span></span></label></div>
    <h3>Small bodies</h3>
    <div class="qrow"><button class="g q" data-bulk="small-all">All</button><button class="g q" data-bulk="small-none">None</button></div>
    <div id="catUI"></div>
@@ -865,7 +867,14 @@ let MG=new Set(S.mg);
  if(S.trails===false)for(const k in S.tl)S.tl[k]=0;delete S.trails;delete S.tlen;delete S.tset}
 const save=()=>{try{S.mg=[...MG];const{center,speed,tl,labels,rings,orbits,ol,mg,cat,skyp,pmin,realTex,skyRes}=S;localStorage.setItem('sse-prefs-v2',JSON.stringify({center,speed,tl,labels,rings,orbits,ol,mg,cat,skyp,pmin,realTex,skyRes}))}catch(e){}};
 const parOn=p=>p.grp==='core'||!!S.cat[p.grp];
-function vis(o){if(o.grp==='core'||o.id===S.center)return true;if(o.cat==='moon')return MG.has(o.grp)&&parOn(o.par);return!!S.cat[o.grp]}
+// focus mode (the Show section's switch): only the selected object and the body held still, when they differ; kept until the page is reloaded
+let PAIR=false,_pairWas='';const pairOn=()=>PAIR&&S.focus!==S.center;
+// what the camera looks at and orbits: the selected object, or in focus mode the body held still
+const aimId=()=>pairOn()?S.center:S.focus;
+// in focus mode, far enough out from the body held still to frame the selected object too
+const pairDist=()=>{const f=byId[S.focus].d,c=byId[S.center].d;return Math.max(flyDist(byId[S.center]),2.6*Math.hypot(f[0]-c[0],f[1]-c[1],f[2]-c[2]))};
+function vis(o){return pairOn()?o.id===S.focus||o.id===S.center:baseVis(o)}
+function baseVis(o){if(o.grp==='core'||o.id===S.center)return true;if(o.cat==='moon')return MG.has(o.grp)&&parOn(o.par);return!!S.cat[o.grp]}
 const dispR=o=>o.R*KM;
 
 /* ---------- renderer ---------- */
@@ -1716,7 +1725,7 @@ function updOrbits(jd,now){const sun=byId.sun;
 const cam={theta:.7,phi:1.05,dist:1,distT:1,roll:0};   // roll: turn of the view about the line of sight (Shift + drag)
 const MAX_ZOOM_DISTANCE=250000*AU;   // far enough out to see the whole Oort cloud (100,000 AU across its radius)
 const fitDist=au=>au*AU/Math.tan(25*DEG)*1.25/(mobileView.matches?Math.min(1,innerWidth/innerHeight):1);
-const minD=()=>{const o=byId[S.focus];if(cam.orbit)return dispR(o)*1.02;return Math.max((dispR(o)+(o.camOff||0))*1.3,2e-6)};
+const minD=()=>{const o=byId[aimId()];if(cam.orbit)return dispR(o)*1.02;return Math.max((dispR(o)+(o.camOff||0))*1.3,2e-6)};
 const maxD=()=>cam.orbit?dispR(byId[S.focus])*O_MAXR:MAX_ZOOM_DISTANCE;
 const clampD=()=>{cam.distT=Math.min(maxD(),Math.max(minD(),cam.distT))};
 cam.distT=fitDist(S.center==='sun'?1.9:3);
@@ -1772,7 +1781,7 @@ const canOrbit=o=>!!(o&&o.major&&o.tg&&o.mesh&&(o.pm||o.rot)),O_PITCH=50/4*DEG; 
 const O_MAXR=1/Math.cos(Math.PI/2-50/2*DEG+O_PITCH);
 function orbitQ(o,mode,jd){_oq.copy(o.tg.quaternion);if(mode==='geo')_oq.multiply(_oq2.setFromAxisAngle(_oY,o.pm?pmAngle(o,jd):((jd*24/o.rot)%1)*TAU));return _oq}
 function orbitAim(o,w){const v=_ov.copy(w).applyQuaternion(orbitQ(o,cam.orbit.mode,S.jd).invert());cam.orbit.lon=Math.atan2(v.x,v.z)}   // w: from the centre to the camera
-function setOrbit(mode,fly){const o=byId[S.focus];if(mode&&!canOrbit(o))mode='';
+function setOrbit(mode,fly){const o=byId[S.focus];if(mode&&!canOrbit(o))mode='';if(mode&&pairOn())setPair(false);   // an orbit is around the selected object
  if(!mode){if(cam.orbit){cam.orbit=null;camera.up.set(0,1,0);cam.roll=0;   // the roll resets, as with Esc
    const p=camera.position,d=p.length();   // back to the usual camera, from where it is now
    cam.theta=Math.atan2(p.x,p.z);cam.phi=Math.min(Math.PI-.02,Math.max(.02,Math.acos(p.y/d)));cam.dist=cam.distT=d;turn=null;if(fly){cam.distT=flyDist(o);clampD()}}}
@@ -1790,9 +1799,9 @@ function syncCam(){const f=byId[S.focus],ab=hasBary(f),co=canOrbit(f),row=$('cam
   ['geo','Geo','The camera orbits over the equator, '+f.name+' below it, above the same spot, turning with it: '+f.name+' looks still. Drag to look around']);
  const key=f.id+opts.length;if(key!==_camKey){_camKey=key;sel.innerHTML=opts.map(([v,t,d])=>`<button type="button" data-v="${v}" title="${d}" aria-label="${d}" aria-pressed="false">${t}</button>`).join('')}
  const v=cam.orbit?cam.orbit.mode:ab&&!AIM.has(f.id)?'bary':'body';sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
-function setFocus(id,fly){if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(!vis(o))reveal(o);
- if(id!==S.focus||fT<1){fFrom=S.focus;S.focus=id;fT=matchMedia('(prefers-reduced-motion: reduce)').matches?1:0}
- if(fly){cam.distT=flyDist(o);clampD()}renderUI()}
+function setFocus(id,fly){if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(!baseVis(o))reveal(o);
+ if(id!==S.focus||fT<1){const a0=aimId();S.focus=id;if(aimId()!==a0||fT<1){fFrom=a0;fT=matchMedia('(prefers-reduced-motion: reduce)').matches?1:0}}   // in focus mode the camera stays on the body held still
+ if(fly){cam.distT=pairOn()?pairDist():flyDist(o);clampD()}renderUI()}
 function setCenter(id){if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(o.grp!=='core'&&!(o.cat==='moon'?MG.has(o.grp):S.cat[o.grp]))reveal(o);S.center=id;if(S.focus!==id){fFrom=S.focus=id;fT=1}if(mobileView.matches)setMobilePanel('');syncTrails(true);renderUI();save()}
 function reveal(o){if(o.cat==='moon'){MG.add(o.grp);if(!parOn(o.par))S.cat[o.par.grp]=true}else if(o.grp!=='core')S.cat[o.grp]=true;applyVis();buildMoonUI()}
 
@@ -2114,7 +2123,7 @@ $('catFind').addEventListener('input',e=>{const v=e.target.value.trim().toLowerC
 function applyVis(){
  if(!vis(byId[S.focus]))setFocus(S.center,false);
  document.querySelectorAll('[data-cat]').forEach(i=>i.checked=!!S.cat[i.dataset.cat]);
- for(const k in FIELDS)FIELDS[k].pts.visible=!!S.cat[k];syncTrails();syncTrailUI()}
+ for(const k in FIELDS)FIELDS[k].pts.visible=!!S.cat[k]&&!pairOn();syncTrails();syncTrailUI()}
 const fmtD=u=>{const km=u*1e6;return km<2e7?Math.round(km).toLocaleString('en-US')+' km':(u/AU).toFixed(u/AU<10?3:u/AU<100?2:1)+' AU'};
 const fmtL=u=>{const s=u*1e6/CKMS;return s<120?s.toFixed(2)+' s':s<7200?(s/60).toFixed(1)+' min':s<172800?(s/3600).toFixed(2)+' h':(s/86400).toFixed(1)+' days'};
 const fmtT=d=>d<2?(d*24).toFixed(1)+' hours':d<1000?d.toFixed(d<100?2:1)+' days':(d/365.25).toFixed(d<36525?2:0)+' years';
@@ -2159,12 +2168,18 @@ function rotRow(f){const sb=['dwarf','asteroid','comet'].includes(f.cat);$('fRot
  const w=IAU_W[f.id],h=w?360/Math.abs(w[3])*24:f.rot,v=h<1?(h*60).toFixed(1)+' min':h<48?(+h.toFixed(2))+' h':(+(h/24).toFixed(2))+' days';
  $('fRot').innerHTML=ILLUS.has(f.id)?'12 h (illustrative; no published period) · <a class="src" href="'+DOCS_SRC+'catalogue/small-bodies.md#notes-on-sizes-and-rotation" target="_blank" rel="noopener" title="Placeholder: no published period. What it means">why</a>':v+srcLink(f.id,'p')}
 let _lkId=null;
+function syncPair(){const f=byId[S.focus],c=byId[S.center],same=f===c;$('pairSec').hidden=same;   // only while the selected object is not the body held still
+ $('pairOnly').checked=PAIR;$('pairLbl').textContent=f.name+' and '+c.name;$('pairSw').title='Hide every other object, until this is turned off';
+ const on=pairOn()?S.focus+'|'+S.center:'';if(on!==_pairWas){_pairWas=on;applyVis();wake()}}   // also when the pair shown changes: its trails and outlines
+function setPair(on){const a0=aimId();PAIR=on;if(on&&cam.orbit)setOrbit('');
+ if(aimId()!==a0){fFrom=a0;fT=matchMedia('(prefers-reduced-motion: reduce)').matches?1:0;cam.distT=pairOn()?pairDist():flyDist(byId[S.focus]);clampD()}   // the camera turns to the other body
+ syncPair();renderUI();wake()}
 function renderUI(){
  syncCenters();
  const f=byId[S.focus];$('fDot').style.setProperty('--c',f.color);$('fName').textContent=f.name;$('fKind').textContent=f.kind;$('fSurf').textContent=surfNote(f);$('fSurf').hidden=!S.realTex;
  $('fDl').textContent='From '+byId[S.center].name;$('fRad').innerHTML=(f.est?'≈ ':'')+fmtR(f.R)+' km'+(f.est?' (est.)'+estLink(f):srcLink(f.id,'r'));rotRow(f);$('fPer').innerHTML=fmtP(f)+srcLink(f.id,'o');if(_lkId!==f.id){_lkId=f.id;$('fLinks').innerHTML=linksHTML(f.id)}
  const can=f.id!==S.center;$('hold').style.display=can?'block':'none';$('hold').textContent='Hold '+f.name+' still';
- syncCam();
+ syncCam();syncPair();
  $('speedOut').textContent=(S.dir<0?'−':'')+SPEEDS[S.speed][0];$('speed').value=S.speed;
  $('rev').setAttribute('aria-pressed',S.dir<0);$('playIco').innerHTML=S.playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5l12 7-12 7z"/>';
  $('play').setAttribute('aria-label',S.playing?'Pause':'Play');
@@ -2178,7 +2193,7 @@ const _h=[0,0,0],_hc=[0,0,0];
 // 1 unit = 10^6 km (distances are true to scale); the direction goes to galactic coordinates through J2000 equatorial and the
 // ICRS-to-galactic rotation (Hipparcos, ESA 1997)
 const GAL=[[-0.0548755604162154,-0.8734370902348850,-0.4838350155487132],[0.4941094278755837,-0.4448296299600112,0.7469822444972189],[-0.8676661490190047,-0.1980763734312015,0.4559837761750669]];
-function camPos(){const f=byId[S.focus].d,x=fv[0]+camera.position.x-f[0],y=fv[1]+camera.position.y-f[1],z=fv[2]+camera.position.z-f[2],r=Math.hypot(x,y,z);
+function camPos(){const f=byId[aimId()].d,x=fv[0]+camera.position.x-f[0],y=fv[1]+camera.position.y-f[1],z=fv[2]+camera.position.z-f[2],r=Math.hypot(x,y,z);
  const e=[x,-z,y],q=[e[0],Math.cos(OBL)*e[1]-Math.sin(OBL)*e[2],Math.sin(OBL)*e[1]+Math.cos(OBL)*e[2]],g=GAL.map(m=>m[0]*q[0]+m[1]*q[1]+m[2]*q[2]);
  const h=fv[1]+camera.position.y;   // height above the plane of the distance rings: the ecliptic through the body held still (scene y = 0)
  return{u:r,z:r>0?y/r:0,l:r>0?((Math.atan2(e[1],e[0])-CP_LGC)/DEG%360+540)%360-180:0,e:r>0?Math.asin(Math.max(-1,Math.min(1,h/r)))/DEG:0,b:r>0?Math.asin(Math.max(-1,Math.min(1,g[2]/r)))/DEG:0}}
@@ -2192,7 +2207,7 @@ function camRoll(){const q=camera.quaternion;_rF.set(0,0,-1).applyQuaternion(q);
  return Math.atan2(_r0.clone().cross(_rU).dot(_rB),_r0.dot(_rU))}
 function renderCam(){const el=$('campos');if(!el||!el.getClientRects().length)return;const c=camPos();
  if(!mobileView.matches){const tb=$('timebar').getBoundingClientRect().height;if(tb&&el.style.height!==tb+'px')el.style.height=tb+'px'}
- $('cpFrom').textContent='From '+byId[S.focus].name;cpShow('cpDist',fmtCam(c.u));
+ $('cpFrom').textContent='From '+byId[aimId()].name;cpShow('cpDist',fmtCam(c.u));
  const sg=v=>{v=Math.abs(v)<.05?0:v;return(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'°'};cpShow('cpL',sg(c.e));cpShow('cpGl',sg(Math.round(c.l*10)/10===-180?180:c.l));const ro=((camRoll()/DEG)%360+540)%360-180;cpShow('cpRoll',sg(Math.round(ro*10)/10===-180?180:ro))}
 // The camera card's values can be typed over: Enter (or leaving the value) applies, Esc cancels. Latitude (the card's: the camera's height above
 // the ecliptic through the body held still, over the distance) and longitude (along the ecliptic, 0° towards the galactic centre) work like
@@ -2206,7 +2221,7 @@ const CP_UNIT={m:KM/1000,km:KM,Mm:KM*1e3,Gm:KM*1e6,AU:AU},CP_UNIT_LC={m:'m',km:'
 function cpNum(t){const m=t.replace(/[\s,]/g,'').replace(/[−–]/g,'-').match(/^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(°|[a-z]+)?$/i);return m?{v:+m[1],u:m[2]||''}:null}
 // apply the value typed in el; true if the camera moved (or nothing changed), false with a message if the value is refused
 function cpApply(el){const t=el.textContent.trim();if(t===cpOld[el.id])return true;
- const n=cpNum(t),c=camPos(),o=byId[S.focus],f=o.d;
+ const n=cpNum(t),c=camPos(),o=byId[aimId()],f=o.d;
  if(el.id==='cpRoll'){if(!n||(n.u&&n.u!=='°')){cpMsg('Type an angle in degrees');return false}if(n.v<-180||n.v>180){cpMsg('Roll: −180° to +180°');return false}
   cam.roll=n.v*DEG-(cam.orbit?camRoll()-cam.roll:0);cpOld[el.id]=t;cpMsg('');wake();return true}   // roll: turn of the view about its centre, positive clockwise
  let r=c.u,z=c.z,lon=c.l;
@@ -2382,6 +2397,7 @@ function peek(){if(!document.body.classList.contains('fs'))return;document.body.
 $('fsBtn').onclick=$('mFullscreen').onclick=()=>setFS(true);$('fsExit').onclick=()=>setFS(false);
 addEventListener('pointermove',peek);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFS(false)});
+$('pairOnly').onchange=e=>setPair(e.target.checked);
 $('lbls').onchange=e=>{S.labels=e.target.checked;save()};
 $('rings').onchange=e=>{S.rings=e.target.checked;renderUI();save()};
 $('realTex').onchange=e=>{S.realTex=e.target.checked;applyTextures();refreshCatalogueTextures();renderUI();save()};
@@ -2619,7 +2635,7 @@ function frame(now){
  const ch=C.h;
  for(const o of OBJ){if(!o.need)continue;const x=o.h[0]-ch[0],y=o.h[1]-ch[1],z=o.h[2]-ch[2];
   o.d[0]=x;o.d[1]=z;o.d[2]=-y}
- aimStep(dt);if(fT<1)fT=Math.min(1,fT+dt/1.1);const e=fT<.5?4*fT**3:1-(-2*fT+2)**3/2,a=camPt(byId[fFrom],jd,_cpA),c=camPt(byId[S.focus],jd,_cpB);
+ aimStep(dt);if(fT<1)fT=Math.min(1,fT+dt/1.1);const e=fT<.5?4*fT**3:1-(-2*fT+2)**3/2,a=camPt(byId[fFrom],jd,_cpA),c=camPt(byId[aimId()],jd,_cpB);
  for(let i=0;i<3;i++)fv[i]=a[i]+(c[i]-a[i])*e;
  const originMoved=jd!==previousOrigin.jd||C!==previousOrigin.center||fv.some((v,i)=>v!==previousOrigin.offset[i]);
  if(originMoved){
@@ -2655,7 +2671,7 @@ function frame(now){
  updateSmallMoons(originMoved,jd);
  for(const m of MK)updateMarkers(m,originMoved);
  // orbit outlines
- for(const k in OUT){const O=OUT[k],p=O.par,on=S.orbits&&MG.has(k)&&parOn(p)&&(LOD[p.id]||sysOf(byId[S.center])===p.id);O.ls.visible=on;
+ for(const k in OUT){const O=OUT[k],p=O.par,on=!pairOn()&&S.orbits&&MG.has(k)&&parOn(p)&&(LOD[p.id]||sysOf(byId[S.center])===p.id);O.ls.visible=on;
   if(on&&O.refresh&&(O.any?S.jd!==O.jd:Math.abs(S.jd-O.jd)>0.05&&now-O.t>250)){O.refresh(S.jd);O.jd=S.jd;O.t=now}   // close up: every frame
   if(on){const c=camera.position,E=O.Ec;E[0]=c.x-(p.d[0]-fv[0]);E[1]=c.y-(p.d[1]-fv[1]);E[2]=c.z-(p.d[2]-fv[2]);   // the camera in the planet's frame
    if(O.bary)for(const[m,f]of p.binary.moons){ell(m,jd,_bs);E[0]-=f*_bs[0];E[1]-=f*_bs[2];E[2]+=f*_bs[1]}   // or the system's barycentre's
