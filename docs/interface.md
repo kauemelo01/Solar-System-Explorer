@@ -192,7 +192,7 @@ The object card's **Camera** buttons choose where the camera aims (**Bary** or t
 
 ## The view as YAML
 
-**View as YAML** (menu → View) opens a page with the whole screen written out as YAML: the date and speed, the body held still and the selected one, the focused view, the camera, the screen and every **Show** setting and trail length. Adding `?yaml` or `#yaml` to the address opens the same page directly ([Address flags](#address-flags)). **Copy** copies the text; **Apply** sets the screen from it, and closes the page; **✕**, `Esc` or the browser's back button closes it without changing anything.
+**View as YAML** (menu → View) opens a page with the whole screen written out as YAML: the date and speed, the body held still and the selected one, the focused view, the camera, the screen and every **Show** setting and trail length. Adding `?yaml` or `#yaml` to the address opens the same page directly ([Address flags](#address-flags)). The text is colour-coded (setting names, true and false, numbers, dates and comments each in their own colour), and **Wrap text** (on by default) wraps long lines. **Copy** copies the text; **Apply** sets the screen from it, and closes the page; **✕**, `Esc` or the browser's back button closes it without changing anything.
 
 The text can be edited, or another view pasted in. When it is applied:
 

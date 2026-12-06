@@ -30,9 +30,10 @@ This branch keeps only the files needed to bring this work into the project: it 
   - The Camera buttons and the **Hold … still** button are 36 px tall (44 px before), like the sidebar's header buttons.
   - The object card and the sky-object card are 344 px wide, and their link buttons are centred.
 - **Focused view** (menu → Show, while the selected object is not the body held still): shows only the selected object and the body held still, with the camera on the body held still.
-- **View as YAML** (menu → View, or `?yaml` / `#yaml` in the address): a page with the whole screen written out as YAML. **Apply** sets the screen from YAML edited or pasted there; the YAML is absolute, so anything left out is false (off, or 0°), and values with no false take their first-opening value.
+- **View as YAML** (menu → View, or `?yaml` / `#yaml` in the address): a page with the whole screen written out as YAML, colour-coded, with a **Wrap text** switch (on by default). **Apply** sets the screen from YAML edited or pasted there; the YAML is absolute, so anything left out is false (off, or 0°), and values with no false take their first-opening value.
 - **Address flags** `perf`, `fullres`, `yaml` and the new `reset` (clears the saved settings and returns to the opening view): after `?` they work on loading as before; after `#` they also work in the app already open, without reloading.
 - **Menu hint** (bottom of the menu): lists Shift + drag and the new camera keys.
+- **Menu → View buttons**: **Inner planets**, **Whole system** and **View as YAML** (and on phones **Fullscreen** and **Coordinates**) have icons and are 36 px tall (44 px before); on phones **View as YAML** comes after Fullscreen and Coordinates.
 - **Phone layout** up to 760 px wide (680 px before), and on phones:
   - The camera position card is no longer a row of the object card. **Coordinates**, beside **Fullscreen** in the menu's View section, closes the menu and opens it above the dock, across the full width, with a × to close it.
   - The object button on the dock is at most 344 px wide, next to **Controls**, and the object card (or sky card) is at most 344 px wide, lined up with the button's right edge.
