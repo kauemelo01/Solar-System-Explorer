@@ -12,7 +12,7 @@ Sol In Motion is designed primarily for desktop. A mobile version is also availa
 - **The object card** (top right): the selected body ([The object card](#the-object-card)), or the selected star, nebula, galaxy or constellation.
 - **The time bar** (along the bottom): the date and the speed of time ([The time bar](#the-time-bar)).
 - **The camera position card** (bottom right on wide desktop screens; on phones, **Coordinates** in the menu's View section): where the camera is ([The camera position card](#the-camera-position-card)).
-- **The performance readout** (top centre, only when `?perf` is added to the address): the frame rate and how much drawing each frame takes ([Performance readout](#performance-readout)).
+- **The performance readout** (top centre, only when `?perf` or `#perf` is added to the address): the frame rate and how much drawing each frame takes ([Performance readout](#performance-readout)).
 - **Catalogue Menu** (full screen, opened with the book icon): every object with a picture and a short description ([Catalogue Menu](#catalogue-menu)).
 - **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, select the logo to the left of **Sol In Motion** at the top of the menu. Use **✕** or `Esc` to return.
 
@@ -62,6 +62,10 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 | `Q` `E` | Roll the view 1° left / right |
 | `Esc` | Straighten a tilted view, once the Catalogue Menu, About, fullscreen mode or a phone panel is closed |
 
+### Address flags
+
+Four words added to the app's address change what it shows: `perf` (the [performance readout](#performance-readout)), `fullres` (full resolution, even on slow frames: [Resolution on slow frames](#resolution-on-slow-frames)), `yaml` (the [view as YAML](#the-view-as-yaml)) and `reset`. `reset` clears the [saved settings](#saved-settings) and puts the app back as on first opening: the current date, the Sun held still, the opening camera view and every setting at its default. It then removes itself from the address, so it acts once. After `?` (as in `…/?perf`) the browser loads the app again with the flag on. After `#` (as in `…/#perf`) the flag also works in the app already open, without loading it again, and removing it turns the flag off. Several can be combined with `&`, as in `#perf&yaml`.
+
 ## The menu
 
 Each section folds and unfolds when you select its heading. On desktop, the arrow button at the top collapses the menu and leaves **Find and fly to** visible. On a phone, tap **Controls** in the dock to open or close the panel. The search field stays in the top bar.
@@ -81,7 +85,7 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
     - **Up close**, an outline the camera comes close to is drawn with extra points near the camera, so it stays a smooth curve instead of showing as straight pieces, each piece bowing out from the true orbit by at most half a pixel. The orbits are true ellipses, so the extra points lie exactly on them (for a planet between its two tables of elements, or a small body between two fitted time windows, the two ellipses blended as the body's position is); the Moon's path is drawn as a curve through 257 points of its lunar theory (and one more beyond each end), within about 20 m of it, where straight lines would cut corners by up to 33 km. Outlines are drawn as precisely as trails ([Trails](#trails)).
 - **Beyond the solar system**: **Milky Way & faint stars**, **Nebulae, clusters & galaxies**, **Bright star names**, **Stars with known planets**, and **Constellations (IAU)** (off by default) with **All 88** or **Zodiac (13)**, **Figures** and **Boundaries** ([constellations](catalogue/constellations.md)).
 - **Trails**: a length slider for each group of bodies ([Trails](#trails)).
-- **View**: **Labels**, **Distance rings (AU)** (circles at 1, 2, 5, 10, 20, 30, 50 and 100 AU around the body held still, in the ecliptic plane), and framing buttons: **Inner planets** or **Whole system**.
+- **View**: **Labels**, **Distance rings (AU)** (circles at 1, 2, 5, 10, 20, 30, 50 and 100 AU around the body held still, in the ecliptic plane), and framing buttons: **Inner planets** or **Whole system**. **View as YAML** opens the screen as text ([The view as YAML](#the-view-as-yaml)).
 - **Images**:
   - **Realistic surface textures** (on by default): off, every body uses its painted texture, Saturn's rings the painted ring, the Earth shows no city lights, the surface notes on the cards are hidden, and no map files are downloaded; turning it back on reuses any maps already downloaded ([Surface maps](sources.md#surface-maps));
   - **Sky map detail**: **Auto** (8K on capable devices, otherwise 4K), **4K** or **8K**. Forcing 8K still falls back to 4K if the 8K file fails to load; the 8K option is disabled on devices whose graphics cannot show textures 8192 pixels wide. Each map is downloaded at most once per visit ([Sky map loading](#sky-map-loading)).
@@ -185,6 +189,64 @@ The object card's **Camera** buttons choose where the camera aims (**Bary** or t
 - **Entering:** the camera drops to an orbit a quarter of the object's radius above its surface, unless it is already lower, and the roll goes to 0°.
 - **While in orbit:** dragging looks around, left and right turns the view, up and down tilts it. Zooming changes the orbit's height, from 2% of the radius above the surface to 4.62 radii from the centre, where the object's centre would come into the bottom of the view. On the camera position card, the distance and roll can be edited; the latitude and longitude follow the orbit.
 - **Leaving:** choose **Bary** or the body's name, or select another object. The camera goes to the distance a double-click on the object's label gives, and the roll resets to 0°.
+
+## The view as YAML
+
+**View as YAML** (menu → View) opens a page with the whole screen written out as YAML: the date and speed, the body held still and the selected one, the focused view, the camera, the screen and every **Show** setting and trail length. Adding `?yaml` or `#yaml` to the address opens the same page directly ([Address flags](#address-flags)). **Copy** copies the text; **Apply** sets the screen from it, and closes the page; **✕**, `Esc` or the browser's back button closes it without changing anything.
+
+The text can be edited, or another view pasted in. When it is applied:
+
+- **The text is absolute:** it describes the whole screen, and nothing is kept from the one shown before. Anything left out is false: on/off settings are off, trails off, `moon_groups` none, `playing` paused, `direction` forward, and the camera's `lat`, `lon`, `roll`, `yaw` and `pitch` 0°.
+- **Values with no false take the app's first-opening value:** the date is now, the speed 1 month / s, the body held still the Sun, the selected body the one held still, the camera aims at the barycentre (for bodies that have one) from the distance a double-click on its label gives (in Fixed or Geo, a quarter of the radius above the surface), the constellation set all 88, the sky map size Auto, and no phone panel is open.
+- **Nothing changes if anything is wrong:** a misspelt name, a value out of range or a camera mode the object doesn't have. The page lists the problems.
+
+```yaml
+format: sol-in-motion-view/2
+
+time:
+  date: 2029-04-13T21:46:00Z   # UTC
+  playing: false
+  direction: forward           # forward | backward
+  speed: 1 hour / s            # as on the time bar
+
+bodies:
+  reference: earth             # held still
+  selected: apophis
+
+focused_view: true             # only the selected object and the body held still
+
+camera:
+  mode: body                   # bary | body | fixed | geo
+  from: earth                  # what the card measures from (checked, not set)
+  distance: { value: 0.0008, unit: AU }   # m | km | Mm | Gm | AU
+  lat: +62.0                   # ecliptic latitude, as on the card
+  lon: -35.0                   # galactic longitude, as on the card
+  roll: 180.0                  # as on the card
+  # yaw: 0                     # fixed and geo only: looking left or right
+  # pitch: 12.5                # fixed and geo only: looking down from the horizon
+
+screen:
+  fullscreen: false
+  menu_collapsed: false
+  phone_panel: none            # phones: none | time | object | controls | coordinates
+
+show:
+  labels: true
+  distance_rings: true
+  outlines: { moons: true, asteroids: true }
+  objects: { asteroids: true }
+  moon_groups: []              # e.g. [jupiter:galilean, saturn:main]
+
+trails:
+  planets: 30 years
+  asteroids: 1 week
+```
+
+The full list of settings is what the page shows when it opens. Bodies can be given by id (as in the [catalogue](catalogue.md)) or by name.
+
+**The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used; `yaw` and `pitch` say where it looks.
+
+**One limit comes from the card:** its latitude is the camera's height above the ecliptic through the body held still, over the distance. When the camera is closer to the object than the object is to that plane (a close view of Pluto with the Sun held still, for example), the card reads ±90° whatever the camera's direction, and such a view cannot be rebuilt from it. The page then applies everything else and says why the camera was not moved.
 
 ## Trails
 
@@ -308,11 +370,11 @@ After the last change it goes on drawing for 45 more frames (about three quarter
 
 When frames are slow, the app draws fewer pixels and lets the browser scale the picture up to the window: 85%, then 72%, then 60% of the screen's resolution. It goes one step down when the median of the last 30 frames is slower than about 43 frames a second, and one step back up when frames run near 60 a second again, at most every 4 seconds. If a step up makes frames slow again within 3 seconds, it waits 30 seconds before trying again, and twice as long after each further failure, up to 5 minutes, so it does not flicker between two steps. Dots (bodies, stars, belts) keep their size on screen at every step.
 
-Pauses longer than a quarter of a second are not counted: browsers draw a window that is behind others only about once a second, which says nothing about how fast the app can draw. Add `?fullres` to the address to keep full resolution.
+Pauses longer than a quarter of a second are not counted: browsers draw a window that is behind others only about once a second, which says nothing about how fast the app can draw. Add `?fullres` or `#fullres` to the address to keep full resolution.
 
 ### Performance readout
 
-Add `?perf` to the address (for example `…/Solar-System-Explorer/?perf`) to show a small panel at the top centre of the screen. Updated four times a second, it shows:
+Add `?perf` or `#perf` to the address (for example `…/Solar-System-Explorer/#perf`) to show a small panel at the top centre of the screen. Updated four times a second, it shows:
 
 - the frame rate and the frame time (the median and 95th percentile of the last 120 frames);
 - the app's own time per frame: its JavaScript work, and the time spent handing the drawing to the graphics card;

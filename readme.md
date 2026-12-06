@@ -29,6 +29,9 @@ This branch keeps only the files needed to bring this work into the project: it 
   - The Camera buttons and the **Hold … still** button are 36 px tall (44 px before), like the sidebar's header buttons.
   - The object card and the sky-object card are 344 px wide, and their link buttons are centred.
 - **Focused view** (menu → Show, while the selected object is not the body held still): shows only the selected object and the body held still, with the camera on the body held still.
+- **View as YAML** (menu → View, or `?yaml` / `#yaml` in the address): a page with the whole screen written out as YAML. **Apply** sets the screen from YAML edited or pasted there; the YAML is absolute, so anything left out is false (off, or 0°), and values with no false take their first-opening value.
+- **Address flags** `perf`, `fullres`, `yaml` and the new `reset` (clears the saved settings and returns to the opening view): after `?` they work on loading as before; after `#` they also work in the app already open, without reloading.
+- **Menu hint** (bottom of the menu): lists Shift + drag and the new camera keys.
 - **Phone layout** up to 760 px wide (680 px before), and on phones:
   - The camera position card is no longer a row of the object card. **Coordinates**, beside **Fullscreen** in the menu's View section, closes the menu and opens it above the dock, across the full width, with a × to close it.
   - The object button on the dock is at most 344 px wide, next to **Controls**, and the object card (or sky card) is at most 344 px wide, lined up with the button's right edge.
@@ -61,7 +64,7 @@ This branch keeps only the files needed to bring this work into the project: it 
 3. Update the date of the interface page in `sitemap.xml` to the day of the merge (the entry for `docs/interface.html`). The sources and catalogue pages don't change.
 4. Add an entry to the release notes in `README.md`, in the section of the release that will ship it. A possible text:
 
-   > **Camera controls.** The camera position card can be edited in place and shows the galactic longitude (0° towards the galactic centre) and the view's roll; `Shift` + drag tilts the view. The object card's new Camera buttons put the camera in a fixed or geostationary orbit, and Show → Focused view keeps only the selected object and the body held still.
+   > **Camera controls.** The camera position card can be edited in place and shows the galactic longitude (0° towards the galactic centre) and the view's roll; `Shift` + drag tilts the view. The object card's new Camera buttons put the camera in a fixed or geostationary orbit, and Show → Focused view keeps only the selected object and the body held still. View as YAML (menu → View) writes the whole screen out as YAML and sets it from YAML pasted there.
 
 5. Open the app and check these by hand:
    - **Camera position card:** edit each value; `↑` `↓` on an angle.
@@ -70,6 +73,7 @@ This branch keeps only the files needed to bring this work into the project: it 
    - **Over the poles:** drag up past +90°, then hold `↑` on the card's latitude past ±90°; the longitude moves by 180° and the view turns over.
    - **Camera buttons:** Bary, the body's name, Fixed and Geo, on the Earth and on Jupiter.
    - **Focused view:** turn it on, select another object with trails on, then turn it off.
+   - **View as YAML:** open it, change a value, **Apply**; open `#yaml` and `#reset` on the open app (no reload).
    - **Layout:** a window narrower than 760 px shows the phone layout; there, **Coordinates** in the menu opens the camera position card, and the object card lines up with the object button.
 
 6. Commit, and push.

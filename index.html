@@ -221,6 +221,13 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #campos b[contenteditable]:focus{outline-color:var(--accent);background:#080e19}
 #cpMsg{display:none;grid-column:1/-1;color:var(--warn)}
 #campos.msg #cpMsg{display:block}#campos.msg>span:not(#cpMsg){display:none}
+#yamlOpen{width:100%;margin-top:6px}
+#yamlPage{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:10px;padding:16px max(16px,calc(50% - 400px));background:rgba(5,10,20,.97);color:var(--ink)}
+#yamlPage[hidden]{display:none}#yamlPage header{display:flex;align-items:center;justify-content:space-between;gap:10px}#yamlPage h2{margin:0;font-size:20px;font-weight:600}
+.yamlNote{margin:0;color:var(--mute);font-size:13px;line-height:1.4}
+#yamlText{flex:1;min-height:0;resize:none;padding:12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#080e19;border:1px solid var(--line);border-radius:10px;tab-size:2;white-space:pre;overflow:auto}
+#yamlMsg{margin:0;min-height:1.3em;font-size:13px;color:var(--mute)}#yamlMsg.err{color:var(--warn)}
+.yamlBtns{display:flex;justify-content:flex-end;gap:8px}.yamlBtns .btn{min-width:96px}#yamlApply{background:var(--hi)}
 /* 840 px fits both cards with 16 px at each edge and between them. */
 @media(min-width:840px) and (min-height:540px){
  body:not(.mobile-ui) #campos{display:grid}
@@ -419,6 +426,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <label class="sw"><input type="checkbox" id="lbls" checked> Labels</label>
    <label class="sw"><input type="checkbox" id="rings" checked> Distance rings (AU)</label>
    <div class="grid2"><button class="btn" id="fitIn">Inner planets</button><button class="btn" id="fitAll">Whole system</button></div>
+   <button class="btn" id="yamlOpen" type="button" aria-controls="yamlPage">View as YAML</button>
     <div class="grid2 mobile-only" id="mViewBtns"><button class="btn" id="mFullscreen" type="button">Fullscreen</button><button class="btn" id="mCoords" type="button" aria-controls="campos">Coordinates</button></div>
   </details>
   <details class="sec" open><summary>Images</summary>
@@ -521,6 +529,14 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  <b id="cpDist" aria-label="Distance from the selected object" title="Type a distance in m, km, Mm, Gm or AU, then Enter (Esc cancels)">—</b><b id="cpL" aria-label="Ecliptic latitude" title="Type an angle from −90° to +90°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpGl" aria-label="Galactic longitude" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpRoll" aria-label="Roll" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b>
  <button class="btn ib mDismiss mobile-only" id="cpClose" type="button" aria-label="Close coordinates">×</button>
 </aside>
+
+<section id="yamlPage" hidden aria-labelledby="yamlTitle">
+ <header><h2 id="yamlTitle">View as YAML</h2><button class="btn ib" id="yamlClose" type="button" title="Close (Esc)" aria-label="Close and return to the view">✕</button></header>
+ <p class="yamlNote">The screen as it is now. Edit it, or paste another view, then <b>Apply</b>. The text describes the whole screen: anything left out is false (off, or 0°).</p>
+ <textarea id="yamlText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="View description in YAML"></textarea>
+ <p id="yamlMsg" role="status" aria-live="polite"></p>
+ <div class="yamlBtns"><button class="btn" id="yamlCopy" type="button">Copy</button><button class="btn" id="yamlApply" type="button">Apply</button></div>
+</section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sky/stars.js"></script>
@@ -859,7 +875,10 @@ const SYS={earth:384400,mars:23457,jupiter:1882700,saturn:3561700,uranus:583511,
 
 /* ---------- state ---------- */
 const SPEEDS=[['Real time',1/86400],['1 hour / s',1/24],['6 hours / s',.25],['1 day / s',1],['1 week / s',7],['1 month / s',30.44],['3 months / s',91.31],['1 year / s',365.25],['5 years / s',1826.2],['20 years / s',7305],['100 years / s',36525]];
-const S={center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'};
+// ?reset or #reset in the address on loading: start from the defaults, with the saved settings cleared (docs/interface.md#address-flags)
+if(/(^|&)reset(=|&|$)/.test(location.search.slice(1))||/(^|&)reset(=|&|$)/.test(location.hash.slice(1))){try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}
+ const f=(t,c)=>{const p=t.slice(1).split('&').filter(x=>x&&x.split('=')[0]!=='reset');return p.length?c+p.join('&'):''};history.replaceState(null,'',location.pathname+f(location.search,'?')+f(location.hash,'#'))}
+const S_DEF=()=>({center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'}),S=S_DEF();   // S_DEF: the first-opening state, also for #reset
 try{const p=JSON.parse(localStorage.getItem('sse-prefs-v2')||'{}');Object.assign(S,p);S.cat=Object.assign({dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},p.cat||{});delete S.mode;delete S.sizeV;S.skyp=Object.assign({mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},p.skyp||{});S.ol=Object.assign({p:false,dwarf:false,candidate:false,asteroid:false,comet:false},p.ol||{});if(!byId[S.center])S.center='sun';S.focus=S.center}catch(e){}
 let MG=new Set(S.mg);
 // trail lengths in days: p planets (and dwarf planets, asteroids, comets), m major moons, s minor moons; older prefs kept one length in years
@@ -2496,7 +2515,7 @@ about.addEventListener('close',()=>{
 });
 addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
- if(about.open||dateDialog.open)return;
+ if(about.open||dateDialog.open||!yamlPage.hidden)return;
  if(catOpen){if(e.key==='Escape')closeCat();return}
  if(e.target.closest?.('input,select,textarea,[contenteditable]'))return;
  const k=e.key;
@@ -2577,15 +2596,21 @@ const PERF={js:0,gl:0};
 // ?perf (add it to the address): a readout at the top of the screen of the frame rate and frame time (median and 95th percentile of the
 // last 120 frames), the app's own JS and GL-submit times (PERF), and per frame: draw calls, triangles, and bytes and calls sent to GPU
 // buffers. Counts cover both passes (the sky, then the solar system). Off unless asked for (docs/interface.md#performance-readout).
-const PERF_HUD=new URLSearchParams(location.search).has('perf')?(()=>{
+// The address's flags, perf, fullres and yaml: after ? they are read on loading; after # they also work while the app runs, as changing
+// only the # part of the address never reloads the page. Removing one from after # turns it off.
+const routeHas=k=>(location.search.slice(1)+'&'+location.hash.slice(1)).split('&').some(x=>x.split('=')[0]===k);
+const routeDrop=k=>{const f=(t,c)=>{const p=t.slice(1).split('&').filter(x=>x&&x.split('=')[0]!==k);return p.length?c+p.join('&'):''};return location.pathname+f(location.search,'?')+f(location.hash,'#')};
+let PERF_HUD=null,_perfH=null;
+function perfSet(on){if(on&&!_perfH)_perfH=perfMake();if(_perfH){_perfH.el.hidden=!on;_perfH.last=_perfH.n=_perfH.f=0}PERF_HUD=on?_perfH:null;renderer.info.autoReset=!on;renderer.info.reset();idleShown=false;wake()}
+function perfMake(){
  const el=document.createElement('div');el.id='perfHud';el.setAttribute('aria-hidden','true');
  el.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;white-space:pre;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#d6e4ff;background:rgba(6,10,18,.78);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 10px';
- document.body.appendChild(el);renderer.info.autoReset=false;
+ document.body.appendChild(el);
  const H={el,dts:new Float64Array(120),n:0,last:0,shown:0,up:0,upc:0,f:0,acc:{calls:0,tris:0,up:0,upc:0}},gl=renderer.getContext();
  const sub=gl.bufferSubData,data=gl.bufferData;   // the context's own methods, so three.js calls go through these
  gl.bufferSubData=function(t,o,src,so,len){H.upc++;const b=src&&src.BYTES_PER_ELEMENT||1;H.up+=len?len*b:src?src.byteLength-(so||0)*b:0;return sub.apply(this,arguments)};
  gl.bufferData=function(t,d){if(d&&d.byteLength){H.upc++;H.up+=d.byteLength}return data.apply(this,arguments)};
- return H})():null;
+ return H}
 function perfHud(now){const H=PERF_HUD,I=renderer.info.render,A=H.acc;
  if(H.last)H.dts[H.n++%120]=now-H.last;H.last=now;
  A.calls+=I.calls;A.tris+=I.triangles;A.up+=H.up;A.upc+=H.upc;H.f++;H.up=H.upc=0;renderer.info.reset();
@@ -2620,7 +2645,7 @@ for(const k of['add','remove']){const f=THREE.Object3D.prototype[k];THREE.Object
 // minutes if it happens again (back to 30 s when frames turn slow for another reason). Gaps over 250 ms are not
 // counted: a window behind others is drawn about once a second, which says nothing about speed. Dots keep their size on screen (their sizes
 // are scaled with it). ?fullres in the address keeps full resolution.
-const RES=[1,.85,.72,.6],RES_ON=!new URLSearchParams(location.search).has('fullres'),resDt=new Float64Array(30);
+const RES=[1,.85,.72,.6],resDt=new Float64Array(30);let RES_ON=!routeHas('fullres');   // #fullres also turns it on and off while the app runs
 let resI=0,resN=0,resT=0,resUp=-1e9,resHold=0,resWait=30000,resLast=0;
 const PT_MATS=[...MK.map(m=>m.pts.material),skyMk.material,...Object.values(FIELDS).map(F=>F.pts.material)].map(m=>({m,base:m.size}));
 function setRes(i){resI=i;const k=RES[i];renderer.setPixelRatio(PR*k);for(const p of PT_MATS)p.m.size=p.base*k;STAR_PXS.value=k}
@@ -2711,6 +2736,173 @@ function frame(now){
 let FIRST=false,SPLASH_OFF=false,CAT_STATUS=false,catWarmUntil;window.__boot&&__boot.status('Drawing the first frame…');
 resize();buildRings();buildMoonUI();applyVis();applySky();renderUI();renderInfo();
 requestAnimationFrame(frame);
+/* ---------- the view as YAML (the ?yaml page; docs/interface.md#the-view-as-yaml) ----------
+   The page shows the current screen as YAML and sets the screen from YAML pasted there. The YAML is absolute: anything left out is false (off,
+   a trail off, no moon groups, 0 for an angle), and a value with no false (the date, the speed, the bodies, the camera's distance and mode)
+   takes the app's first-opening value: now, 1 month / s, the Sun, the double-click distance, the barycentre. Nothing is kept from the screen. */
+const Y_FORMAT='sol-in-motion-view/2',yamlPage=$('yamlPage'),yamlText=$('yamlText'),yamlMsg=$('yamlMsg');
+const Y_PANEL={'':'none',time:'time',object:'object',controls:'controls',coords:'coordinates'};
+const Y_OUT=[['moons',null],['planets','p'],['dwarf_planets','dwarf'],['candidates','candidate'],['asteroids','asteroid'],['comets','comet']];
+const Y_OBJ=[['dwarf_planets','dwarf'],['candidates','candidate'],['asteroids','asteroid'],['comets','comet']];
+const Y_BELT=[['main_belt','belt'],['hildas','hildas'],['jupiter_trojans','trojans'],['neptune_trojans','ntrojans'],['kuiper_belt','kuiper'],['oort_cloud','oort']];
+const Y_SKY=[['milky_way','mw'],['deep_sky','dso'],['stars','st'],['exoplanet_hosts','exo']];
+const Y_TRAIL=[['planets','p'],['major_moons','m'],['minor_moons','s'],['dwarf_planets','dwarf'],['candidates','candidate'],['asteroids','asteroid'],['comets','comet']];
+const yNum=(v,d)=>{const t=Math.abs(v).toFixed(d);return(v<0&&+t?'-':'+')+t};   // no −0.000
+const yDate=jd=>{try{return new Date(Math.round((jd-2440587.5)*86400)*1e3).toISOString().replace(/\.\d+Z$/,'Z')}catch(e){return''}};
+// the screen as YAML: the camera as on the camera position card, to three decimals so that it reads back to the same view
+function yamlOut(){const a=byId[aimId()],c=camPos(),km=c.u*1e6,un=km<1?'m':km<1e3?'km':km<1e6?'Mm':c.u<AU?'Gm':'AU',
+  mode=cam.orbit?cam.orbit.mode:hasBary(a)&&!AIM.has(a.id)?'bary':'body',roll=(r=>Math.round(r*1e3)===-18e4?180:r)(((camRoll()/DEG)%360+540)%360-180),b=v=>v?'true':'false',
+  tl=k=>TLEN[tlIdx(S.tl[k])][1].toLowerCase(),L=[];
+ L.push('# Sol In Motion — view description','format: '+Y_FORMAT,'',
+  'time:','  date: '+yDate(S.jd)+'   # UTC','  playing: '+b(S.playing),'  direction: '+(S.dir<0?'backward':'forward')+'   # forward | backward',
+  '  speed: '+SPEEDS[S.speed][0]+'   # '+SPEEDS.map(s=>s[0]).join(' | '),'',
+  'bodies:','  reference: '+S.center+'   # held still','  selected: '+S.focus,'',
+  'focused_view: '+b(PAIR&&S.focus!==S.center)+'   # only the selected object and the reference','',
+  'camera:','  mode: '+mode+'   # bary | body | fixed | geo','  from: '+a.id+'   # what the distance and angles are measured from',
+  '  distance: { value: '+(+(c.u/CP_UNIT[un]).toPrecision(7))+', unit: '+un+' }   # m | km | Mm | Gm | AU',
+  '  lat: '+yNum(c.e,3)+'   # ecliptic latitude, -90 to +90','  lon: '+yNum(c.l,3)+'   # galactic longitude, -180 to +180; 0 towards the galactic centre',
+  '  roll: '+yNum(roll,3)+'   # -180 to +180, positive clockwise');
+ if(cam.orbit)L.push('  yaw: '+yNum(((cam.orbit.yaw/DEG)%360+540)%360-180,3)+'   # fixed and geo: looking left (-) or right (+)','  pitch: '+yNum(cam.orbit.pitch/DEG,3)+'   # fixed and geo: looking down from the horizon');
+ L.push('','screen:','  fullscreen: '+b(document.body.classList.contains('fs')),'  menu_collapsed: '+b(!!S.pmin),
+  '  phone_panel: '+(Y_PANEL[document.body.dataset.mobilePanel||'']||'none')+'   # phones: none | time | object | controls | coordinates','',
+  'show:','  labels: '+b(S.labels),'  distance_rings: '+b(S.rings),'  outlines:',...Y_OUT.map(([n,k])=>'    '+n+': '+b(k?S.ol[k]:S.orbits)),
+  '  objects:',...Y_OBJ.map(([n,k])=>'    '+n+': '+b(S.cat[k])),'  moon_groups: ['+[...MG].join(', ')+']   # e.g. jupiter:galilean; the Moon is always shown',
+  '  belts:',...Y_BELT.map(([n,k])=>'    '+n+': '+b(S.cat[k])),'  sky:',...Y_SKY.map(([n,k])=>'    '+n+': '+b(S.skyp[k])),
+  '    constellations: { on: '+b(S.skyp.con)+', set: '+(S.skyp.conMode==='zod'?'zodiac':'all')+', figures: '+b(S.skyp.conFig)+', boundaries: '+b(S.skyp.conBnd)+' }',
+  '  realistic_textures: '+b(S.realTex),'  sky_resolution: '+S.skyRes+'   # auto | 4k | 8k','',
+  'trails:   # '+TLEN.map(t=>t[1].toLowerCase()).join(' | '),...Y_TRAIL.map(([n,k])=>'  '+n+': '+tl(k)));
+ return L.join('\n')+'\n'}
+
+// a small YAML reader for this format: nested maps by indentation, "- " lists, { } and [ ] on one line, # comments, quoted or plain values
+function yStrip(s){s=s.replace(/\t/g,'  ');let q='';for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch===q)q='';continue}
+  if(ch==='"'||ch==="'")q=ch;else if(ch==='#'&&(i===0||/\s/.test(s[i-1])))return s.slice(0,i)}return s.replace(/\s+$/,'')}
+function ySplit(s,n){const out=[];let q='',d=0,cur='';for(const ch of s){if(q){cur+=ch;if(ch===q)q='';continue}
+  if(ch==='"'||ch==="'")q=ch;else if(ch==='{'||ch==='[')d++;else if(ch==='}'||ch===']')d--;
+  if(ch===','&&!d){out.push(cur.trim());cur=''}else cur+=ch}
+ if(q||d)throw'Line '+n+': a quote or bracket is not closed';if(cur.trim())out.push(cur.trim());return out}
+function yScalar(v){v=v.trim();const m=v.match(/^(["'])(.*)\1$/);return m?m[2]:v}
+function yVal(v,n){if(v.startsWith('{')){if(!v.endsWith('}'))throw'Line '+n+': "{" is not closed on the same line';const o={};
+  for(const p of ySplit(v.slice(1,-1),n)){const m=p.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/);if(!m)throw'Line '+n+': expected "name: value" inside { }';o[m[1]]=yVal(m[2],n)}return o}
+ if(v.startsWith('[')){if(!v.endsWith(']'))throw'Line '+n+': "[" is not closed on the same line';return ySplit(v.slice(1,-1),n).map(x=>yVal(x,n))}
+ return yScalar(v)}
+function yamlParse(src){const lines=src.replace(/\r/g,'').split('\n').map(yStrip),root={},stack=[{ind:-1,obj:root}];
+ const next=i=>{for(let j=i+1;j<lines.length;j++)if(lines[j].trim())return j;return-1},indent=s=>s.length-s.trimStart().length;
+ for(let i=0;i<lines.length;i++){const s=lines[i];if(!s.trim())continue;const ind=indent(s),t=s.trim(),n=i+1,item=t==='-'||t.startsWith('- ');
+  while(stack.length>1){const top=stack[stack.length-1];if(Array.isArray(top.obj)?item&&ind>=top.ind:ind>top.ind)break;stack.pop()}
+  const top=stack[stack.length-1];
+  if(item){if(!Array.isArray(top.obj))throw'Line '+n+': a list item ("- ") is not expected here';top.obj.push(yVal(t.slice(1).trim(),n));continue}
+  if(Array.isArray(top.obj))throw'Line '+n+': expected a list item ("- ")';
+  const m=t.match(/^([A-Za-z_][\w-]*)\s*:(?:\s+(.*))?$/);if(!m)throw'Line '+n+': expected "name: value"';
+  const k=m[1],v=(m[2]||'').trim();if(Object.prototype.hasOwnProperty.call(top.obj,k))throw'Line '+n+': "'+k+'" appears twice';
+  if(v){top.obj[k]=yVal(v,n);continue}
+  const j=next(i),ns=j<0?'':lines[j],ni=indent(ns),list=ns.trim()==='-'||ns.trim().startsWith('- ');
+  if(j>=0&&(ni>ind||(list&&ni===ind))){const child=list?[]:{};top.obj[k]=child;stack.push({ind:list?ind:ind,obj:child})}else top.obj[k]=null}
+ return root}
+
+// what the YAML asks for, checked against the app before anything changes; throws a list of problems
+function yamlPlan(doc){const E=[],P={},isMap=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ const map=(v,p)=>{if(v==null)return{};if(!isMap(v)){E.push(p+': expected settings under it');return{}}return v};
+ const keys=(o,ok,p)=>{for(const k in o)if(!ok.includes(k))E.push((p?p+'.':'')+k+': not a setting of this format')};
+ const bool=(v,p)=>{if(v==null)return false;const s=String(v).toLowerCase();if(['true','yes','on'].includes(s))return true;if(['false','no','off'].includes(s))return false;E.push(p+': expected true or false');return false};
+ const num=(v,p,lo,hi)=>{if(v==null)return null;const s=String(v).replace(/[−–]/g,'-').replace(/°$/,'');if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)){E.push(p+': expected a number');return null}
+  const x=+s;if(x<lo||x>hi){E.push(p+': '+lo+' to '+hi);return null}return x};
+ const pick=(v,p,opts)=>{if(v==null)return null;const s=String(v).toLowerCase().replace(/\s+/g,' ').trim(),i=opts.findIndex(o=>o.toLowerCase()===s);if(i<0){E.push(p+': one of '+opts.join(', '));return null}return i};
+ const body=(v,p)=>{if(v==null)return null;const s=String(v).trim().toLowerCase(),o=byId[s]||OBJ.find(o=>o.name.toLowerCase()===s);if(!o){E.push(p+': no body called "'+v+'"');return null}return o.id};
+ keys(doc,['format','time','bodies','focused_view','camera','screen','show','trails'],'');
+ if(doc.format!=null&&doc.format!==Y_FORMAT)E.push('format: this page reads '+Y_FORMAT);
+ const t=map(doc.time,'time');keys(t,['date','playing','direction','speed'],'time');
+ P.jd=nowJD();if(t.date!=null){const ms=Date.parse(String(t.date));if(isNaN(ms))E.push('time.date: expected a UTC date and time such as 2029-04-13T21:46:00Z');else P.jd=ms/864e5+2440587.5}
+ P.playing=bool(t.playing,'time.playing');const dr=pick(t.direction,'time.direction',['forward','backward']);P.dir=dr?-1:1;
+ const sp=pick(t.speed,'time.speed',SPEEDS.map(s=>s[0]));P.speed=sp??5;
+ const bd=map(doc.bodies,'bodies');keys(bd,['reference','selected'],'bodies');
+ P.center=body(bd.reference,'bodies.reference')||'sun';P.focus=body(bd.selected,'bodies.selected')||P.center;
+ P.pair=bool(doc.focused_view,'focused_view')&&P.focus!==P.center;const aim=P.pair?P.center:P.focus;
+ const c=map(doc.camera,'camera');keys(c,['mode','from','distance','lat','lon','roll','yaw','pitch'],'camera');
+ const md=pick(c.mode,'camera.mode',['bary','body','fixed','geo']);P.mode=md==null?null:['bary','body','fixed','geo'][md];
+ if(P.mode==='bary'&&!hasBary(byId[aim]))E.push('camera.mode: '+byId[aim].name+' has no barycentre to aim at');
+ if((P.mode==='fixed'||P.mode==='geo')){if(P.pair)E.push('camera.mode: '+P.mode+' cannot be used with focused_view');else if(!canOrbit(byId[aim]))E.push('camera.mode: '+P.mode+' is not available for '+byId[aim].name)}
+ if(c.from!=null){const f=body(c.from,'camera.from');if(f&&f!==aim)E.push('camera.from: here the camera measures from '+byId[aim].id+(P.pair?' (focused view: the reference)':' (the selected body)'))}
+ if(c.distance!=null){const d=isMap(c.distance)?c.distance:{};keys(d,['value','unit'],'camera.distance');
+  const u=c.distance.unit==null?'AU':Object.keys(CP_UNIT).find(k=>k.toLowerCase()===String(c.distance.unit).toLowerCase()),v=num(d.value,'camera.distance.value',0,1e12);
+  if(!isMap(c.distance)||d.value==null)E.push('camera.distance: expected { value: …, unit: … }');else if(!u)E.push('camera.distance.unit: m, km, Mm, Gm or AU');else if(v!=null)P.r=v*CP_UNIT[u];
+  if(P.r!=null&&!(P.r>0))E.push('camera.distance: must be above 0')}
+ P.lat=num(c.lat,'camera.lat',-90,90);P.lon=num(c.lon,'camera.lon',-180,180);P.roll=num(c.roll,'camera.roll',-180,180);
+ P.yaw=num(c.yaw,'camera.yaw',-180,180);P.pitch=num(c.pitch,'camera.pitch',-1.2/DEG,2.6/DEG);
+ const sc=map(doc.screen,'screen');keys(sc,['fullscreen','menu_collapsed','phone_panel'],'screen');
+ P.fs=bool(sc.fullscreen,'screen.fullscreen');P.pmin=bool(sc.menu_collapsed,'screen.menu_collapsed');
+ const pp=pick(sc.phone_panel,'screen.phone_panel',Object.values(Y_PANEL));P.panel=pp==null?'':Object.keys(Y_PANEL)[pp];
+ const sh=map(doc.show,'show');keys(sh,['labels','distance_rings','outlines','objects','moon_groups','belts','sky','realistic_textures','sky_resolution'],'show');
+ P.labels=bool(sh.labels,'show.labels');P.rings=bool(sh.distance_rings,'show.distance_rings');P.realTex=bool(sh.realistic_textures,'show.realistic_textures');
+ const grp=(v,p,list,into)=>{const o=map(v,p);keys(o,list.map(x=>x[0]),p);for(const[n,k]of list)into(k,bool(o[n],p+'.'+n))};
+ P.ol={};P.cat={};P.skyp={};grp(sh.outlines,'show.outlines',Y_OUT,(k,v)=>k?P.ol[k]=v:P.orbits=v);
+ grp(sh.objects,'show.objects',Y_OBJ,(k,v)=>P.cat[k]=v);grp(sh.belts,'show.belts',Y_BELT,(k,v)=>P.cat[k]=v);
+ const sky=map(sh.sky,'show.sky');keys(sky,[...Y_SKY.map(x=>x[0]),'constellations'],'show.sky');for(const[n,k]of Y_SKY)P.skyp[k]=bool(sky[n],'show.sky.'+n);
+ const cn=map(sky.constellations,'show.sky.constellations');keys(cn,['on','set','figures','boundaries'],'show.sky.constellations');
+ P.skyp.con=bool(cn.on,'show.sky.constellations.on');P.skyp.conFig=bool(cn.figures,'show.sky.constellations.figures');P.skyp.conBnd=bool(cn.boundaries,'show.sky.constellations.boundaries');
+ const cs=pick(cn.set,'show.sky.constellations.set',['all','zodiac']);P.skyp.conMode=cs?'zod':'all';
+ const res=pick(sh.sky_resolution,'show.sky_resolution',['auto','4k','8k']);P.skyRes=['auto','4k','8k'][res??0];if(P.skyRes==='8k'&&!SKY8_OK)E.push('show.sky_resolution: this device\'s graphics cannot show 8K textures');
+ const mg=sh.moon_groups==null?[]:sh.moon_groups,all=allMoonKeys();if(!Array.isArray(mg))E.push('show.moon_groups: expected a list, such as [jupiter:galilean]');
+ else{P.mg=[];for(const g of mg){const s=String(g).trim().toLowerCase();if(all.includes(s))P.mg.push(s);else E.push('show.moon_groups: no group called "'+g+'"')}}
+ const tr=map(doc.trails,'trails');keys(tr,Y_TRAIL.map(x=>x[0]),'trails');P.tl={};
+ for(const[n,k]of Y_TRAIL){const i=pick(tr[n]==null?'off':String(tr[n])==='false'?'off':tr[n],'trails.'+n,TLEN.map(x=>x[1]));P.tl[k]=i==null?0:TLEN[i][0]}
+ if(E.length)throw E;return P}
+
+// set the screen: the settings and bodies at once, then (once the bodies are at the new date) the camera, then the roll, which needs the camera in place
+function yamlApply(P,done){
+ S.jd=P.jd;S.playing=P.playing;S.dir=P.dir;S.speed=P.speed;
+ S.labels=P.labels;S.rings=P.rings;S.orbits=P.orbits;Object.assign(S.ol,P.ol);Object.assign(S.cat,P.cat);
+ if(P.realTex!==S.realTex){S.realTex=P.realTex;applyTextures();refreshCatalogueTextures()}if(P.skyRes!==S.skyRes){S.skyRes=P.skyRes;loadSky()}
+ Object.assign(S.skyp,P.skyp);MG.clear();P.mg.forEach(g=>MG.add(g));Object.assign(S.tl,P.tl);
+ const orbit=P.mode==='fixed'||P.mode==='geo';if(cam.orbit&&(!orbit||P.focus!==S.focus))setOrbit('');PAIR=false;
+ if(P.center!==S.center)setCenter(P.center);setFocus(P.focus,false);fT=1;turn=null;PAIR=P.pair;
+ const a=byId[P.pair?P.center:P.focus];if(hasBary(a)){if(P.mode==='body')AIM.add(a.id);else AIM.delete(a.id);a.aimW=AIM.has(a.id)?0:1}   // left out: the barycentre, as on first opening
+ applySky();applyCon();applyVis();buildMoonUI();syncTrails(true);setMin(P.pmin);if(P.fs!==document.body.classList.contains('fs'))setFS(P.fs);
+ renderUI();save();wake();
+ const after=(n,f)=>{wake();requestAnimationFrame(()=>n>1?after(n-1,f):f())};
+ after(2,()=>{if(P.home){cam.theta=.7;cam.phi=1.05;cam.dist=cam.distT=fitDist(1.9);fT=1;turn=null;return after(2,()=>{cam.roll=0;done('')})}   // #reset: the opening view
+  const o=byId[aimId()],r=P.r??(orbit?dispR(o)*1.25:P.pair?pairDist():flyDist(o)),lat=(P.lat??0)*DEG,lon=P.lon??0,f=o.d,la=CP_LGC+lon*DEG;   // left out: the distance of a double-click (orbit: entering it), angles 0
+  let err='';
+  if(orbit){if(!cam.orbit||cam.orbit.mode!==P.mode)setOrbit(P.mode);const R=dispR(o);
+   if(r<R*1.02||r>R*O_MAXR)err='camera.distance: in '+P.mode+' mode, '+fmtCam(R*1.02)+' to '+fmtCam(R*O_MAXR)+' from the centre of '+o.name;
+   else{// over the equator: where it meets the vertical plane through the longitude (the latitude adds nothing in orbit)
+    const N=_oN.copy(_oY).applyQuaternion(orbitQ(o,P.mode,S.jd)),D=_oT.set(Math.cos(la),0,-Math.sin(la)),w=_ob.set(Math.sin(la),0,Math.cos(la)).cross(N).negate();
+    if(w.lengthSq()<1e-12)w.copy(D);if(w.dot(D)<0)w.negate();orbitAim(o,w.normalize());cam.orbit.yaw=(P.yaw??0)*DEG;cam.orbit.pitch=(P.pitch??0)*DEG;cam.dist=cam.distT=r}}
+  else{let z=(r*Math.sin(lat)-f[1])/r;
+   if(Math.abs(z)>1)err='camera.lat: at this distance from '+o.name+' the latitude can only reach '+yNum(Math.asin(Math.max(-1,Math.min(1,(f[1]+(f[1]>0?r:-r))/r)))/DEG,1)+'°';
+   else{z=Math.max(-.9999995,Math.min(.9999995,z));const cz=Math.sqrt(1-z*z),u=[cz*Math.cos(la),z,-cz*Math.sin(la)],T=camPt(o,S.jd,_cpT),
+     w=[f[0]+r*u[0]-T[0],f[1]+r*u[1]-T[1],f[2]+r*u[2]-T[2]],d=Math.hypot(...w);
+    if(d>MAX_ZOOM_DISTANCE)err='camera.distance: at most 250,000 AU away';else if(d<minD())err='camera.distance: too close, the camera stays outside '+o.name;
+    else{fT=1;turn=null;cam.theta=Math.atan2(w[0],w[2]);cam.phi=Math.min(Math.PI-1e-3,Math.max(1e-3,Math.acos(Math.max(-1,Math.min(1,w[1]/d)))));cam.dist=cam.distT=d}}}
+  if(err)return done(err);const roll=(P.roll??0)*DEG;
+  after(2,()=>{cam.roll=roll-(camRoll()-cam.roll);wake();after(2,()=>{cam.roll+=roll-camRoll();done('')})})})}
+
+// the address's ?yaml (on loading) or #yaml (also while the app runs: changing only the # part never reloads the page) opens it
+let yamlPushed=false;
+function openYaml(push){if(push&&!routeHas('yaml')){history.pushState({yaml:1},'',location.pathname+location.search+(location.hash?location.hash+'&yaml':'#yaml'));yamlPushed=true}
+ if(mobileView.matches)setMobilePanel('');yamlPage.hidden=false;document.body.classList.add('yaml');yamlMsg.textContent='';
+ const fill=()=>{yamlText.value=yamlOut();yamlText.focus({preventScroll:true});yamlText.setSelectionRange(0,0);yamlText.scrollTop=0};
+ FIRST?fill():requestAnimationFrame(function w(){FIRST?fill():requestAnimationFrame(w)})}
+function closeYaml(){if(yamlPage.hidden)return;yamlPage.hidden=true;document.body.classList.remove('yaml');
+ if(routeHas('yaml')){if(yamlPushed){yamlPushed=false;history.back()}else history.replaceState(history.state,'',routeDrop('yaml'))}}
+$('yamlOpen').onclick=()=>openYaml(true);$('yamlClose').onclick=closeYaml;
+$('yamlCopy').onclick=()=>{navigator.clipboard?.writeText(yamlText.value).then(()=>{yamlMsg.className='';yamlMsg.textContent='Copied.'},()=>{yamlMsg.className='err';yamlMsg.textContent='The browser did not allow copying: select the text and copy it.'})};
+$('yamlApply').onclick=()=>{let P;yamlMsg.className='err';
+ try{P=yamlPlan(yamlParse(yamlText.value))}catch(e){yamlMsg.textContent=Array.isArray(e)?'Not applied: '+e.join('; ')+'.':'Not applied: '+e+'.';return}
+ yamlMsg.className='';yamlMsg.textContent='Applying…';const panel=P.panel;
+ yamlApply(P,err=>{if(err){yamlMsg.className='err';yamlMsg.textContent='Applied, except the camera: '+err+'.';return}
+  closeYaml();if(panel&&mobileView.matches)setMobilePanel(panel)})};
+yamlPage.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeYaml()}});
+// #reset while the app runs: the opening view and settings, without reloading, and the saved settings cleared
+function resetView(){const D=S_DEF(),clear=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}};
+ if(catOpen)closeCat();if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}if(mobileView.matches)setMobilePanel('');clearSky();AIM.clear();
+ yamlApply({jd:D.jd,playing:D.playing,dir:D.dir,speed:D.speed,labels:D.labels,rings:D.rings,orbits:D.orbits,ol:D.ol,cat:D.cat,skyp:D.skyp,realTex:D.realTex,skyRes:D.skyRes,mg:[],
+  tl:{p:10957.5,m:365.25,s:0,dwarf:10957.5,candidate:10957.5,asteroid:10957.5,comet:10957.5},center:'sun',focus:'sun',pair:false,mode:null,fs:false,pmin:false,home:true},clear);
+ HIST.length=0;tlPrev=null;outlinePrev=null;clear()}
+function syncRoute(){if(routeHas('reset')){history.replaceState(null,'',routeDrop('reset'));resetView()}
+ if(routeHas('yaml')){if(yamlPage.hidden)openYaml(false)}else{yamlPushed=false;if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}}
+ if(routeHas('perf')!==!!PERF_HUD)perfSet(routeHas('perf'));
+ if(RES_ON===routeHas('fullres')){RES_ON=!RES_ON;if(!RES_ON&&resI)setRes(0);wake()}}
+addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);syncRoute();
 window.__sse={PERF,S,OBJ,byId,LOD,setFocus,setCenter,MG,applyVis,buildMoonUI,cam,res:{set:i=>{setRes(i);resT=performance.now();resN=0;wake()},get step(){return resI},steps:RES},get idle(){return idleLeft<=0}};
 }
 </script>

@@ -1,5 +1,5 @@
 diff --git a/docs/interface.md b/docs/interface.md
-index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..d9e43d9d599b48c018dee5cd690320f408b164d6 100644
+index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..28165e6b915d980b678d173abaeba15956f4b347 100644
 --- a/docs/interface.md
 +++ b/docs/interface.md
 @@ -11,14 +11,14 @@ Sol In Motion is designed primarily for desktop. A mobile version is also availa
@@ -7,8 +7,9 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..d9e43d9d599b48c018dee5cd690320f4
  - **The object card** (top right): the selected body ([The object card](#the-object-card)), or the selected star, nebula, galaxy or constellation.
  - **The time bar** (along the bottom): the date and the speed of time ([The time bar](#the-time-bar)).
 -- **The camera position card** (bottom right on wide desktop screens, inside the object panel on phones): where the camera is ([The camera position card](#the-camera-position-card)).
+-- **The performance readout** (top centre, only when `?perf` is added to the address): the frame rate and how much drawing each frame takes ([Performance readout](#performance-readout)).
 +- **The camera position card** (bottom right on wide desktop screens; on phones, **Coordinates** in the menu's View section): where the camera is ([The camera position card](#the-camera-position-card)).
- - **The performance readout** (top centre, only when `?perf` is added to the address): the frame rate and how much drawing each frame takes ([Performance readout](#performance-readout)).
++- **The performance readout** (top centre, only when `?perf` or `#perf` is added to the address): the frame rate and how much drawing each frame takes ([Performance readout](#performance-readout)).
  - **Catalogue Menu** (full screen, opened with the book icon): every object with a picture and a short description ([Catalogue Menu](#catalogue-menu)).
  - **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, select the logo to the left of **Sol In Motion** at the top of the menu. Use **✕** or `Esc` to return.
  
@@ -29,7 +30,7 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..d9e43d9d599b48c018dee5cd690320f4
  | Fly to an object | Select its name in the scene or in **Find** (`/`). In the **Catalogue Menu**, tap its entry on a phone or double-click it on desktop. |
  | Browse every object | Press `C` or select the book icon next to **Fullscreen** on desktop or next to **Find an object** on a phone. [Catalogue Menu](#catalogue-menu) |
  | **Make an object the centre** (hold it still) | Double-click it, pick it under *Reference body*, use the **Hold … still** button on its card, or press `Enter` for the selected one |
-@@ -56,6 +57,10 @@ While the app loads, a splash screen shows its name and what it is doing, such a
+@@ -56,6 +57,14 @@ While the app loads, a splash screen shows its name and what it is doing, such a
  | `O` | Turn all orbit outlines off or restore the groups that were on |
  | `Backspace` | Go back to the previously selected object |
  | `F` | Fullscreen mode on or off (`Esc` also leaves it) |
@@ -37,10 +38,14 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..d9e43d9d599b48c018dee5cd690320f4
 +| `A` `D` | Move the camera 1° left / right in galactic longitude |
 +| `Q` `E` | Roll the view 1° left / right |
 +| `Esc` | Straighten a tilted view, once the Catalogue Menu, About, fullscreen mode or a phone panel is closed |
++
++### Address flags
++
++Four words added to the app's address change what it shows: `perf` (the [performance readout](#performance-readout)), `fullres` (full resolution, even on slow frames: [Resolution on slow frames](#resolution-on-slow-frames)), `yaml` (the [view as YAML](#the-view-as-yaml)) and `reset`. `reset` clears the [saved settings](#saved-settings) and puts the app back as on first opening: the current date, the Sun held still, the opening camera view and every setting at its default. It then removes itself from the address, so it acts once. After `?` (as in `…/?perf`) the browser loads the app again with the flag on. After `#` (as in `…/#perf`) the flag also works in the app already open, without loading it again, and removing it turns the flag off. Several can be combined with `&`, as in `#perf&yaml`.
  
  ## The menu
  
-@@ -66,6 +71,7 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
+@@ -66,6 +75,7 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
  - **Show**:
    - quick views: **Show everything** or **Planets only**;
    - **Moons**: **Major moons**, **All moons** or **No moons**, or open a planet, *Dwarf planets & candidates* or *Asteroids* and switch moon groups on one at a time (**All** / **None** per group). Switching on a moon of a dwarf planet or asteroid also shows its parent. A planet's moons appear only as you zoom towards it ([When moons appear](#when-moons-appear));
@@ -48,7 +53,16 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..d9e43d9d599b48c018dee5cd690320f4
    - **Small bodies**: **Dwarf planets**, **Candidates**, **Asteroids & centaurs**, **Comets**, or **All** / **None**;
    - **Belts**: **Main asteroid belt**, **Hilda asteroids**, **Jupiter trojans**, **Neptune trojans**, **Kuiper belt**, **Oort cloud** (statistical clouds, not catalogued objects; [Belts](sources.md#belts)), or **All** / **None**. When the camera is more than 10 AU from the Sun, the app draws fewer points to keep the view clear, whichever object is selected: the belts are all centred on the Sun, so they look the same from a given distance whether the camera is looking at the Sun or at Pluto. The wider Neptune trojan and Kuiper belt clouds thin more gradually. The Oort cloud does the opposite: it surrounds the whole solar system, so it appears only as the camera moves out beyond about 300 AU from the Sun, and is complete beyond 3,000 AU; from inside, its points lie all around the view. Each point's orbit is sent to the graphics card once, and the graphics card works out every point's position for the date each frame, so a running clock costs the app no work for the belts.
    - **Orbit outlines**: **Moons** (on by default), **Planets**, **Dwarf planets**, **Candidates**, **Asteroids & centaurs** and **Comets** (off by default), or **All** / **None**. The link beside the heading explains how bodies are selected for outlines. An outline shows the orbit on the date shown and is redrawn as the date moves on. It appears for a body that is shown and is not the one held still, drawn faintly in the body's own colour (the moons' in pale blue).
-@@ -120,9 +126,12 @@ Select an object in the scene or with **Find**. On a phone, tap the selected obj
+@@ -75,7 +85,7 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
+     - **Up close**, an outline the camera comes close to is drawn with extra points near the camera, so it stays a smooth curve instead of showing as straight pieces, each piece bowing out from the true orbit by at most half a pixel. The orbits are true ellipses, so the extra points lie exactly on them (for a planet between its two tables of elements, or a small body between two fitted time windows, the two ellipses blended as the body's position is); the Moon's path is drawn as a curve through 257 points of its lunar theory (and one more beyond each end), within about 20 m of it, where straight lines would cut corners by up to 33 km. Outlines are drawn as precisely as trails ([Trails](#trails)).
+ - **Beyond the solar system**: **Milky Way & faint stars**, **Nebulae, clusters & galaxies**, **Bright star names**, **Stars with known planets**, and **Constellations (IAU)** (off by default) with **All 88** or **Zodiac (13)**, **Figures** and **Boundaries** ([constellations](catalogue/constellations.md)).
+ - **Trails**: a length slider for each group of bodies ([Trails](#trails)).
+-- **View**: **Labels**, **Distance rings (AU)** (circles at 1, 2, 5, 10, 20, 30, 50 and 100 AU around the body held still, in the ecliptic plane), and framing buttons: **Inner planets** or **Whole system**.
++- **View**: **Labels**, **Distance rings (AU)** (circles at 1, 2, 5, 10, 20, 30, 50 and 100 AU around the body held still, in the ecliptic plane), and framing buttons: **Inner planets** or **Whole system**. **View as YAML** opens the screen as text ([The view as YAML](#the-view-as-yaml)).
+ - **Images**:
+   - **Realistic surface textures** (on by default): off, every body uses its painted texture, Saturn's rings the painted ring, the Earth shows no city lights, the surface notes on the cards are hidden, and no map files are downloaded; turning it back on reuses any maps already downloaded ([Surface maps](sources.md#surface-maps));
+   - **Sky map detail**: **Auto** (8K on capable devices, otherwise 4K), **4K** or **8K**. Forcing 8K still falls back to 4K if the 8K file fails to load; the 8K option is disabled on devices whose graphics cannot show textures 8192 pixels wide. Each map is downloaded at most once per visit ([Sky map loading](#sky-map-loading)).
+@@ -120,9 +130,12 @@ Select an object in the scene or with **Find**. On a phone, tap the selected obj
  - **From** the body held still: the distance, in kilometres below 20 million km and in AU above;
  - **Light time:** how long light takes to cover that distance;
  - **From the Sun**, **Radius** (with ≈ and *est.* for a [placeholder size](#what-is-not-to-scale)), **Rotation** (dwarf planets, asteroids, centaurs and comets: the spin period the app uses, in minutes, hours or days, or *illustrative* where none is published) and **Orbital period** (in hours, days or years; *retrograde* for moons that orbit backwards; for the moons of dwarf planets and asteroids fitted in time windows, the period of the orbit on the date shown: Dimorphos's is 11.9 hours before NASA's DART impact on 26 September 2022 and 11.4 hours after; for asteroids and comets whose orbits planets reshape, the period of the orbit they follow on the date shown, worked out from their position and speed: 81P/Wild 2 reads about 49 years before its 1974 Jupiter flyby and 6.2 years after, Apophis 324 days before its 2029 Earth flyby and 423 days after. Near perihelion it gives the value from the outer part of the orbit, where it is meaningful; during a close pass by a planet it reads *changing*; long-period comets keep their JPL value). Where a radius, rotation period or orbital period does not come from NASA or JPL, a **source** link after the value opens the paper or record it comes from (for example Uranus's irregular moons' radii, the IAU rotation rates of the bodies turned to their prime meridian, and the orbits of Hiʻiaka, Namaka, Xiangliu, Skamandrios, Queta and Menoetius); a placeholder, which has no source, links instead to the note that explains it (**why est.** for a [placeholder size](#what-is-not-to-scale), **why** for an illustrative rotation). Which values: [moon sizes](sources.md#moon-sizes), [small bodies](catalogue/small-bodies.md#notes-on-sizes-and-rotation), [moons of dwarf planets and asteroids](catalogue/moons-small-bodies.md#notes);
@@ -63,7 +77,7 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..d9e43d9d599b48c018dee5cd690320f4
  
  Objects in the sky have their own card: deep-sky objects give their distance, constellation and apparent size; named stars their magnitude and spectral type; stars with planets their distance and number of planets; all three their position (RA and Dec). Constellations give their abbreviation, area, size rank and, for the zodiac, the dates the Sun passes through. Links go to the catalogue entry and SIMBAD, plus the NASA image or the NASA Exoplanet Archive where there is one. Use **Return to selected body** on a phone or the card's **✕** on desktop to go back to the selected body.
  
-@@ -146,15 +155,37 @@ Some notes add a short detail: Earth "No city lights before 1950", Venus "Surfac
+@@ -146,15 +159,95 @@ Some notes add a short detail: Earth "No city lights before 1950", Venus "Surfac
  
  ## The camera position card
  
@@ -102,11 +116,83 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..d9e43d9d599b48c018dee5cd690320f4
 +- **While in orbit:** dragging looks around, left and right turns the view, up and down tilts it. Zooming changes the orbit's height, from 2% of the radius above the surface to 4.62 radii from the centre, where the object's centre would come into the bottom of the view. On the camera position card, the distance and roll can be edited; the latitude and longitude follow the orbit.
 +- **Leaving:** choose **Bary** or the body's name, or select another object. The camera goes to the distance a double-click on the object's label gives, and the roll resets to 0°.
 +
++## The view as YAML
++
++**View as YAML** (menu → View) opens a page with the whole screen written out as YAML: the date and speed, the body held still and the selected one, the focused view, the camera, the screen and every **Show** setting and trail length. Adding `?yaml` or `#yaml` to the address opens the same page directly ([Address flags](#address-flags)). **Copy** copies the text; **Apply** sets the screen from it, and closes the page; **✕**, `Esc` or the browser's back button closes it without changing anything.
++
++The text can be edited, or another view pasted in. When it is applied:
++
++- **The text is absolute:** it describes the whole screen, and nothing is kept from the one shown before. Anything left out is false: on/off settings are off, trails off, `moon_groups` none, `playing` paused, `direction` forward, and the camera's `lat`, `lon`, `roll`, `yaw` and `pitch` 0°.
++- **Values with no false take the app's first-opening value:** the date is now, the speed 1 month / s, the body held still the Sun, the selected body the one held still, the camera aims at the barycentre (for bodies that have one) from the distance a double-click on its label gives (in Fixed or Geo, a quarter of the radius above the surface), the constellation set all 88, the sky map size Auto, and no phone panel is open.
++- **Nothing changes if anything is wrong:** a misspelt name, a value out of range or a camera mode the object doesn't have. The page lists the problems.
++
++```yaml
++format: sol-in-motion-view/2
++
++time:
++  date: 2029-04-13T21:46:00Z   # UTC
++  playing: false
++  direction: forward           # forward | backward
++  speed: 1 hour / s            # as on the time bar
++
++bodies:
++  reference: earth             # held still
++  selected: apophis
++
++focused_view: true             # only the selected object and the body held still
++
++camera:
++  mode: body                   # bary | body | fixed | geo
++  from: earth                  # what the card measures from (checked, not set)
++  distance: { value: 0.0008, unit: AU }   # m | km | Mm | Gm | AU
++  lat: +62.0                   # ecliptic latitude, as on the card
++  lon: -35.0                   # galactic longitude, as on the card
++  roll: 180.0                  # as on the card
++  # yaw: 0                     # fixed and geo only: looking left or right
++  # pitch: 12.5                # fixed and geo only: looking down from the horizon
++
++screen:
++  fullscreen: false
++  menu_collapsed: false
++  phone_panel: none            # phones: none | time | object | controls | coordinates
++
++show:
++  labels: true
++  distance_rings: true
++  outlines: { moons: true, asteroids: true }
++  objects: { asteroids: true }
++  moon_groups: []              # e.g. [jupiter:galilean, saturn:main]
++
++trails:
++  planets: 30 years
++  asteroids: 1 week
++```
++
++The full list of settings is what the page shows when it opens. Bodies can be given by id (as in the [catalogue](catalogue.md)) or by name.
++
++**The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used; `yaw` and `pitch` say where it looks.
++
++**One limit comes from the card:** its latitude is the camera's height above the ecliptic through the body held still, over the distance. When the camera is closer to the object than the object is to that plane (a close view of Pluto with the Sun held still, for example), the card reads ±90° whatever the camera's direction, and such a view cannot be rebuilt from it. The page then applies everything else and says why the camera was not moved.
++
  ## Trails
  
  A trail is the path a body has followed **as seen from the body held still**. With the Sun held still, planets trace their orbits; with Earth held still, Mars traces its loops in the sky; and a moon's trail combines its orbit with its planet's path.
+@@ -277,11 +370,11 @@ After the last change it goes on drawing for 45 more frames (about three quarter
+ 
+ When frames are slow, the app draws fewer pixels and lets the browser scale the picture up to the window: 85%, then 72%, then 60% of the screen's resolution. It goes one step down when the median of the last 30 frames is slower than about 43 frames a second, and one step back up when frames run near 60 a second again, at most every 4 seconds. If a step up makes frames slow again within 3 seconds, it waits 30 seconds before trying again, and twice as long after each further failure, up to 5 minutes, so it does not flicker between two steps. Dots (bodies, stars, belts) keep their size on screen at every step.
+ 
+-Pauses longer than a quarter of a second are not counted: browsers draw a window that is behind others only about once a second, which says nothing about how fast the app can draw. Add `?fullres` to the address to keep full resolution.
++Pauses longer than a quarter of a second are not counted: browsers draw a window that is behind others only about once a second, which says nothing about how fast the app can draw. Add `?fullres` or `#fullres` to the address to keep full resolution.
+ 
+ ### Performance readout
+ 
+-Add `?perf` to the address (for example `…/Solar-System-Explorer/?perf`) to show a small panel at the top centre of the screen. Updated four times a second, it shows:
++Add `?perf` or `#perf` to the address (for example `…/Solar-System-Explorer/#perf`) to show a small panel at the top centre of the screen. Updated four times a second, it shows:
+ 
+ - the frame rate and the frame time (the median and 95th percentile of the last 120 frames);
+ - the app's own time per frame: its JavaScript work, and the time spent handing the drawing to the graphics card;
 diff --git a/index.html b/index.html
-index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce2145c464bf 100644
+index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b28f0d7b7 100644
 --- a/index.html
 +++ b/index.html
 @@ -120,7 +120,7 @@ output{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
@@ -158,7 +244,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  #timebar{left:50%;bottom:16px;transform:translateX(-50%);width:min(var(--timebar-width),calc(100% - 32px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:8px 10px}
  .timeTransport,.timeActions{display:flex;align-items:center;gap:4px}
  .timeTransport .ib{width:36px;height:38px;min-height:38px;color:var(--icon-blue)}
-@@ -209,15 +209,20 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
+@@ -209,15 +209,27 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
  #splash button{font:inherit;color:var(--ink);background:var(--hi);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
  #splash button:hover{border-color:var(--accent)}
  #splash a{color:var(--accent)}
@@ -178,12 +264,19 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
 +#campos b[contenteditable]:focus{outline-color:var(--accent);background:#080e19}
 +#cpMsg{display:none;grid-column:1/-1;color:var(--warn)}
 +#campos.msg #cpMsg{display:block}#campos.msg>span:not(#cpMsg){display:none}
++#yamlOpen{width:100%;margin-top:6px}
++#yamlPage{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:10px;padding:16px max(16px,calc(50% - 400px));background:rgba(5,10,20,.97);color:var(--ink)}
++#yamlPage[hidden]{display:none}#yamlPage header{display:flex;align-items:center;justify-content:space-between;gap:10px}#yamlPage h2{margin:0;font-size:20px;font-weight:600}
++.yamlNote{margin:0;color:var(--mute);font-size:13px;line-height:1.4}
++#yamlText{flex:1;min-height:0;resize:none;padding:12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#080e19;border:1px solid var(--line);border-radius:10px;tab-size:2;white-space:pre;overflow:auto}
++#yamlMsg{margin:0;min-height:1.3em;font-size:13px;color:var(--mute)}#yamlMsg.err{color:var(--warn)}
++.yamlBtns{display:flex;justify-content:flex-end;gap:8px}.yamlBtns .btn{min-width:96px}#yamlApply{background:var(--hi)}
 +/* 840 px fits both cards with 16 px at each edge and between them. */
 +@media(min-width:840px) and (min-height:540px){
   body:not(.mobile-ui) #campos{display:grid}
   body:not(.mobile-ui) #timebar{left:min(50%,calc(100% - var(--camera-card-width) - 32px - var(--timebar-width)/2))}
  }
-@@ -287,7 +292,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
+@@ -287,7 +299,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  #aboutContent nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
  #aboutContent nav a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none}
  </style>
@@ -192,7 +285,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  </head>
  <body>
  <div id="splash"><div class="box">
-@@ -372,6 +377,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
+@@ -372,6 +384,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
     <div class="qrow"><button class="g q" data-bulk="moons-major">Major moons</button><button class="g q" data-bulk="moons-all">All moons</button><button class="g q" data-bulk="moons-none">No moons</button></div>
     <div id="moonUI"></div>
     <p class="note">Moons appear as you zoom toward their parent body.</p>
@@ -201,16 +294,17 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
     <h3>Small bodies</h3>
     <div class="qrow"><button class="g q" data-bulk="small-all">All</button><button class="g q" data-bulk="small-none">None</button></div>
     <div id="catUI"></div>
-@@ -412,7 +419,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
+@@ -412,7 +426,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
     <label class="sw"><input type="checkbox" id="lbls" checked> Labels</label>
     <label class="sw"><input type="checkbox" id="rings" checked> Distance rings (AU)</label>
     <div class="grid2"><button class="btn" id="fitIn">Inner planets</button><button class="btn" id="fitAll">Whole system</button></div>
 -    <button class="btn mobile-only" id="mFullscreen" type="button">Fullscreen</button>
++   <button class="btn" id="yamlOpen" type="button" aria-controls="yamlPage">View as YAML</button>
 +    <div class="grid2 mobile-only" id="mViewBtns"><button class="btn" id="mFullscreen" type="button">Fullscreen</button><button class="btn" id="mCoords" type="button" aria-controls="campos">Coordinates</button></div>
    </details>
    <details class="sec" open><summary>Images</summary>
     <label class="sw"><input type="checkbox" id="realTex" checked> Realistic surface textures</label>
-@@ -420,7 +427,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
+@@ -420,7 +435,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
     <div class="row"><span>Sky map detail</span></div>
     <div class="seg seg3" id="skyRes"><button data-v="auto" aria-pressed="true">Auto</button><button data-v="4k" aria-pressed="false">4K</button><button data-v="8k" aria-pressed="false">8K</button></div>
    </details>
@@ -219,7 +313,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
   </div>
  </aside>
  
-@@ -439,7 +446,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
+@@ -439,7 +454,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <dt class="more">Orbital period</dt><dd class="more" id="fPer">—</dd>
    <dd class="lk" id="fLinks"></dd>
   </dl>
@@ -229,7 +323,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  </section>
  <section id="cat" role="dialog" aria-modal="true" aria-labelledby="catTitle">
   <header id="catHead"><h2 id="catTitle"><svg aria-hidden="true"><use href="#catalogue-book"/></svg>Catalogue Menu</h2><input id="catFind" type="search" placeholder="Filter by name…" aria-label="Filter the catalogue by name" autocomplete="off"><span class="hint">Double-click an object to fly to it</span><button class="btn ib" id="catClose" title="Close (Esc)" aria-label="Close the catalogue">✕</button></header>
-@@ -509,8 +517,9 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
+@@ -509,10 +525,19 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
   </form>
  </dialog>
  <aside id="campos" class="card" aria-label="Camera position">
@@ -240,8 +334,18 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
 + <button class="btn ib mDismiss mobile-only" id="cpClose" type="button" aria-label="Close coordinates">×</button>
  </aside>
  
++<section id="yamlPage" hidden aria-labelledby="yamlTitle">
++ <header><h2 id="yamlTitle">View as YAML</h2><button class="btn ib" id="yamlClose" type="button" title="Close (Esc)" aria-label="Close and return to the view">✕</button></header>
++ <p class="yamlNote">The screen as it is now. Edit it, or paste another view, then <b>Apply</b>. The text describes the whole screen: anything left out is false (off, or 0°).</p>
++ <textarea id="yamlText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="View description in YAML"></textarea>
++ <p id="yamlMsg" role="status" aria-live="polite"></p>
++ <div class="yamlBtns"><button class="btn" id="yamlCopy" type="button">Copy</button><button class="btn" id="yamlApply" type="button">Apply</button></div>
++</section>
++
  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-@@ -528,7 +537,7 @@ const MOONS=[["Io","jupiter",421800,0.004,49.1,330.9,0.0,0.0,1.762732,268.1,64.5
+ <script src="sky/stars.js"></script>
+ <script src="sky/objects.js"></script>
+@@ -528,7 +553,7 @@ const MOONS=[["Io","jupiter",421800,0.004,49.1,330.9,0.0,0.0,1.762732,268.1,64.5
  {
  window.__boot&&__boot.status('Building the solar system…');
  const $=id=>document.getElementById(id);
@@ -250,7 +354,19 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  if(typeof THREE==='undefined'){window.__boot&&__boot.fail('Part of the app could not be downloaded.','three.js (the 3D library) did not load');throw new Error('THREE missing')}
  const AU=149.5978707,KM=1e-6,DEG=Math.PI/180,TAU=Math.PI*2,CKMS=299792.458,OBL=23.4392911*DEG,J2000=2451545;
  /* Standish & Williams's Keplerian elements for the planets (JPL SSD), J2000 ecliptic: a (AU), e, I, L, long. peri., long. node (deg), then their rates per century.
-@@ -859,7 +868,14 @@ let MG=new Set(S.mg);
+@@ -850,7 +875,10 @@ const SYS={earth:384400,mars:23457,jupiter:1882700,saturn:3561700,uranus:583511,
+ 
+ /* ---------- state ---------- */
+ const SPEEDS=[['Real time',1/86400],['1 hour / s',1/24],['6 hours / s',.25],['1 day / s',1],['1 week / s',7],['1 month / s',30.44],['3 months / s',91.31],['1 year / s',365.25],['5 years / s',1826.2],['20 years / s',7305],['100 years / s',36525]];
+-const S={center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'};
++// ?reset or #reset in the address on loading: start from the defaults, with the saved settings cleared (docs/interface.md#address-flags)
++if(/(^|&)reset(=|&|$)/.test(location.search.slice(1))||/(^|&)reset(=|&|$)/.test(location.hash.slice(1))){try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}
++ const f=(t,c)=>{const p=t.slice(1).split('&').filter(x=>x&&x.split('=')[0]!=='reset');return p.length?c+p.join('&'):''};history.replaceState(null,'',location.pathname+f(location.search,'?')+f(location.hash,'#'))}
++const S_DEF=()=>({center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'}),S=S_DEF();   // S_DEF: the first-opening state, also for #reset
+ try{const p=JSON.parse(localStorage.getItem('sse-prefs-v2')||'{}');Object.assign(S,p);S.cat=Object.assign({dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},p.cat||{});delete S.mode;delete S.sizeV;S.skyp=Object.assign({mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},p.skyp||{});S.ol=Object.assign({p:false,dwarf:false,candidate:false,asteroid:false,comet:false},p.ol||{});if(!byId[S.center])S.center='sun';S.focus=S.center}catch(e){}
+ let MG=new Set(S.mg);
+ // trail lengths in days: p planets (and dwarf planets, asteroids, comets), m major moons, s minor moons; older prefs kept one length in years
+@@ -859,7 +887,14 @@ let MG=new Set(S.mg);
   if(S.trails===false)for(const k in S.tl)S.tl[k]=0;delete S.trails;delete S.tlen;delete S.tset}
  const save=()=>{try{S.mg=[...MG];const{center,speed,tl,labels,rings,orbits,ol,mg,cat,skyp,pmin,realTex,skyRes}=S;localStorage.setItem('sse-prefs-v2',JSON.stringify({center,speed,tl,labels,rings,orbits,ol,mg,cat,skyp,pmin,realTex,skyRes}))}catch(e){}};
  const parOn=p=>p.grp==='core'||!!S.cat[p.grp];
@@ -266,7 +382,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  const dispR=o=>o.R*KM;
  
  /* ---------- renderer ---------- */
-@@ -1707,18 +1723,25 @@ function updOrbits(jd,now){const sun=byId.sun;
+@@ -1707,18 +1742,25 @@ function updOrbits(jd,now){const sun=byId.sun;
    outFill(R,seg2=>{R.split=curveWalk(F,TAU/128,E,seg2,bmax)})}}
  
  /* ---------- camera ---------- */
@@ -296,7 +412,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
   p.x=e.clientX;p.y=e.clientY;
   if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){cam.distT*=pinch/d;clampD()}pinch=d;moved=99}});
  const up=e=>{if(ptrs.size===1&&downAt&&moved<6)pick(e.clientX,e.clientY);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;if(!ptrs.size)canvas.classList.remove('drag')};
-@@ -1750,10 +1773,39 @@ const curSel=()=>S.sky?{k:'sky',id:S.sky}:{k:'body',id:S.focus};
+@@ -1750,10 +1792,39 @@ const curSel=()=>S.sky?{k:'sky',id:S.sky}:{k:'body',id:S.focus};
  function pushSel(k,id){if(goingBack)return;const c=curSel();if(c.k===k&&c.id===id)return;HIST.push(c);if(HIST.length>50)HIST.shift()}
  function goBack(){while(HIST.length){const h=HIST.pop(),c=curSel();if(h.k===c.k&&h.id===c.id)continue;
    goingBack=true;try{if(h.k==='sky'&&skyById[h.id]){selectSky(h.id);turnTo(skyById[h.id])}else if(h.k==='body'&&byId[h.id])setFocus(h.id,true);else continue}finally{goingBack=false}return}}
@@ -340,7 +456,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  function reveal(o){if(o.cat==='moon'){MG.add(o.grp);if(!parOn(o.par))S.cat[o.par.grp]=true}else if(o.grp!=='core')S.cat[o.grp]=true;applyVis();buildMoonUI()}
  
  /* ---------- labels (pooled) ---------- */
-@@ -2074,7 +2126,7 @@ $('catFind').addEventListener('input',e=>{const v=e.target.value.trim().toLowerC
+@@ -2074,7 +2145,7 @@ $('catFind').addEventListener('input',e=>{const v=e.target.value.trim().toLowerC
  function applyVis(){
   if(!vis(byId[S.focus]))setFocus(S.center,false);
   document.querySelectorAll('[data-cat]').forEach(i=>i.checked=!!S.cat[i.dataset.cat]);
@@ -349,7 +465,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  const fmtD=u=>{const km=u*1e6;return km<2e7?Math.round(km).toLocaleString('en-US')+' km':(u/AU).toFixed(u/AU<10?3:u/AU<100?2:1)+' AU'};
  const fmtL=u=>{const s=u*1e6/CKMS;return s<120?s.toFixed(2)+' s':s<7200?(s/60).toFixed(1)+' min':s<172800?(s/3600).toFixed(2)+' h':(s/86400).toFixed(1)+' days'};
  const fmtT=d=>d<2?(d*24).toFixed(1)+' hours':d<1000?d.toFixed(d<100?2:1)+' days':(d/365.25).toFixed(d<36525?2:0)+' years';
-@@ -2106,7 +2158,7 @@ const SRC={"pluto":{"r":["JPL Horizons record (999)","https://ssd.jpl.nasa.gov/a
+@@ -2106,7 +2177,7 @@ const SRC={"pluto":{"r":["JPL Horizons record (999)","https://ssd.jpl.nasa.gov/a
  const DOCS='https://github.com/kauemelo01/Solar-System-Explorer/blob/HEAD/docs/catalogue/';
  function linksHTML(id){const l=LINKS[id];if(!l)return'';const[pg,ref,nasa]=l,a=(h,t,ti)=>`<a href="${h}" target="_blank" rel="noopener" title="${ti}">${t}</a>`;let h=a(DOCS+pg+'.md#'+id,'Details','Catalogue entry and sources');if(RINGSYS[id]||id==='saturn')h+=a(DOCS+'rings.md#'+id,'Rings','Ring system: sizes and sources');
   if(typeof ref==='string')h+=a('https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr='+ref.slice(1),'JPL SBDB','JPL Small-Body Database record');
@@ -358,7 +474,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
   if(nasa)h+=a('https://science.nasa.gov/'+nasa,'NASA','NASA Science page');return h}
  // radius with enough digits for small bodies (1998 KY26 is 5.5 m)
  const fmtR=R=>R<0.1?R.toFixed(4):R<10?R.toFixed(R<1?2:1):Math.round(R).toLocaleString('en-US');
-@@ -2119,13 +2171,18 @@ function rotRow(f){const sb=['dwarf','asteroid','comet'].includes(f.cat);$('fRot
+@@ -2119,13 +2190,18 @@ function rotRow(f){const sb=['dwarf','asteroid','comet'].includes(f.cat);$('fRot
   const w=IAU_W[f.id],h=w?360/Math.abs(w[3])*24:f.rot,v=h<1?(h*60).toFixed(1)+' min':h<48?(+h.toFixed(2))+' h':(+(h/24).toFixed(2))+' days';
   $('fRot').innerHTML=ILLUS.has(f.id)?'12 h (illustrative; no published period) · <a class="src" href="'+DOCS_SRC+'catalogue/small-bodies.md#notes-on-sizes-and-rotation" target="_blank" rel="noopener" title="Placeholder: no published period. What it means">why</a>':v+srcLink(f.id,'p')}
  let _lkId=null;
@@ -379,7 +495,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
   $('speedOut').textContent=(S.dir<0?'−':'')+SPEEDS[S.speed][0];$('speed').value=S.speed;
   $('rev').setAttribute('aria-pressed',S.dir<0);$('playIco').innerHTML=S.playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5l12 7-12 7z"/>';
   $('play').setAttribute('aria-label',S.playing?'Pause':'Play');
-@@ -2139,17 +2196,78 @@ const _h=[0,0,0],_hc=[0,0,0];
+@@ -2139,17 +2215,78 @@ const _h=[0,0,0],_hc=[0,0,0];
  // 1 unit = 10^6 km (distances are true to scale); the direction goes to galactic coordinates through J2000 equatorial and the
  // ICRS-to-galactic rotation (Hipparcos, ESA 1997)
  const GAL=[[-0.0548755604162154,-0.8734370902348850,-0.4838350155487132],[0.4941094278755837,-0.4448296299600112,0.7469822444972189],[-0.8676661490190047,-0.1980763734312015,0.4559837761750669]];
@@ -462,7 +578,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
  const dateReadout=$('date'),clockReadout=$('clock'),timebar=$('timebar');
  const dockDate=$('mDate'),dockClock=$('mClock');
-@@ -2175,7 +2293,7 @@ function renderInfo(){renderCam();const f=byId[S.focus];helio(f,S.jd,_h);helio(b
+@@ -2175,7 +2312,7 @@ function renderInfo(){renderCam();const f=byId[S.focus];helio(f,S.jd,_h);helio(b
   const sp=f.span,t=S.jd-J2000,fe=$('fEst'),yr=x=>new Date((x+J2000-2440587.5)*864e5).getUTCFullYear(),ex=(!!sp&&!out&&(t<sp[0]||t>sp[1]))||(!!f.nohz&&!out);fe.hidden=!ex;
   if(ex)fe.textContent=f.nohz?'Estimated position: not yet in JPL Horizons; JPL mean elements':'Estimated position: fitted to '+(f.fit&&f.fit.src||'JPL Horizons')+' for '+yr(sp[0])+'–'+yr(sp[1])+' AD only'}
  /* Mobile navigation. Move shared controls between layouts so their state and handlers stay the same. */
@@ -471,7 +587,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  const mobileTabs=[...mobileDock.querySelectorAll('[data-sheet]')],settingsSections=[...$('pbody').querySelectorAll('details.sec')];
  const compactSettings=settingsSections.map(()=>false);
  let desktopSettings=settingsSections.map(s=>s.open);
-@@ -2201,7 +2319,7 @@ function frameMobileScene(){
+@@ -2201,7 +2338,7 @@ function frameMobileScene(){
    if(camera.view?.enabled){camera.clearViewOffset();starCam.clearViewOffset()}
    return;
   }
@@ -480,7 +596,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
   const search=$('mobileTop').getBoundingClientRect();
   if(!active.height||!search.height)return;
   const beside=active.left>=search.right;
-@@ -2227,12 +2345,12 @@ function syncMobileLayout(){
+@@ -2227,12 +2364,12 @@ function syncMobileLayout(){
   if(on){
    desktopSettings=settingsSections.map(s=>s.open);
    settingsSections.forEach((s,i)=>s.open=compactSettings[i]);
@@ -495,7 +611,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
    findInput.type='text';findInput.setAttribute('list','findNames');findInput.placeholder='Find and fly to… (camera only)';findInput.removeAttribute('aria-controls');
    closeMobileSearch();
   }
-@@ -2266,6 +2384,7 @@ mobileResults.addEventListener('click',e=>flyFromMobileSearch(e.target.closest('
+@@ -2266,6 +2403,7 @@ mobileResults.addEventListener('click',e=>flyFromMobileSearch(e.target.closest('
  for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{if(!mobileSearch.contains(e.target))closeMobileSearch()});
  mobileTabs.forEach(b=>b.onclick=()=>setMobilePanel(document.body.dataset.mobilePanel===b.dataset.sheet?'':b.dataset.sheet));
  document.querySelectorAll('.mDismiss').forEach(b=>b.onclick=()=>setMobilePanel('',true));
@@ -503,7 +619,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  $('catMenuBtn').onclick=$('mCatalogue').onclick=openCat;
  $('mPlay').onclick=()=>$('play').click();$('mSkyReturn').onclick=clearSky;
  mobileView.addEventListener('change',()=>{syncMobileLayout();renderUI();renderInfo();fitTitle()});
-@@ -2288,6 +2407,7 @@ function peek(){if(!document.body.classList.contains('fs'))return;document.body.
+@@ -2288,6 +2426,7 @@ function peek(){if(!document.body.classList.contains('fs'))return;document.body.
  $('fsBtn').onclick=$('mFullscreen').onclick=()=>setFS(true);$('fsExit').onclick=()=>setFS(false);
  addEventListener('pointermove',peek);
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFS(false)});
@@ -511,7 +627,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  $('lbls').onchange=e=>{S.labels=e.target.checked;save()};
  $('rings').onchange=e=>{S.rings=e.target.checked;renderUI();save()};
  $('realTex').onchange=e=>{S.realTex=e.target.checked;applyTextures();refreshCatalogueTextures();renderUI();save()};
-@@ -2330,7 +2450,9 @@ for(const input of outlineInputs)input.onchange=()=>{S.ol[input.dataset.ol]=inpu
+@@ -2330,7 +2469,9 @@ for(const input of outlineInputs)input.onchange=()=>{S.ol[input.dataset.ol]=inpu
  $('olRule').href=DOCS_SRC+'sources.md#orbit-outlines';
  $('fitIn').onclick=()=>{cam.distT=fitDist(1.9);clampD();if(mobileView.matches)setMobilePanel('')};$('fitAll').onclick=()=>{cam.distT=fitDist(S.cat.dwarf||S.cat.candidate||S.cat.kuiper?55:36);clampD();if(mobileView.matches)setMobilePanel('')};
  $('hold').onclick=()=>setCenter(S.focus);
@@ -522,7 +638,16 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
  $('speed').oninput=e=>{S.speed=+e.target.value;renderUI();syncTrails();save()};
  $('play').onclick=()=>{S.playing=!S.playing;renderUI()};
  $('rev').onclick=()=>{S.dir=-S.dir;renderUI()};
-@@ -2390,6 +2512,9 @@ addEventListener('keydown',e=>{
+@@ -2374,7 +2515,7 @@ about.addEventListener('close',()=>{
+ });
+ addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+- if(about.open||dateDialog.open)return;
++ if(about.open||dateDialog.open||!yamlPage.hidden)return;
+  if(catOpen){if(e.key==='Escape')closeCat();return}
+  if(e.target.closest?.('input,select,textarea,[contenteditable]'))return;
+  const k=e.key;
+@@ -2390,6 +2531,9 @@ addEventListener('keydown',e=>{
   if(k===' '&&(e.target===dateControl||(mobileView.matches&&e.target.closest?.('button,summary,a'))))return;
   if(k==='f'||k==='F'){setFS(!document.body.classList.contains('fs'));return}if(k==='Escape'&&document.body.classList.contains('fs')){setFS(false);return}
   if(k==='Escape'&&mobileView.matches&&document.body.dataset.mobilePanel){setMobilePanel('',true);return}
@@ -532,7 +657,41 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
   if(k===' '){e.preventDefault();S.playing=!S.playing}else if(k==='ArrowRight')S.speed=Math.min(10,S.speed+1);else if(k==='ArrowLeft')S.speed=Math.max(0,S.speed-1);
   else if(k==='r'||k==='R')S.dir=-S.dir;else if(k==='t'||k==='T')toggleTrails();else if(k==='/'){e.preventDefault();$('find').focus();return}else if(k==='Backspace'){e.preventDefault();goBack();return}else return;renderUI();syncTrails();save()});
  function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);camera.aspect=starCam.aspect=W/H;camera.updateProjectionMatrix();starCam.updateProjectionMatrix();PXR=(H/2)/Math.tan(25*DEG);frameMobileScene()}
-@@ -2522,7 +2647,7 @@ function frame(now){
+@@ -2452,15 +2596,21 @@ const PERF={js:0,gl:0};
+ // ?perf (add it to the address): a readout at the top of the screen of the frame rate and frame time (median and 95th percentile of the
+ // last 120 frames), the app's own JS and GL-submit times (PERF), and per frame: draw calls, triangles, and bytes and calls sent to GPU
+ // buffers. Counts cover both passes (the sky, then the solar system). Off unless asked for (docs/interface.md#performance-readout).
+-const PERF_HUD=new URLSearchParams(location.search).has('perf')?(()=>{
++// The address's flags, perf, fullres and yaml: after ? they are read on loading; after # they also work while the app runs, as changing
++// only the # part of the address never reloads the page. Removing one from after # turns it off.
++const routeHas=k=>(location.search.slice(1)+'&'+location.hash.slice(1)).split('&').some(x=>x.split('=')[0]===k);
++const routeDrop=k=>{const f=(t,c)=>{const p=t.slice(1).split('&').filter(x=>x&&x.split('=')[0]!==k);return p.length?c+p.join('&'):''};return location.pathname+f(location.search,'?')+f(location.hash,'#')};
++let PERF_HUD=null,_perfH=null;
++function perfSet(on){if(on&&!_perfH)_perfH=perfMake();if(_perfH){_perfH.el.hidden=!on;_perfH.last=_perfH.n=_perfH.f=0}PERF_HUD=on?_perfH:null;renderer.info.autoReset=!on;renderer.info.reset();idleShown=false;wake()}
++function perfMake(){
+  const el=document.createElement('div');el.id='perfHud';el.setAttribute('aria-hidden','true');
+  el.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;white-space:pre;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#d6e4ff;background:rgba(6,10,18,.78);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 10px';
+- document.body.appendChild(el);renderer.info.autoReset=false;
++ document.body.appendChild(el);
+  const H={el,dts:new Float64Array(120),n:0,last:0,shown:0,up:0,upc:0,f:0,acc:{calls:0,tris:0,up:0,upc:0}},gl=renderer.getContext();
+  const sub=gl.bufferSubData,data=gl.bufferData;   // the context's own methods, so three.js calls go through these
+  gl.bufferSubData=function(t,o,src,so,len){H.upc++;const b=src&&src.BYTES_PER_ELEMENT||1;H.up+=len?len*b:src?src.byteLength-(so||0)*b:0;return sub.apply(this,arguments)};
+  gl.bufferData=function(t,d){if(d&&d.byteLength){H.upc++;H.up+=d.byteLength}return data.apply(this,arguments)};
+- return H})():null;
++ return H}
+ function perfHud(now){const H=PERF_HUD,I=renderer.info.render,A=H.acc;
+  if(H.last)H.dts[H.n++%120]=now-H.last;H.last=now;
+  A.calls+=I.calls;A.tris+=I.triangles;A.up+=H.up;A.upc+=H.upc;H.f++;H.up=H.upc=0;renderer.info.reset();
+@@ -2495,7 +2645,7 @@ for(const k of['add','remove']){const f=THREE.Object3D.prototype[k];THREE.Object
+ // minutes if it happens again (back to 30 s when frames turn slow for another reason). Gaps over 250 ms are not
+ // counted: a window behind others is drawn about once a second, which says nothing about speed. Dots keep their size on screen (their sizes
+ // are scaled with it). ?fullres in the address keeps full resolution.
+-const RES=[1,.85,.72,.6],RES_ON=!new URLSearchParams(location.search).has('fullres'),resDt=new Float64Array(30);
++const RES=[1,.85,.72,.6],resDt=new Float64Array(30);let RES_ON=!routeHas('fullres');   // #fullres also turns it on and off while the app runs
+ let resI=0,resN=0,resT=0,resUp=-1e9,resHold=0,resWait=30000,resLast=0;
+ const PT_MATS=[...MK.map(m=>m.pts.material),skyMk.material,...Object.values(FIELDS).map(F=>F.pts.material)].map(m=>({m,base:m.size}));
+ function setRes(i){resI=i;const k=RES[i];renderer.setPixelRatio(PR*k);for(const p of PT_MATS)p.m.size=p.base*k;STAR_PXS.value=k}
+@@ -2522,7 +2672,7 @@ function frame(now){
   const ch=C.h;
   for(const o of OBJ){if(!o.need)continue;const x=o.h[0]-ch[0],y=o.h[1]-ch[1],z=o.h[2]-ch[2];
    o.d[0]=x;o.d[1]=z;o.d[2]=-y}
@@ -541,7 +700,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
   for(let i=0;i<3;i++)fv[i]=a[i]+(c[i]-a[i])*e;
   const originMoved=jd!==previousOrigin.jd||C!==previousOrigin.center||fv.some((v,i)=>v!==previousOrigin.offset[i]);
   if(originMoved){
-@@ -2533,7 +2658,15 @@ function frame(now){
+@@ -2533,7 +2683,15 @@ function frame(now){
   }
   // camera
   clampD();const kk=1-Math.exp(-dt*7);cam.dist=Math.exp(Math.log(cam.dist)+(Math.log(cam.distT)-Math.log(cam.dist))*kk);
@@ -558,7 +717,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
   camera.updateMatrixWorld();starCam.quaternion.copy(camera.quaternion);
   EYE[0]=camera.position.x+fv[0];EYE[1]=camera.position.y+fv[1];EYE[2]=camera.position.z+fv[2];setEye(trailMat,EYE[0],EYE[1],EYE[2]);   // the camera in the trails' frame
   // level of detail per moon system
-@@ -2550,7 +2683,7 @@ function frame(now){
+@@ -2550,7 +2708,7 @@ function frame(now){
   updateSmallMoons(originMoved,jd);
   for(const m of MK)updateMarkers(m,originMoved);
   // orbit outlines
@@ -567,6 +726,180 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce21
    if(on&&O.refresh&&(O.any?S.jd!==O.jd:Math.abs(S.jd-O.jd)>0.05&&now-O.t>250)){O.refresh(S.jd);O.jd=S.jd;O.t=now}   // close up: every frame
    if(on){const c=camera.position,E=O.Ec;E[0]=c.x-(p.d[0]-fv[0]);E[1]=c.y-(p.d[1]-fv[1]);E[2]=c.z-(p.d[2]-fv[2]);   // the camera in the planet's frame
     if(O.bary)for(const[m,f]of p.binary.moons){ell(m,jd,_bs);E[0]-=f*_bs[0];E[1]-=f*_bs[2];E[2]+=f*_bs[1]}   // or the system's barycentre's
+@@ -2578,6 +2736,173 @@ function frame(now){
+ let FIRST=false,SPLASH_OFF=false,CAT_STATUS=false,catWarmUntil;window.__boot&&__boot.status('Drawing the first frame…');
+ resize();buildRings();buildMoonUI();applyVis();applySky();renderUI();renderInfo();
+ requestAnimationFrame(frame);
++/* ---------- the view as YAML (the ?yaml page; docs/interface.md#the-view-as-yaml) ----------
++   The page shows the current screen as YAML and sets the screen from YAML pasted there. The YAML is absolute: anything left out is false (off,
++   a trail off, no moon groups, 0 for an angle), and a value with no false (the date, the speed, the bodies, the camera's distance and mode)
++   takes the app's first-opening value: now, 1 month / s, the Sun, the double-click distance, the barycentre. Nothing is kept from the screen. */
++const Y_FORMAT='sol-in-motion-view/2',yamlPage=$('yamlPage'),yamlText=$('yamlText'),yamlMsg=$('yamlMsg');
++const Y_PANEL={'':'none',time:'time',object:'object',controls:'controls',coords:'coordinates'};
++const Y_OUT=[['moons',null],['planets','p'],['dwarf_planets','dwarf'],['candidates','candidate'],['asteroids','asteroid'],['comets','comet']];
++const Y_OBJ=[['dwarf_planets','dwarf'],['candidates','candidate'],['asteroids','asteroid'],['comets','comet']];
++const Y_BELT=[['main_belt','belt'],['hildas','hildas'],['jupiter_trojans','trojans'],['neptune_trojans','ntrojans'],['kuiper_belt','kuiper'],['oort_cloud','oort']];
++const Y_SKY=[['milky_way','mw'],['deep_sky','dso'],['stars','st'],['exoplanet_hosts','exo']];
++const Y_TRAIL=[['planets','p'],['major_moons','m'],['minor_moons','s'],['dwarf_planets','dwarf'],['candidates','candidate'],['asteroids','asteroid'],['comets','comet']];
++const yNum=(v,d)=>{const t=Math.abs(v).toFixed(d);return(v<0&&+t?'-':'+')+t};   // no −0.000
++const yDate=jd=>{try{return new Date(Math.round((jd-2440587.5)*86400)*1e3).toISOString().replace(/\.\d+Z$/,'Z')}catch(e){return''}};
++// the screen as YAML: the camera as on the camera position card, to three decimals so that it reads back to the same view
++function yamlOut(){const a=byId[aimId()],c=camPos(),km=c.u*1e6,un=km<1?'m':km<1e3?'km':km<1e6?'Mm':c.u<AU?'Gm':'AU',
++  mode=cam.orbit?cam.orbit.mode:hasBary(a)&&!AIM.has(a.id)?'bary':'body',roll=(r=>Math.round(r*1e3)===-18e4?180:r)(((camRoll()/DEG)%360+540)%360-180),b=v=>v?'true':'false',
++  tl=k=>TLEN[tlIdx(S.tl[k])][1].toLowerCase(),L=[];
++ L.push('# Sol In Motion — view description','format: '+Y_FORMAT,'',
++  'time:','  date: '+yDate(S.jd)+'   # UTC','  playing: '+b(S.playing),'  direction: '+(S.dir<0?'backward':'forward')+'   # forward | backward',
++  '  speed: '+SPEEDS[S.speed][0]+'   # '+SPEEDS.map(s=>s[0]).join(' | '),'',
++  'bodies:','  reference: '+S.center+'   # held still','  selected: '+S.focus,'',
++  'focused_view: '+b(PAIR&&S.focus!==S.center)+'   # only the selected object and the reference','',
++  'camera:','  mode: '+mode+'   # bary | body | fixed | geo','  from: '+a.id+'   # what the distance and angles are measured from',
++  '  distance: { value: '+(+(c.u/CP_UNIT[un]).toPrecision(7))+', unit: '+un+' }   # m | km | Mm | Gm | AU',
++  '  lat: '+yNum(c.e,3)+'   # ecliptic latitude, -90 to +90','  lon: '+yNum(c.l,3)+'   # galactic longitude, -180 to +180; 0 towards the galactic centre',
++  '  roll: '+yNum(roll,3)+'   # -180 to +180, positive clockwise');
++ if(cam.orbit)L.push('  yaw: '+yNum(((cam.orbit.yaw/DEG)%360+540)%360-180,3)+'   # fixed and geo: looking left (-) or right (+)','  pitch: '+yNum(cam.orbit.pitch/DEG,3)+'   # fixed and geo: looking down from the horizon');
++ L.push('','screen:','  fullscreen: '+b(document.body.classList.contains('fs')),'  menu_collapsed: '+b(!!S.pmin),
++  '  phone_panel: '+(Y_PANEL[document.body.dataset.mobilePanel||'']||'none')+'   # phones: none | time | object | controls | coordinates','',
++  'show:','  labels: '+b(S.labels),'  distance_rings: '+b(S.rings),'  outlines:',...Y_OUT.map(([n,k])=>'    '+n+': '+b(k?S.ol[k]:S.orbits)),
++  '  objects:',...Y_OBJ.map(([n,k])=>'    '+n+': '+b(S.cat[k])),'  moon_groups: ['+[...MG].join(', ')+']   # e.g. jupiter:galilean; the Moon is always shown',
++  '  belts:',...Y_BELT.map(([n,k])=>'    '+n+': '+b(S.cat[k])),'  sky:',...Y_SKY.map(([n,k])=>'    '+n+': '+b(S.skyp[k])),
++  '    constellations: { on: '+b(S.skyp.con)+', set: '+(S.skyp.conMode==='zod'?'zodiac':'all')+', figures: '+b(S.skyp.conFig)+', boundaries: '+b(S.skyp.conBnd)+' }',
++  '  realistic_textures: '+b(S.realTex),'  sky_resolution: '+S.skyRes+'   # auto | 4k | 8k','',
++  'trails:   # '+TLEN.map(t=>t[1].toLowerCase()).join(' | '),...Y_TRAIL.map(([n,k])=>'  '+n+': '+tl(k)));
++ return L.join('\n')+'\n'}
++
++// a small YAML reader for this format: nested maps by indentation, "- " lists, { } and [ ] on one line, # comments, quoted or plain values
++function yStrip(s){s=s.replace(/\t/g,'  ');let q='';for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch===q)q='';continue}
++  if(ch==='"'||ch==="'")q=ch;else if(ch==='#'&&(i===0||/\s/.test(s[i-1])))return s.slice(0,i)}return s.replace(/\s+$/,'')}
++function ySplit(s,n){const out=[];let q='',d=0,cur='';for(const ch of s){if(q){cur+=ch;if(ch===q)q='';continue}
++  if(ch==='"'||ch==="'")q=ch;else if(ch==='{'||ch==='[')d++;else if(ch==='}'||ch===']')d--;
++  if(ch===','&&!d){out.push(cur.trim());cur=''}else cur+=ch}
++ if(q||d)throw'Line '+n+': a quote or bracket is not closed';if(cur.trim())out.push(cur.trim());return out}
++function yScalar(v){v=v.trim();const m=v.match(/^(["'])(.*)\1$/);return m?m[2]:v}
++function yVal(v,n){if(v.startsWith('{')){if(!v.endsWith('}'))throw'Line '+n+': "{" is not closed on the same line';const o={};
++  for(const p of ySplit(v.slice(1,-1),n)){const m=p.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/);if(!m)throw'Line '+n+': expected "name: value" inside { }';o[m[1]]=yVal(m[2],n)}return o}
++ if(v.startsWith('[')){if(!v.endsWith(']'))throw'Line '+n+': "[" is not closed on the same line';return ySplit(v.slice(1,-1),n).map(x=>yVal(x,n))}
++ return yScalar(v)}
++function yamlParse(src){const lines=src.replace(/\r/g,'').split('\n').map(yStrip),root={},stack=[{ind:-1,obj:root}];
++ const next=i=>{for(let j=i+1;j<lines.length;j++)if(lines[j].trim())return j;return-1},indent=s=>s.length-s.trimStart().length;
++ for(let i=0;i<lines.length;i++){const s=lines[i];if(!s.trim())continue;const ind=indent(s),t=s.trim(),n=i+1,item=t==='-'||t.startsWith('- ');
++  while(stack.length>1){const top=stack[stack.length-1];if(Array.isArray(top.obj)?item&&ind>=top.ind:ind>top.ind)break;stack.pop()}
++  const top=stack[stack.length-1];
++  if(item){if(!Array.isArray(top.obj))throw'Line '+n+': a list item ("- ") is not expected here';top.obj.push(yVal(t.slice(1).trim(),n));continue}
++  if(Array.isArray(top.obj))throw'Line '+n+': expected a list item ("- ")';
++  const m=t.match(/^([A-Za-z_][\w-]*)\s*:(?:\s+(.*))?$/);if(!m)throw'Line '+n+': expected "name: value"';
++  const k=m[1],v=(m[2]||'').trim();if(Object.prototype.hasOwnProperty.call(top.obj,k))throw'Line '+n+': "'+k+'" appears twice';
++  if(v){top.obj[k]=yVal(v,n);continue}
++  const j=next(i),ns=j<0?'':lines[j],ni=indent(ns),list=ns.trim()==='-'||ns.trim().startsWith('- ');
++  if(j>=0&&(ni>ind||(list&&ni===ind))){const child=list?[]:{};top.obj[k]=child;stack.push({ind:list?ind:ind,obj:child})}else top.obj[k]=null}
++ return root}
++
++// what the YAML asks for, checked against the app before anything changes; throws a list of problems
++function yamlPlan(doc){const E=[],P={},isMap=v=>v&&typeof v==='object'&&!Array.isArray(v);
++ const map=(v,p)=>{if(v==null)return{};if(!isMap(v)){E.push(p+': expected settings under it');return{}}return v};
++ const keys=(o,ok,p)=>{for(const k in o)if(!ok.includes(k))E.push((p?p+'.':'')+k+': not a setting of this format')};
++ const bool=(v,p)=>{if(v==null)return false;const s=String(v).toLowerCase();if(['true','yes','on'].includes(s))return true;if(['false','no','off'].includes(s))return false;E.push(p+': expected true or false');return false};
++ const num=(v,p,lo,hi)=>{if(v==null)return null;const s=String(v).replace(/[−–]/g,'-').replace(/°$/,'');if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)){E.push(p+': expected a number');return null}
++  const x=+s;if(x<lo||x>hi){E.push(p+': '+lo+' to '+hi);return null}return x};
++ const pick=(v,p,opts)=>{if(v==null)return null;const s=String(v).toLowerCase().replace(/\s+/g,' ').trim(),i=opts.findIndex(o=>o.toLowerCase()===s);if(i<0){E.push(p+': one of '+opts.join(', '));return null}return i};
++ const body=(v,p)=>{if(v==null)return null;const s=String(v).trim().toLowerCase(),o=byId[s]||OBJ.find(o=>o.name.toLowerCase()===s);if(!o){E.push(p+': no body called "'+v+'"');return null}return o.id};
++ keys(doc,['format','time','bodies','focused_view','camera','screen','show','trails'],'');
++ if(doc.format!=null&&doc.format!==Y_FORMAT)E.push('format: this page reads '+Y_FORMAT);
++ const t=map(doc.time,'time');keys(t,['date','playing','direction','speed'],'time');
++ P.jd=nowJD();if(t.date!=null){const ms=Date.parse(String(t.date));if(isNaN(ms))E.push('time.date: expected a UTC date and time such as 2029-04-13T21:46:00Z');else P.jd=ms/864e5+2440587.5}
++ P.playing=bool(t.playing,'time.playing');const dr=pick(t.direction,'time.direction',['forward','backward']);P.dir=dr?-1:1;
++ const sp=pick(t.speed,'time.speed',SPEEDS.map(s=>s[0]));P.speed=sp??5;
++ const bd=map(doc.bodies,'bodies');keys(bd,['reference','selected'],'bodies');
++ P.center=body(bd.reference,'bodies.reference')||'sun';P.focus=body(bd.selected,'bodies.selected')||P.center;
++ P.pair=bool(doc.focused_view,'focused_view')&&P.focus!==P.center;const aim=P.pair?P.center:P.focus;
++ const c=map(doc.camera,'camera');keys(c,['mode','from','distance','lat','lon','roll','yaw','pitch'],'camera');
++ const md=pick(c.mode,'camera.mode',['bary','body','fixed','geo']);P.mode=md==null?null:['bary','body','fixed','geo'][md];
++ if(P.mode==='bary'&&!hasBary(byId[aim]))E.push('camera.mode: '+byId[aim].name+' has no barycentre to aim at');
++ if((P.mode==='fixed'||P.mode==='geo')){if(P.pair)E.push('camera.mode: '+P.mode+' cannot be used with focused_view');else if(!canOrbit(byId[aim]))E.push('camera.mode: '+P.mode+' is not available for '+byId[aim].name)}
++ if(c.from!=null){const f=body(c.from,'camera.from');if(f&&f!==aim)E.push('camera.from: here the camera measures from '+byId[aim].id+(P.pair?' (focused view: the reference)':' (the selected body)'))}
++ if(c.distance!=null){const d=isMap(c.distance)?c.distance:{};keys(d,['value','unit'],'camera.distance');
++  const u=c.distance.unit==null?'AU':Object.keys(CP_UNIT).find(k=>k.toLowerCase()===String(c.distance.unit).toLowerCase()),v=num(d.value,'camera.distance.value',0,1e12);
++  if(!isMap(c.distance)||d.value==null)E.push('camera.distance: expected { value: …, unit: … }');else if(!u)E.push('camera.distance.unit: m, km, Mm, Gm or AU');else if(v!=null)P.r=v*CP_UNIT[u];
++  if(P.r!=null&&!(P.r>0))E.push('camera.distance: must be above 0')}
++ P.lat=num(c.lat,'camera.lat',-90,90);P.lon=num(c.lon,'camera.lon',-180,180);P.roll=num(c.roll,'camera.roll',-180,180);
++ P.yaw=num(c.yaw,'camera.yaw',-180,180);P.pitch=num(c.pitch,'camera.pitch',-1.2/DEG,2.6/DEG);
++ const sc=map(doc.screen,'screen');keys(sc,['fullscreen','menu_collapsed','phone_panel'],'screen');
++ P.fs=bool(sc.fullscreen,'screen.fullscreen');P.pmin=bool(sc.menu_collapsed,'screen.menu_collapsed');
++ const pp=pick(sc.phone_panel,'screen.phone_panel',Object.values(Y_PANEL));P.panel=pp==null?'':Object.keys(Y_PANEL)[pp];
++ const sh=map(doc.show,'show');keys(sh,['labels','distance_rings','outlines','objects','moon_groups','belts','sky','realistic_textures','sky_resolution'],'show');
++ P.labels=bool(sh.labels,'show.labels');P.rings=bool(sh.distance_rings,'show.distance_rings');P.realTex=bool(sh.realistic_textures,'show.realistic_textures');
++ const grp=(v,p,list,into)=>{const o=map(v,p);keys(o,list.map(x=>x[0]),p);for(const[n,k]of list)into(k,bool(o[n],p+'.'+n))};
++ P.ol={};P.cat={};P.skyp={};grp(sh.outlines,'show.outlines',Y_OUT,(k,v)=>k?P.ol[k]=v:P.orbits=v);
++ grp(sh.objects,'show.objects',Y_OBJ,(k,v)=>P.cat[k]=v);grp(sh.belts,'show.belts',Y_BELT,(k,v)=>P.cat[k]=v);
++ const sky=map(sh.sky,'show.sky');keys(sky,[...Y_SKY.map(x=>x[0]),'constellations'],'show.sky');for(const[n,k]of Y_SKY)P.skyp[k]=bool(sky[n],'show.sky.'+n);
++ const cn=map(sky.constellations,'show.sky.constellations');keys(cn,['on','set','figures','boundaries'],'show.sky.constellations');
++ P.skyp.con=bool(cn.on,'show.sky.constellations.on');P.skyp.conFig=bool(cn.figures,'show.sky.constellations.figures');P.skyp.conBnd=bool(cn.boundaries,'show.sky.constellations.boundaries');
++ const cs=pick(cn.set,'show.sky.constellations.set',['all','zodiac']);P.skyp.conMode=cs?'zod':'all';
++ const res=pick(sh.sky_resolution,'show.sky_resolution',['auto','4k','8k']);P.skyRes=['auto','4k','8k'][res??0];if(P.skyRes==='8k'&&!SKY8_OK)E.push('show.sky_resolution: this device\'s graphics cannot show 8K textures');
++ const mg=sh.moon_groups==null?[]:sh.moon_groups,all=allMoonKeys();if(!Array.isArray(mg))E.push('show.moon_groups: expected a list, such as [jupiter:galilean]');
++ else{P.mg=[];for(const g of mg){const s=String(g).trim().toLowerCase();if(all.includes(s))P.mg.push(s);else E.push('show.moon_groups: no group called "'+g+'"')}}
++ const tr=map(doc.trails,'trails');keys(tr,Y_TRAIL.map(x=>x[0]),'trails');P.tl={};
++ for(const[n,k]of Y_TRAIL){const i=pick(tr[n]==null?'off':String(tr[n])==='false'?'off':tr[n],'trails.'+n,TLEN.map(x=>x[1]));P.tl[k]=i==null?0:TLEN[i][0]}
++ if(E.length)throw E;return P}
++
++// set the screen: the settings and bodies at once, then (once the bodies are at the new date) the camera, then the roll, which needs the camera in place
++function yamlApply(P,done){
++ S.jd=P.jd;S.playing=P.playing;S.dir=P.dir;S.speed=P.speed;
++ S.labels=P.labels;S.rings=P.rings;S.orbits=P.orbits;Object.assign(S.ol,P.ol);Object.assign(S.cat,P.cat);
++ if(P.realTex!==S.realTex){S.realTex=P.realTex;applyTextures();refreshCatalogueTextures()}if(P.skyRes!==S.skyRes){S.skyRes=P.skyRes;loadSky()}
++ Object.assign(S.skyp,P.skyp);MG.clear();P.mg.forEach(g=>MG.add(g));Object.assign(S.tl,P.tl);
++ const orbit=P.mode==='fixed'||P.mode==='geo';if(cam.orbit&&(!orbit||P.focus!==S.focus))setOrbit('');PAIR=false;
++ if(P.center!==S.center)setCenter(P.center);setFocus(P.focus,false);fT=1;turn=null;PAIR=P.pair;
++ const a=byId[P.pair?P.center:P.focus];if(hasBary(a)){if(P.mode==='body')AIM.add(a.id);else AIM.delete(a.id);a.aimW=AIM.has(a.id)?0:1}   // left out: the barycentre, as on first opening
++ applySky();applyCon();applyVis();buildMoonUI();syncTrails(true);setMin(P.pmin);if(P.fs!==document.body.classList.contains('fs'))setFS(P.fs);
++ renderUI();save();wake();
++ const after=(n,f)=>{wake();requestAnimationFrame(()=>n>1?after(n-1,f):f())};
++ after(2,()=>{if(P.home){cam.theta=.7;cam.phi=1.05;cam.dist=cam.distT=fitDist(1.9);fT=1;turn=null;return after(2,()=>{cam.roll=0;done('')})}   // #reset: the opening view
++  const o=byId[aimId()],r=P.r??(orbit?dispR(o)*1.25:P.pair?pairDist():flyDist(o)),lat=(P.lat??0)*DEG,lon=P.lon??0,f=o.d,la=CP_LGC+lon*DEG;   // left out: the distance of a double-click (orbit: entering it), angles 0
++  let err='';
++  if(orbit){if(!cam.orbit||cam.orbit.mode!==P.mode)setOrbit(P.mode);const R=dispR(o);
++   if(r<R*1.02||r>R*O_MAXR)err='camera.distance: in '+P.mode+' mode, '+fmtCam(R*1.02)+' to '+fmtCam(R*O_MAXR)+' from the centre of '+o.name;
++   else{// over the equator: where it meets the vertical plane through the longitude (the latitude adds nothing in orbit)
++    const N=_oN.copy(_oY).applyQuaternion(orbitQ(o,P.mode,S.jd)),D=_oT.set(Math.cos(la),0,-Math.sin(la)),w=_ob.set(Math.sin(la),0,Math.cos(la)).cross(N).negate();
++    if(w.lengthSq()<1e-12)w.copy(D);if(w.dot(D)<0)w.negate();orbitAim(o,w.normalize());cam.orbit.yaw=(P.yaw??0)*DEG;cam.orbit.pitch=(P.pitch??0)*DEG;cam.dist=cam.distT=r}}
++  else{let z=(r*Math.sin(lat)-f[1])/r;
++   if(Math.abs(z)>1)err='camera.lat: at this distance from '+o.name+' the latitude can only reach '+yNum(Math.asin(Math.max(-1,Math.min(1,(f[1]+(f[1]>0?r:-r))/r)))/DEG,1)+'°';
++   else{z=Math.max(-.9999995,Math.min(.9999995,z));const cz=Math.sqrt(1-z*z),u=[cz*Math.cos(la),z,-cz*Math.sin(la)],T=camPt(o,S.jd,_cpT),
++     w=[f[0]+r*u[0]-T[0],f[1]+r*u[1]-T[1],f[2]+r*u[2]-T[2]],d=Math.hypot(...w);
++    if(d>MAX_ZOOM_DISTANCE)err='camera.distance: at most 250,000 AU away';else if(d<minD())err='camera.distance: too close, the camera stays outside '+o.name;
++    else{fT=1;turn=null;cam.theta=Math.atan2(w[0],w[2]);cam.phi=Math.min(Math.PI-1e-3,Math.max(1e-3,Math.acos(Math.max(-1,Math.min(1,w[1]/d)))));cam.dist=cam.distT=d}}}
++  if(err)return done(err);const roll=(P.roll??0)*DEG;
++  after(2,()=>{cam.roll=roll-(camRoll()-cam.roll);wake();after(2,()=>{cam.roll+=roll-camRoll();done('')})})})}
++
++// the address's ?yaml (on loading) or #yaml (also while the app runs: changing only the # part never reloads the page) opens it
++let yamlPushed=false;
++function openYaml(push){if(push&&!routeHas('yaml')){history.pushState({yaml:1},'',location.pathname+location.search+(location.hash?location.hash+'&yaml':'#yaml'));yamlPushed=true}
++ if(mobileView.matches)setMobilePanel('');yamlPage.hidden=false;document.body.classList.add('yaml');yamlMsg.textContent='';
++ const fill=()=>{yamlText.value=yamlOut();yamlText.focus({preventScroll:true});yamlText.setSelectionRange(0,0);yamlText.scrollTop=0};
++ FIRST?fill():requestAnimationFrame(function w(){FIRST?fill():requestAnimationFrame(w)})}
++function closeYaml(){if(yamlPage.hidden)return;yamlPage.hidden=true;document.body.classList.remove('yaml');
++ if(routeHas('yaml')){if(yamlPushed){yamlPushed=false;history.back()}else history.replaceState(history.state,'',routeDrop('yaml'))}}
++$('yamlOpen').onclick=()=>openYaml(true);$('yamlClose').onclick=closeYaml;
++$('yamlCopy').onclick=()=>{navigator.clipboard?.writeText(yamlText.value).then(()=>{yamlMsg.className='';yamlMsg.textContent='Copied.'},()=>{yamlMsg.className='err';yamlMsg.textContent='The browser did not allow copying: select the text and copy it.'})};
++$('yamlApply').onclick=()=>{let P;yamlMsg.className='err';
++ try{P=yamlPlan(yamlParse(yamlText.value))}catch(e){yamlMsg.textContent=Array.isArray(e)?'Not applied: '+e.join('; ')+'.':'Not applied: '+e+'.';return}
++ yamlMsg.className='';yamlMsg.textContent='Applying…';const panel=P.panel;
++ yamlApply(P,err=>{if(err){yamlMsg.className='err';yamlMsg.textContent='Applied, except the camera: '+err+'.';return}
++  closeYaml();if(panel&&mobileView.matches)setMobilePanel(panel)})};
++yamlPage.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeYaml()}});
++// #reset while the app runs: the opening view and settings, without reloading, and the saved settings cleared
++function resetView(){const D=S_DEF(),clear=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}};
++ if(catOpen)closeCat();if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}if(mobileView.matches)setMobilePanel('');clearSky();AIM.clear();
++ yamlApply({jd:D.jd,playing:D.playing,dir:D.dir,speed:D.speed,labels:D.labels,rings:D.rings,orbits:D.orbits,ol:D.ol,cat:D.cat,skyp:D.skyp,realTex:D.realTex,skyRes:D.skyRes,mg:[],
++  tl:{p:10957.5,m:365.25,s:0,dwarf:10957.5,candidate:10957.5,asteroid:10957.5,comet:10957.5},center:'sun',focus:'sun',pair:false,mode:null,fs:false,pmin:false,home:true},clear);
++ HIST.length=0;tlPrev=null;outlinePrev=null;clear()}
++function syncRoute(){if(routeHas('reset')){history.replaceState(null,'',routeDrop('reset'));resetView()}
++ if(routeHas('yaml')){if(yamlPage.hidden)openYaml(false)}else{yamlPushed=false;if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}}
++ if(routeHas('perf')!==!!PERF_HUD)perfSet(routeHas('perf'));
++ if(RES_ON===routeHas('fullres')){RES_ON=!RES_ON;if(!RES_ON&&resI)setRes(0);wake()}}
++addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);syncRoute();
+ window.__sse={PERF,S,OBJ,byId,LOD,setFocus,setCenter,MG,applyVis,buildMoonUI,cam,res:{set:i=>{setRes(i);resT=performance.now();resN=0;wake()},get step(){return resI},steps:RES},get idle(){return idleLeft<=0}};
+ }
+ </script>
 diff --git a/mobile.css b/mobile.css
 index 70300f712a16fb36b12cfb063a679426c003db43..346eed5a6e82e6feeed04d5ea3556af9dd364c23 100644
 --- a/mobile.css
