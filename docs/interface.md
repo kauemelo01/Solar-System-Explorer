@@ -162,7 +162,7 @@ Some notes add a short detail: Earth "No city lights before 1950", Venus "Surfac
 On desktop screens at least 840 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it (344 px) and as tall as the time bar, shows where the camera is. On phones it opens from **Coordinates** in the menu's View section, above the dock. Its values can be edited on the card itself ([Editing the card](#editing-the-card)).
 
 - **From** the selected object (the one the camera looks at and orbits, named on the card; for the Earth, Pluto, Orcus, Eris, Haumea and Patroclus, the camera looks at the system's barycentre unless its card's **Camera** buttons aim at the body, and the distance is still from the body itself; in the [focused view](#the-menu), the body held still): the camera's distance from it, in metres below 1 km, then in kilometres, megametres (Mm, 1,000 km) and gigametres (Gm, 1 million km) in steps of 1,000, and in AU from 1 AU (149.60 Gm); with two decimals, except for metres.
-- **Ecliptic latitude** (−90° to +90°): the camera's angle above or below the plane of the distance rings, which is the ecliptic (the plane of Earth's orbit) through the body held still. At 0° the camera is in that plane and the rings appear as a single horizontal line; positive values are on the side of the ecliptic north pole.
+- **Ecliptic latitude** (−90° to +90°): the camera's angle above or below the ecliptic (the plane of Earth's orbit), as seen from the selected object: from the plane parallel to the ecliptic through that object. At 0° the camera is in that plane; positive values are on the side of the ecliptic north pole. When the selected object is the body held still, that plane is the plane of the distance rings, and at 0° they appear as a single horizontal line.
 - **Galactic longitude** (−180° to +180°): the camera's longitude along the ecliptic around the selected object, with 0° where the camera looks towards the centre of the Milky Way (in Sagittarius) past the object. With the ecliptic latitude it works like latitude and longitude on a globe: any latitude goes with any longitude. It is not the galactic longitude of astronomers' galactic coordinates, which is measured along the Milky Way's plane.
 - **Roll** (−180° to +180°): the turn of the view about its centre, positive clockwise; 0° is level (ecliptic north up the screen) and ±180° upside down. In an orbit mode it shows the view's actual roll from that level.
 - **How:** the camera's position is taken in the app's J2000 ecliptic frame. The direction of the galactic centre comes from the standard rotation between equatorial and galactic coordinates of the Hipparcos catalogue (ESA 1997, vol. 1, §1.5.3), turned into the ecliptic frame: ecliptic longitude 266.84°.
@@ -176,7 +176,7 @@ Select a value, type, then press `Enter` or select elsewhere to apply it; `Esc` 
 - **Galactic longitude:** the distance and latitude stay.
 - **Roll:** turns the view.
 - `↑` and `↓` change a latitude, longitude or roll by 1° at once; past ±90° the latitude goes over the pole and down the far side, as when dragging (the longitude moves by 180° and the view turns 180°); the longitude and roll wrap at ±180°.
-- A value the camera can't reach is refused, and the card says why in its label row for six seconds, for example *Latitude: −90° to +90°* or *Too close: the camera stays outside Earth*. When the selected object is far above or below the ecliptic through the body held still, some latitudes can't be reached at a short distance, and the card says which value it can show.
+- A value the camera can't reach is refused, and the card says why in its label row for six seconds, for example *Latitude: −90° to +90°* or *Too close: the camera stays outside Earth*.
 
 On phones, these readouts are at the bottom of the selected body's details panel. They update several times a second while the view moves.
 
@@ -246,7 +246,7 @@ The full list of settings is what the page shows when it opens. Bodies can be gi
 
 **The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used; `yaw` and `pitch` say where it looks.
 
-**One limit comes from the card:** its latitude is the camera's height above the ecliptic through the body held still, over the distance. When the camera is closer to the object than the object is to that plane (a close view of Pluto with the Sun held still, for example), the card reads ±90° whatever the camera's direction, and such a view cannot be rebuilt from it. The page then applies everything else and says why the camera was not moved.
+If the camera cannot go where the YAML says (too close to the object, or more than 250,000 AU away), the page applies everything else and says why the camera was not moved.
 
 ## Trails
 

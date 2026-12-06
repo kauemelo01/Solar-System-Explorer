@@ -17,6 +17,7 @@ This branch keeps only the files needed to bring this work into the project: it 
 
 - **Camera position card** (bottom right):
   - **Galactic lon.** replaces *Galactic lat.*: the camera's longitude along the ecliptic, from −180° to +180°, with 0° where the camera looks towards the centre of the Milky Way past the selected object. With the ecliptic latitude it works like latitude and longitude on a globe.
+  - **Ecliptic lat.** is measured from the ecliptic plane through the selected object (before: the camera's height above the ecliptic through the body held still, over the distance, which read ±90° in close views of bodies far from that plane, such as Jupiter with the Sun held still).
   - **Roll**, a fourth value: the turn of the view about its centre, from −180° to +180°, positive clockwise.
   - **Editable in place**: select a value, type, then `Enter`; `Esc` cancels; `↑` `↓` change an angle by 1°. A value the camera can't reach is refused, with the reason on the card.
   - The card is 344 px wide (284 px before), and shows in windows at least 840 px wide (780 px before).

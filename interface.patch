@@ -1,5 +1,5 @@
 diff --git a/docs/interface.md b/docs/interface.md
-index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..28165e6b915d980b678d173abaeba15956f4b347 100644
+index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..797833c3836c42ff613256137191ba526254b309 100644
 --- a/docs/interface.md
 +++ b/docs/interface.md
 @@ -11,14 +11,14 @@ Sol In Motion is designed primarily for desktop. A mobile version is also availa
@@ -83,16 +83,17 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..28165e6b915d980b678d173abaeba159
  
 -On desktop screens at least 780 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it and as tall as the time bar, shows where the camera is:
 +On desktop screens at least 840 px wide and 540 px high, a small card at the bottom right, as wide as the object card above it (344 px) and as tall as the time bar, shows where the camera is. On phones it opens from **Coordinates** in the menu's View section, above the dock. Its values can be edited on the card itself ([Editing the card](#editing-the-card)).
- 
--- **From** the selected object (the one the camera looks at and orbits, named on the card; for the Earth, Pluto, Orcus, Eris, Haumea and Patroclus, the camera looks at the system's barycentre unless the card's **Aim at …** switch is on, and the distance is still from the body itself): the camera's distance from it, in metres below 1 km, then in kilometres, megametres (Mm, 1,000 km) and gigametres (Gm, 1 million km) in steps of 1,000, and in AU from 1 AU (149.60 Gm); with two decimals, except for metres.
++
 +- **From** the selected object (the one the camera looks at and orbits, named on the card; for the Earth, Pluto, Orcus, Eris, Haumea and Patroclus, the camera looks at the system's barycentre unless its card's **Camera** buttons aim at the body, and the distance is still from the body itself; in the [focused view](#the-menu), the body held still): the camera's distance from it, in metres below 1 km, then in kilometres, megametres (Mm, 1,000 km) and gigametres (Gm, 1 million km) in steps of 1,000, and in AU from 1 AU (149.60 Gm); with two decimals, except for metres.
- - **Ecliptic latitude** (−90° to +90°): the camera's angle above or below the plane of the distance rings, which is the ecliptic (the plane of Earth's orbit) through the body held still. At 0° the camera is in that plane and the rings appear as a single horizontal line; positive values are on the side of the ecliptic north pole.
--- **Galactic latitude** (*b*, −90° to +90°) of the camera's direction as seen from the selected object: 0° is the plane of the Milky Way's disk, and positive values are on the side of the north galactic pole (in Coma Berenices).
--- **How:** the camera's position is taken in the app's J2000 ecliptic frame; for the galactic latitude its direction is turned into J2000 equatorial coordinates and then into galactic coordinates with the standard rotation from the Hipparcos catalogue (ESA 1997, vol. 1, §1.5.3). Checked: a camera towards the galactic centre reads *b* = 0°, and one towards the north galactic pole *b* = +90°; a camera level with the rings reads 0° ecliptic latitude.
++- **Ecliptic latitude** (−90° to +90°): the camera's angle above or below the ecliptic (the plane of Earth's orbit), as seen from the selected object: from the plane parallel to the ecliptic through that object. At 0° the camera is in that plane; positive values are on the side of the ecliptic north pole. When the selected object is the body held still, that plane is the plane of the distance rings, and at 0° they appear as a single horizontal line.
 +- **Galactic longitude** (−180° to +180°): the camera's longitude along the ecliptic around the selected object, with 0° where the camera looks towards the centre of the Milky Way (in Sagittarius) past the object. With the ecliptic latitude it works like latitude and longitude on a globe: any latitude goes with any longitude. It is not the galactic longitude of astronomers' galactic coordinates, which is measured along the Milky Way's plane.
 +- **Roll** (−180° to +180°): the turn of the view about its centre, positive clockwise; 0° is level (ecliptic north up the screen) and ±180° upside down. In an orbit mode it shows the view's actual roll from that level.
 +- **How:** the camera's position is taken in the app's J2000 ecliptic frame. The direction of the galactic centre comes from the standard rotation between equatorial and galactic coordinates of the Hipparcos catalogue (ESA 1997, vol. 1, §1.5.3), turned into the ecliptic frame: ecliptic longitude 266.84°.
-+
+ 
+-- **From** the selected object (the one the camera looks at and orbits, named on the card; for the Earth, Pluto, Orcus, Eris, Haumea and Patroclus, the camera looks at the system's barycentre unless the card's **Aim at …** switch is on, and the distance is still from the body itself): the camera's distance from it, in metres below 1 km, then in kilometres, megametres (Mm, 1,000 km) and gigametres (Gm, 1 million km) in steps of 1,000, and in AU from 1 AU (149.60 Gm); with two decimals, except for metres.
+-- **Ecliptic latitude** (−90° to +90°): the camera's angle above or below the plane of the distance rings, which is the ecliptic (the plane of Earth's orbit) through the body held still. At 0° the camera is in that plane and the rings appear as a single horizontal line; positive values are on the side of the ecliptic north pole.
+-- **Galactic latitude** (*b*, −90° to +90°) of the camera's direction as seen from the selected object: 0° is the plane of the Milky Way's disk, and positive values are on the side of the north galactic pole (in Coma Berenices).
+-- **How:** the camera's position is taken in the app's J2000 ecliptic frame; for the galactic latitude its direction is turned into J2000 equatorial coordinates and then into galactic coordinates with the standard rotation from the Hipparcos catalogue (ESA 1997, vol. 1, §1.5.3). Checked: a camera towards the galactic centre reads *b* = 0°, and one towards the north galactic pole *b* = +90°; a camera level with the rings reads 0° ecliptic latitude.
 +### Editing the card
 +
 +Select a value, type, then press `Enter` or select elsewhere to apply it; `Esc` cancels. The shortcut keys are off while you type.
@@ -102,7 +103,7 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..28165e6b915d980b678d173abaeba159
 +- **Galactic longitude:** the distance and latitude stay.
 +- **Roll:** turns the view.
 +- `↑` and `↓` change a latitude, longitude or roll by 1° at once; past ±90° the latitude goes over the pole and down the far side, as when dragging (the longitude moves by 180° and the view turns 180°); the longitude and roll wrap at ±180°.
-+- A value the camera can't reach is refused, and the card says why in its label row for six seconds, for example *Latitude: −90° to +90°* or *Too close: the camera stays outside Earth*. When the selected object is far above or below the ecliptic through the body held still, some latitudes can't be reached at a short distance, and the card says which value it can show.
++- A value the camera can't reach is refused, and the card says why in its label row for six seconds, for example *Latitude: −90° to +90°* or *Too close: the camera stays outside Earth*.
  
  On phones, these readouts are at the bottom of the selected body's details panel. They update several times a second while the view moves.
  
@@ -172,7 +173,7 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..28165e6b915d980b678d173abaeba159
 +
 +**The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used; `yaw` and `pitch` say where it looks.
 +
-+**One limit comes from the card:** its latitude is the camera's height above the ecliptic through the body held still, over the distance. When the camera is closer to the object than the object is to that plane (a close view of Pluto with the Sun held still, for example), the card reads ±90° whatever the camera's direction, and such a view cannot be rebuilt from it. The page then applies everything else and says why the camera was not moved.
++If the camera cannot go where the YAML says (too close to the object, or more than 250,000 AU away), the page applies everything else and says why the camera was not moved.
 +
  ## Trails
  
@@ -192,7 +193,7 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..28165e6b915d980b678d173abaeba159
  - the frame rate and the frame time (the median and 95th percentile of the last 120 frames);
  - the app's own time per frame: its JavaScript work, and the time spent handing the drawing to the graphics card;
 diff --git a/index.html b/index.html
-index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b28f0d7b7 100644
+index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..0b7c1af80674103d58846b3009d05a3bc75264bf 100644
 --- a/index.html
 +++ b/index.html
 @@ -120,7 +120,7 @@ output{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
@@ -268,7 +269,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
 +#yamlPage{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:10px;padding:16px max(16px,calc(50% - 400px));background:rgba(5,10,20,.97);color:var(--ink)}
 +#yamlPage[hidden]{display:none}#yamlPage header{display:flex;align-items:center;justify-content:space-between;gap:10px}#yamlPage h2{margin:0;font-size:20px;font-weight:600}
 +.yamlNote{margin:0;color:var(--mute);font-size:13px;line-height:1.4}
-+#yamlText{flex:1;min-height:0;resize:none;padding:12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#080e19;border:1px solid var(--line);border-radius:10px;tab-size:2;white-space:pre;overflow:auto}
++#yamlText{flex:1;min-height:0;resize:none;padding:12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#080e19;border:1px solid var(--line);border-radius:10px;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
 +#yamlMsg{margin:0;min-height:1.3em;font-size:13px;color:var(--mute)}#yamlMsg.err{color:var(--warn)}
 +.yamlBtns{display:flex;justify-content:flex-end;gap:8px}.yamlBtns .btn{min-width:96px}#yamlApply{background:var(--hi)}
 +/* 840 px fits both cards with 16 px at each edge and between them. */
@@ -329,7 +330,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
  <aside id="campos" class="card" aria-label="Camera position">
 - <span id="cpFrom" title="Distance of the camera from the selected object">From the Sun</span><span title="Angle of the camera above or below the plane of the distance rings (the ecliptic): 0° in that plane, where the rings appear as one line">Ecliptic lat.</span><span title="Galactic latitude: 0° is the plane of the Milky Way's disk">Galactic lat.</span>
 - <b id="cpDist">—</b><b id="cpL">—</b><b id="cpB">—</b>
-+ <span id="cpMsg" role="status" aria-live="polite"></span><span id="cpFrom" title="Distance of the camera from the selected object">From the Sun</span><span title="Angle of the camera above or below the plane of the distance rings (the ecliptic): 0° in that plane, where the rings appear as one line">Ecliptic lat.</span><span title="Longitude along the ecliptic of the camera as seen from the selected object, from −180° to +180°: 0° when the camera looks towards the centre of the Milky Way (in Sagittarius)">Galactic lon.</span><span title="Turn of the view about its centre: 0° level (Esc), ±180° upside down, positive clockwise; Shift + drag turns it">Roll</span>
++ <span id="cpMsg" role="status" aria-live="polite"></span><span id="cpFrom" title="Distance of the camera from the selected object">From the Sun</span><span title="Angle of the camera above or below the ecliptic, as seen from the selected object: 0° in the ecliptic plane through it, +90° over its north">Ecliptic lat.</span><span title="Longitude along the ecliptic of the camera as seen from the selected object, from −180° to +180°: 0° when the camera looks towards the centre of the Milky Way (in Sagittarius)">Galactic lon.</span><span title="Turn of the view about its centre: 0° level (Esc), ±180° upside down, positive clockwise; Shift + drag turns it">Roll</span>
 + <b id="cpDist" aria-label="Distance from the selected object" title="Type a distance in m, km, Mm, Gm or AU, then Enter (Esc cancels)">—</b><b id="cpL" aria-label="Ecliptic latitude" title="Type an angle from −90° to +90°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpGl" aria-label="Galactic longitude" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpRoll" aria-label="Roll" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b>
 + <button class="btn ib mDismiss mobile-only" id="cpClose" type="button" aria-label="Close coordinates">×</button>
  </aside>
@@ -495,16 +496,23 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
   $('speedOut').textContent=(S.dir<0?'−':'')+SPEEDS[S.speed][0];$('speed').value=S.speed;
   $('rev').setAttribute('aria-pressed',S.dir<0);$('playIco').innerHTML=S.playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5l12 7-12 7z"/>';
   $('play').setAttribute('aria-label',S.playing?'Pause':'Play');
-@@ -2139,17 +2215,78 @@ const _h=[0,0,0],_hc=[0,0,0];
+@@ -2134,22 +2210,81 @@ function renderUI(){
+  $('skyRes').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===S.skyRes);if(b.dataset.v==='8k'){b.disabled=!SKY8_OK;b.title=SKY8_OK?'':'This device\'s graphics cannot show 8K textures'}});
+  $('rings').checked=S.rings;ringG.visible=S.rings;syncOutlineUI()}
+ const _h=[0,0,0],_hc=[0,0,0];
+-// camera position (docs/interface.md#the-camera-position-card): distance and galactic latitude relative to the selected object, ecliptic latitude
+-// relative to the plane of the distance rings; the scene is the J2000 ecliptic as (x, z, -y),
++// camera position (docs/interface.md#the-camera-position-card): distance, ecliptic latitude and longitude, all as seen from the selected object
++// (latitude: from the ecliptic plane through it); the scene is the J2000 ecliptic as (x, z, -y),
  // 1 unit = 10^6 km (distances are true to scale); the direction goes to galactic coordinates through J2000 equatorial and the
  // ICRS-to-galactic rotation (Hipparcos, ESA 1997)
  const GAL=[[-0.0548755604162154,-0.8734370902348850,-0.4838350155487132],[0.4941094278755837,-0.4448296299600112,0.7469822444972189],[-0.8676661490190047,-0.1980763734312015,0.4559837761750669]];
 -function camPos(){const f=byId[S.focus].d,x=fv[0]+camera.position.x-f[0],y=fv[1]+camera.position.y-f[1],z=fv[2]+camera.position.z-f[2],r=Math.hypot(x,y,z);
 +function camPos(){const f=byId[aimId()].d,x=fv[0]+camera.position.x-f[0],y=fv[1]+camera.position.y-f[1],z=fv[2]+camera.position.z-f[2],r=Math.hypot(x,y,z);
   const e=[x,-z,y],q=[e[0],Math.cos(OBL)*e[1]-Math.sin(OBL)*e[2],Math.sin(OBL)*e[1]+Math.cos(OBL)*e[2]],g=GAL.map(m=>m[0]*q[0]+m[1]*q[1]+m[2]*q[2]);
-  const h=fv[1]+camera.position.y;   // height above the plane of the distance rings: the ecliptic through the body held still (scene y = 0)
+- const h=fv[1]+camera.position.y;   // height above the plane of the distance rings: the ecliptic through the body held still (scene y = 0)
 - return{u:r,e:r>0?Math.asin(Math.max(-1,Math.min(1,h/r)))/DEG:0,b:r>0?Math.asin(Math.max(-1,Math.min(1,g[2]/r)))/DEG:0}}
-+ return{u:r,z:r>0?y/r:0,l:r>0?((Math.atan2(e[1],e[0])-CP_LGC)/DEG%360+540)%360-180:0,e:r>0?Math.asin(Math.max(-1,Math.min(1,h/r)))/DEG:0,b:r>0?Math.asin(Math.max(-1,Math.min(1,g[2]/r)))/DEG:0}}
++ return{u:r,z:r>0?y/r:0,l:r>0?((Math.atan2(e[1],e[0])-CP_LGC)/DEG%360+540)%360-180:0,e:r>0?Math.asin(Math.max(-1,Math.min(1,y/r)))/DEG:0,b:r>0?Math.asin(Math.max(-1,Math.min(1,g[2]/r)))/DEG:0}}
  // m below 1 km; then km, Mm (10^3 km) and Gm (10^6 km) in steps of 1,000; AU from 1 AU; two decimals except for metres
  const fmtCam=u=>{const km=u*1e6,f=(v,un)=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+un;
   return km<1?Math.round(km*1000)+' m':km<1e3?f(km,'km'):km<1e6?f(km/1e3,'Mm'):u<AU?f(km/1e6,'Gm'):f(u/AU,'AU')};
@@ -519,8 +527,8 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
 - const sg=v=>{v=Math.abs(v)<.05?0:v;return(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'°'};$('cpL').textContent=sg(c.e);$('cpB').textContent=sg(c.b)}
 + $('cpFrom').textContent='From '+byId[aimId()].name;cpShow('cpDist',fmtCam(c.u));
 + const sg=v=>{v=Math.abs(v)<.05?0:v;return(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'°'};cpShow('cpL',sg(c.e));cpShow('cpGl',sg(Math.round(c.l*10)/10===-180?180:c.l));const ro=((camRoll()/DEG)%360+540)%360-180;cpShow('cpRoll',sg(Math.round(ro*10)/10===-180?180:ro))}
-+// The camera card's values can be typed over: Enter (or leaving the value) applies, Esc cancels. Latitude (the card's: the camera's height above
-+// the ecliptic through the body held still, over the distance) and longitude (along the ecliptic, 0° towards the galactic centre) work like
++// The camera card's values can be typed over: Enter (or leaving the value) applies, Esc cancels. Latitude (from the ecliptic plane through the
++// selected object) and longitude (along the ecliptic, 0° towards the galactic centre) work like
 +// latitude and longitude on a globe. Distance: the camera moves straight towards or away from the selected object, as when zooming. Latitude:
 +// the distance and longitude stay. Longitude: the distance and the camera's height above the ecliptic through the selected object stay.
 +const CP=['cpDist','cpL','cpGl','cpRoll'],cpOld={},_cpT=[0,0,0];let cpMsgT=0,cpFresh=null,cpDone=false;
@@ -539,8 +547,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
 +  const u=n.u?CP_UNIT[n.u]?n.u:CP_UNIT_LC[n.u.toLowerCase()]:(cpOld.cpDist||'').split(' ').pop();if(!CP_UNIT[u]){cpMsg('Units: m, km, Mm, Gm or AU');return false}
 +  r=n.v*CP_UNIT[u];if(!(r>0)){cpMsg('The distance must be above 0');return false}}
 + else{if(!n||(n.u&&n.u!=='°')){cpMsg('Type an angle in degrees');return false}
-+  if(el.id==='cpL'){if(n.v<-90||n.v>90){cpMsg('Latitude: −90° to +90°');return false}if(over)lon+=180;z=(r*Math.sin(n.v*DEG)-f[1])/r;
-+   if(Math.abs(z)>1){const lim=Math.asin(Math.max(-1,Math.min(1,(f[1]+(f[1]>0?r:-r))/r)))/DEG;cpMsg('At this distance it can only read '+(lim>=0?'+':'−')+Math.abs(lim).toFixed(1)+'°');return false}}
++  if(el.id==='cpL'){if(n.v<-90||n.v>90){cpMsg('Latitude: −90° to +90°');return false}if(over)lon+=180;z=Math.sin(n.v*DEG)}
 +  else{if(n.v<-180||n.v>180){cpMsg('Longitude: −180° to +180°');return false}lon=n.v}}
 + z=Math.max(-.9999995,Math.min(.9999995,z));   // just short of the pole (1e-3 rad), so the longitude is kept
 + const la=CP_LGC+lon*DEG,cz=Math.sqrt(Math.max(0,1-z*z)),u=[cz*Math.cos(la),z,-cz*Math.sin(la)];   // scene axes: x, ecliptic north up, −y
@@ -578,7 +585,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
  const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
  const dateReadout=$('date'),clockReadout=$('clock'),timebar=$('timebar');
  const dockDate=$('mDate'),dockClock=$('mClock');
-@@ -2175,7 +2312,7 @@ function renderInfo(){renderCam();const f=byId[S.focus];helio(f,S.jd,_h);helio(b
+@@ -2175,7 +2310,7 @@ function renderInfo(){renderCam();const f=byId[S.focus];helio(f,S.jd,_h);helio(b
   const sp=f.span,t=S.jd-J2000,fe=$('fEst'),yr=x=>new Date((x+J2000-2440587.5)*864e5).getUTCFullYear(),ex=(!!sp&&!out&&(t<sp[0]||t>sp[1]))||(!!f.nohz&&!out);fe.hidden=!ex;
   if(ex)fe.textContent=f.nohz?'Estimated position: not yet in JPL Horizons; JPL mean elements':'Estimated position: fitted to '+(f.fit&&f.fit.src||'JPL Horizons')+' for '+yr(sp[0])+'–'+yr(sp[1])+' AD only'}
  /* Mobile navigation. Move shared controls between layouts so their state and handlers stay the same. */
@@ -587,7 +594,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
  const mobileTabs=[...mobileDock.querySelectorAll('[data-sheet]')],settingsSections=[...$('pbody').querySelectorAll('details.sec')];
  const compactSettings=settingsSections.map(()=>false);
  let desktopSettings=settingsSections.map(s=>s.open);
-@@ -2201,7 +2338,7 @@ function frameMobileScene(){
+@@ -2201,7 +2336,7 @@ function frameMobileScene(){
    if(camera.view?.enabled){camera.clearViewOffset();starCam.clearViewOffset()}
    return;
   }
@@ -596,7 +603,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
   const search=$('mobileTop').getBoundingClientRect();
   if(!active.height||!search.height)return;
   const beside=active.left>=search.right;
-@@ -2227,12 +2364,12 @@ function syncMobileLayout(){
+@@ -2227,12 +2362,12 @@ function syncMobileLayout(){
   if(on){
    desktopSettings=settingsSections.map(s=>s.open);
    settingsSections.forEach((s,i)=>s.open=compactSettings[i]);
@@ -611,7 +618,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
    findInput.type='text';findInput.setAttribute('list','findNames');findInput.placeholder='Find and fly to… (camera only)';findInput.removeAttribute('aria-controls');
    closeMobileSearch();
   }
-@@ -2266,6 +2403,7 @@ mobileResults.addEventListener('click',e=>flyFromMobileSearch(e.target.closest('
+@@ -2266,6 +2401,7 @@ mobileResults.addEventListener('click',e=>flyFromMobileSearch(e.target.closest('
  for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{if(!mobileSearch.contains(e.target))closeMobileSearch()});
  mobileTabs.forEach(b=>b.onclick=()=>setMobilePanel(document.body.dataset.mobilePanel===b.dataset.sheet?'':b.dataset.sheet));
  document.querySelectorAll('.mDismiss').forEach(b=>b.onclick=()=>setMobilePanel('',true));
@@ -619,7 +626,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
  $('catMenuBtn').onclick=$('mCatalogue').onclick=openCat;
  $('mPlay').onclick=()=>$('play').click();$('mSkyReturn').onclick=clearSky;
  mobileView.addEventListener('change',()=>{syncMobileLayout();renderUI();renderInfo();fitTitle()});
-@@ -2288,6 +2426,7 @@ function peek(){if(!document.body.classList.contains('fs'))return;document.body.
+@@ -2288,6 +2424,7 @@ function peek(){if(!document.body.classList.contains('fs'))return;document.body.
  $('fsBtn').onclick=$('mFullscreen').onclick=()=>setFS(true);$('fsExit').onclick=()=>setFS(false);
  addEventListener('pointermove',peek);
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFS(false)});
@@ -627,7 +634,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
  $('lbls').onchange=e=>{S.labels=e.target.checked;save()};
  $('rings').onchange=e=>{S.rings=e.target.checked;renderUI();save()};
  $('realTex').onchange=e=>{S.realTex=e.target.checked;applyTextures();refreshCatalogueTextures();renderUI();save()};
-@@ -2330,7 +2469,9 @@ for(const input of outlineInputs)input.onchange=()=>{S.ol[input.dataset.ol]=inpu
+@@ -2330,7 +2467,9 @@ for(const input of outlineInputs)input.onchange=()=>{S.ol[input.dataset.ol]=inpu
  $('olRule').href=DOCS_SRC+'sources.md#orbit-outlines';
  $('fitIn').onclick=()=>{cam.distT=fitDist(1.9);clampD();if(mobileView.matches)setMobilePanel('')};$('fitAll').onclick=()=>{cam.distT=fitDist(S.cat.dwarf||S.cat.candidate||S.cat.kuiper?55:36);clampD();if(mobileView.matches)setMobilePanel('')};
  $('hold').onclick=()=>setCenter(S.focus);
@@ -638,7 +645,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
  $('speed').oninput=e=>{S.speed=+e.target.value;renderUI();syncTrails();save()};
  $('play').onclick=()=>{S.playing=!S.playing;renderUI()};
  $('rev').onclick=()=>{S.dir=-S.dir;renderUI()};
-@@ -2374,7 +2515,7 @@ about.addEventListener('close',()=>{
+@@ -2374,7 +2513,7 @@ about.addEventListener('close',()=>{
  });
  addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -647,7 +654,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
   if(catOpen){if(e.key==='Escape')closeCat();return}
   if(e.target.closest?.('input,select,textarea,[contenteditable]'))return;
   const k=e.key;
-@@ -2390,6 +2531,9 @@ addEventListener('keydown',e=>{
+@@ -2390,6 +2529,9 @@ addEventListener('keydown',e=>{
   if(k===' '&&(e.target===dateControl||(mobileView.matches&&e.target.closest?.('button,summary,a'))))return;
   if(k==='f'||k==='F'){setFS(!document.body.classList.contains('fs'));return}if(k==='Escape'&&document.body.classList.contains('fs')){setFS(false);return}
   if(k==='Escape'&&mobileView.matches&&document.body.dataset.mobilePanel){setMobilePanel('',true);return}
@@ -657,7 +664,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
   if(k===' '){e.preventDefault();S.playing=!S.playing}else if(k==='ArrowRight')S.speed=Math.min(10,S.speed+1);else if(k==='ArrowLeft')S.speed=Math.max(0,S.speed-1);
   else if(k==='r'||k==='R')S.dir=-S.dir;else if(k==='t'||k==='T')toggleTrails();else if(k==='/'){e.preventDefault();$('find').focus();return}else if(k==='Backspace'){e.preventDefault();goBack();return}else return;renderUI();syncTrails();save()});
  function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);camera.aspect=starCam.aspect=W/H;camera.updateProjectionMatrix();starCam.updateProjectionMatrix();PXR=(H/2)/Math.tan(25*DEG);frameMobileScene()}
-@@ -2452,15 +2596,21 @@ const PERF={js:0,gl:0};
+@@ -2452,15 +2594,21 @@ const PERF={js:0,gl:0};
  // ?perf (add it to the address): a readout at the top of the screen of the frame rate and frame time (median and 95th percentile of the
  // last 120 frames), the app's own JS and GL-submit times (PERF), and per frame: draw calls, triangles, and bytes and calls sent to GPU
  // buffers. Counts cover both passes (the sky, then the solar system). Off unless asked for (docs/interface.md#performance-readout).
@@ -682,7 +689,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
  function perfHud(now){const H=PERF_HUD,I=renderer.info.render,A=H.acc;
   if(H.last)H.dts[H.n++%120]=now-H.last;H.last=now;
   A.calls+=I.calls;A.tris+=I.triangles;A.up+=H.up;A.upc+=H.upc;H.f++;H.up=H.upc=0;renderer.info.reset();
-@@ -2495,7 +2645,7 @@ for(const k of['add','remove']){const f=THREE.Object3D.prototype[k];THREE.Object
+@@ -2495,7 +2643,7 @@ for(const k of['add','remove']){const f=THREE.Object3D.prototype[k];THREE.Object
  // minutes if it happens again (back to 30 s when frames turn slow for another reason). Gaps over 250 ms are not
  // counted: a window behind others is drawn about once a second, which says nothing about speed. Dots keep their size on screen (their sizes
  // are scaled with it). ?fullres in the address keeps full resolution.
@@ -691,7 +698,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
  let resI=0,resN=0,resT=0,resUp=-1e9,resHold=0,resWait=30000,resLast=0;
  const PT_MATS=[...MK.map(m=>m.pts.material),skyMk.material,...Object.values(FIELDS).map(F=>F.pts.material)].map(m=>({m,base:m.size}));
  function setRes(i){resI=i;const k=RES[i];renderer.setPixelRatio(PR*k);for(const p of PT_MATS)p.m.size=p.base*k;STAR_PXS.value=k}
-@@ -2522,7 +2672,7 @@ function frame(now){
+@@ -2522,7 +2670,7 @@ function frame(now){
   const ch=C.h;
   for(const o of OBJ){if(!o.need)continue;const x=o.h[0]-ch[0],y=o.h[1]-ch[1],z=o.h[2]-ch[2];
    o.d[0]=x;o.d[1]=z;o.d[2]=-y}
@@ -700,7 +707,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
   for(let i=0;i<3;i++)fv[i]=a[i]+(c[i]-a[i])*e;
   const originMoved=jd!==previousOrigin.jd||C!==previousOrigin.center||fv.some((v,i)=>v!==previousOrigin.offset[i]);
   if(originMoved){
-@@ -2533,7 +2683,15 @@ function frame(now){
+@@ -2533,7 +2681,15 @@ function frame(now){
   }
   // camera
   clampD();const kk=1-Math.exp(-dt*7);cam.dist=Math.exp(Math.log(cam.dist)+(Math.log(cam.distT)-Math.log(cam.dist))*kk);
@@ -717,7 +724,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
   camera.updateMatrixWorld();starCam.quaternion.copy(camera.quaternion);
   EYE[0]=camera.position.x+fv[0];EYE[1]=camera.position.y+fv[1];EYE[2]=camera.position.z+fv[2];setEye(trailMat,EYE[0],EYE[1],EYE[2]);   // the camera in the trails' frame
   // level of detail per moon system
-@@ -2550,7 +2708,7 @@ function frame(now){
+@@ -2550,7 +2706,7 @@ function frame(now){
   updateSmallMoons(originMoved,jd);
   for(const m of MK)updateMarkers(m,originMoved);
   // orbit outlines
@@ -726,7 +733,7 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
    if(on&&O.refresh&&(O.any?S.jd!==O.jd:Math.abs(S.jd-O.jd)>0.05&&now-O.t>250)){O.refresh(S.jd);O.jd=S.jd;O.t=now}   // close up: every frame
    if(on){const c=camera.position,E=O.Ec;E[0]=c.x-(p.d[0]-fv[0]);E[1]=c.y-(p.d[1]-fv[1]);E[2]=c.z-(p.d[2]-fv[2]);   // the camera in the planet's frame
     if(O.bary)for(const[m,f]of p.binary.moons){ell(m,jd,_bs);E[0]-=f*_bs[0];E[1]-=f*_bs[2];E[2]+=f*_bs[1]}   // or the system's barycentre's
-@@ -2578,6 +2736,173 @@ function frame(now){
+@@ -2578,6 +2734,172 @@ function frame(now){
  let FIRST=false,SPLASH_OFF=false,CAT_STATUS=false,catWarmUntil;window.__boot&&__boot.status('Drawing the first frame…');
  resize();buildRings();buildMoonUI();applyVis();applySky();renderUI();renderInfo();
  requestAnimationFrame(frame);
@@ -861,9 +868,8 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..77d4c9bb3e6fd6c46fa9317d09cbdb6b
 +   else{// over the equator: where it meets the vertical plane through the longitude (the latitude adds nothing in orbit)
 +    const N=_oN.copy(_oY).applyQuaternion(orbitQ(o,P.mode,S.jd)),D=_oT.set(Math.cos(la),0,-Math.sin(la)),w=_ob.set(Math.sin(la),0,Math.cos(la)).cross(N).negate();
 +    if(w.lengthSq()<1e-12)w.copy(D);if(w.dot(D)<0)w.negate();orbitAim(o,w.normalize());cam.orbit.yaw=(P.yaw??0)*DEG;cam.orbit.pitch=(P.pitch??0)*DEG;cam.dist=cam.distT=r}}
-+  else{let z=(r*Math.sin(lat)-f[1])/r;
-+   if(Math.abs(z)>1)err='camera.lat: at this distance from '+o.name+' the latitude can only reach '+yNum(Math.asin(Math.max(-1,Math.min(1,(f[1]+(f[1]>0?r:-r))/r)))/DEG,1)+'°';
-+   else{z=Math.max(-.9999995,Math.min(.9999995,z));const cz=Math.sqrt(1-z*z),u=[cz*Math.cos(la),z,-cz*Math.sin(la)],T=camPt(o,S.jd,_cpT),
++  else{let z=Math.sin(lat);
++   {z=Math.max(-.9999995,Math.min(.9999995,z));const cz=Math.sqrt(1-z*z),u=[cz*Math.cos(la),z,-cz*Math.sin(la)],T=camPt(o,S.jd,_cpT),
 +     w=[f[0]+r*u[0]-T[0],f[1]+r*u[1]-T[1],f[2]+r*u[2]-T[2]],d=Math.hypot(...w);
 +    if(d>MAX_ZOOM_DISTANCE)err='camera.distance: at most 250,000 AU away';else if(d<minD())err='camera.distance: too close, the camera stays outside '+o.name;
 +    else{fT=1;turn=null;cam.theta=Math.atan2(w[0],w[2]);cam.phi=Math.min(Math.PI-1e-3,Math.max(1e-3,Math.acos(Math.max(-1,Math.min(1,w[1]/d)))));cam.dist=cam.distT=d}}}

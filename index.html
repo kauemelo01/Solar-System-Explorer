@@ -225,7 +225,7 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #yamlPage{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:10px;padding:16px max(16px,calc(50% - 400px));background:rgba(5,10,20,.97);color:var(--ink)}
 #yamlPage[hidden]{display:none}#yamlPage header{display:flex;align-items:center;justify-content:space-between;gap:10px}#yamlPage h2{margin:0;font-size:20px;font-weight:600}
 .yamlNote{margin:0;color:var(--mute);font-size:13px;line-height:1.4}
-#yamlText{flex:1;min-height:0;resize:none;padding:12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#080e19;border:1px solid var(--line);border-radius:10px;tab-size:2;white-space:pre;overflow:auto}
+#yamlText{flex:1;min-height:0;resize:none;padding:12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#080e19;border:1px solid var(--line);border-radius:10px;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
 #yamlMsg{margin:0;min-height:1.3em;font-size:13px;color:var(--mute)}#yamlMsg.err{color:var(--warn)}
 .yamlBtns{display:flex;justify-content:flex-end;gap:8px}.yamlBtns .btn{min-width:96px}#yamlApply{background:var(--hi)}
 /* 840 px fits both cards with 16 px at each edge and between them. */
@@ -525,7 +525,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  </form>
 </dialog>
 <aside id="campos" class="card" aria-label="Camera position">
- <span id="cpMsg" role="status" aria-live="polite"></span><span id="cpFrom" title="Distance of the camera from the selected object">From the Sun</span><span title="Angle of the camera above or below the plane of the distance rings (the ecliptic): 0° in that plane, where the rings appear as one line">Ecliptic lat.</span><span title="Longitude along the ecliptic of the camera as seen from the selected object, from −180° to +180°: 0° when the camera looks towards the centre of the Milky Way (in Sagittarius)">Galactic lon.</span><span title="Turn of the view about its centre: 0° level (Esc), ±180° upside down, positive clockwise; Shift + drag turns it">Roll</span>
+ <span id="cpMsg" role="status" aria-live="polite"></span><span id="cpFrom" title="Distance of the camera from the selected object">From the Sun</span><span title="Angle of the camera above or below the ecliptic, as seen from the selected object: 0° in the ecliptic plane through it, +90° over its north">Ecliptic lat.</span><span title="Longitude along the ecliptic of the camera as seen from the selected object, from −180° to +180°: 0° when the camera looks towards the centre of the Milky Way (in Sagittarius)">Galactic lon.</span><span title="Turn of the view about its centre: 0° level (Esc), ±180° upside down, positive clockwise; Shift + drag turns it">Roll</span>
  <b id="cpDist" aria-label="Distance from the selected object" title="Type a distance in m, km, Mm, Gm or AU, then Enter (Esc cancels)">—</b><b id="cpL" aria-label="Ecliptic latitude" title="Type an angle from −90° to +90°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpGl" aria-label="Galactic longitude" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b><b id="cpRoll" aria-label="Roll" title="Type an angle from −180° to +180°, then Enter (Esc cancels); ↑ ↓ change it by 1°">—</b>
  <button class="btn ib mDismiss mobile-only" id="cpClose" type="button" aria-label="Close coordinates">×</button>
 </aside>
@@ -2210,15 +2210,14 @@ function renderUI(){
  $('skyRes').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===S.skyRes);if(b.dataset.v==='8k'){b.disabled=!SKY8_OK;b.title=SKY8_OK?'':'This device\'s graphics cannot show 8K textures'}});
  $('rings').checked=S.rings;ringG.visible=S.rings;syncOutlineUI()}
 const _h=[0,0,0],_hc=[0,0,0];
-// camera position (docs/interface.md#the-camera-position-card): distance and galactic latitude relative to the selected object, ecliptic latitude
-// relative to the plane of the distance rings; the scene is the J2000 ecliptic as (x, z, -y),
+// camera position (docs/interface.md#the-camera-position-card): distance, ecliptic latitude and longitude, all as seen from the selected object
+// (latitude: from the ecliptic plane through it); the scene is the J2000 ecliptic as (x, z, -y),
 // 1 unit = 10^6 km (distances are true to scale); the direction goes to galactic coordinates through J2000 equatorial and the
 // ICRS-to-galactic rotation (Hipparcos, ESA 1997)
 const GAL=[[-0.0548755604162154,-0.8734370902348850,-0.4838350155487132],[0.4941094278755837,-0.4448296299600112,0.7469822444972189],[-0.8676661490190047,-0.1980763734312015,0.4559837761750669]];
 function camPos(){const f=byId[aimId()].d,x=fv[0]+camera.position.x-f[0],y=fv[1]+camera.position.y-f[1],z=fv[2]+camera.position.z-f[2],r=Math.hypot(x,y,z);
  const e=[x,-z,y],q=[e[0],Math.cos(OBL)*e[1]-Math.sin(OBL)*e[2],Math.sin(OBL)*e[1]+Math.cos(OBL)*e[2]],g=GAL.map(m=>m[0]*q[0]+m[1]*q[1]+m[2]*q[2]);
- const h=fv[1]+camera.position.y;   // height above the plane of the distance rings: the ecliptic through the body held still (scene y = 0)
- return{u:r,z:r>0?y/r:0,l:r>0?((Math.atan2(e[1],e[0])-CP_LGC)/DEG%360+540)%360-180:0,e:r>0?Math.asin(Math.max(-1,Math.min(1,h/r)))/DEG:0,b:r>0?Math.asin(Math.max(-1,Math.min(1,g[2]/r)))/DEG:0}}
+ return{u:r,z:r>0?y/r:0,l:r>0?((Math.atan2(e[1],e[0])-CP_LGC)/DEG%360+540)%360-180:0,e:r>0?Math.asin(Math.max(-1,Math.min(1,y/r)))/DEG:0,b:r>0?Math.asin(Math.max(-1,Math.min(1,g[2]/r)))/DEG:0}}
 // m below 1 km; then km, Mm (10^3 km) and Gm (10^6 km) in steps of 1,000; AU from 1 AU; two decimals except for metres
 const fmtCam=u=>{const km=u*1e6,f=(v,un)=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+un;
  return km<1?Math.round(km*1000)+' m':km<1e3?f(km,'km'):km<1e6?f(km/1e3,'Mm'):u<AU?f(km/1e6,'Gm'):f(u/AU,'AU')};
@@ -2231,8 +2230,8 @@ function renderCam(){const el=$('campos');if(!el||!el.getClientRects().length)re
  if(!mobileView.matches){const tb=$('timebar').getBoundingClientRect().height;if(tb&&el.style.height!==tb+'px')el.style.height=tb+'px'}
  $('cpFrom').textContent='From '+byId[aimId()].name;cpShow('cpDist',fmtCam(c.u));
  const sg=v=>{v=Math.abs(v)<.05?0:v;return(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'°'};cpShow('cpL',sg(c.e));cpShow('cpGl',sg(Math.round(c.l*10)/10===-180?180:c.l));const ro=((camRoll()/DEG)%360+540)%360-180;cpShow('cpRoll',sg(Math.round(ro*10)/10===-180?180:ro))}
-// The camera card's values can be typed over: Enter (or leaving the value) applies, Esc cancels. Latitude (the card's: the camera's height above
-// the ecliptic through the body held still, over the distance) and longitude (along the ecliptic, 0° towards the galactic centre) work like
+// The camera card's values can be typed over: Enter (or leaving the value) applies, Esc cancels. Latitude (from the ecliptic plane through the
+// selected object) and longitude (along the ecliptic, 0° towards the galactic centre) work like
 // latitude and longitude on a globe. Distance: the camera moves straight towards or away from the selected object, as when zooming. Latitude:
 // the distance and longitude stay. Longitude: the distance and the camera's height above the ecliptic through the selected object stay.
 const CP=['cpDist','cpL','cpGl','cpRoll'],cpOld={},_cpT=[0,0,0];let cpMsgT=0,cpFresh=null,cpDone=false;
@@ -2251,8 +2250,7 @@ function cpApply(el,over){const t=el.textContent.trim();if(t===cpOld[el.id])retu
   const u=n.u?CP_UNIT[n.u]?n.u:CP_UNIT_LC[n.u.toLowerCase()]:(cpOld.cpDist||'').split(' ').pop();if(!CP_UNIT[u]){cpMsg('Units: m, km, Mm, Gm or AU');return false}
   r=n.v*CP_UNIT[u];if(!(r>0)){cpMsg('The distance must be above 0');return false}}
  else{if(!n||(n.u&&n.u!=='°')){cpMsg('Type an angle in degrees');return false}
-  if(el.id==='cpL'){if(n.v<-90||n.v>90){cpMsg('Latitude: −90° to +90°');return false}if(over)lon+=180;z=(r*Math.sin(n.v*DEG)-f[1])/r;
-   if(Math.abs(z)>1){const lim=Math.asin(Math.max(-1,Math.min(1,(f[1]+(f[1]>0?r:-r))/r)))/DEG;cpMsg('At this distance it can only read '+(lim>=0?'+':'−')+Math.abs(lim).toFixed(1)+'°');return false}}
+  if(el.id==='cpL'){if(n.v<-90||n.v>90){cpMsg('Latitude: −90° to +90°');return false}if(over)lon+=180;z=Math.sin(n.v*DEG)}
   else{if(n.v<-180||n.v>180){cpMsg('Longitude: −180° to +180°');return false}lon=n.v}}
  z=Math.max(-.9999995,Math.min(.9999995,z));   // just short of the pole (1e-3 rad), so the longitude is kept
  const la=CP_LGC+lon*DEG,cz=Math.sqrt(Math.max(0,1-z*z)),u=[cz*Math.cos(la),z,-cz*Math.sin(la)];   // scene axes: x, ecliptic north up, −y
@@ -2867,9 +2865,8 @@ function yamlApply(P,done){
    else{// over the equator: where it meets the vertical plane through the longitude (the latitude adds nothing in orbit)
     const N=_oN.copy(_oY).applyQuaternion(orbitQ(o,P.mode,S.jd)),D=_oT.set(Math.cos(la),0,-Math.sin(la)),w=_ob.set(Math.sin(la),0,Math.cos(la)).cross(N).negate();
     if(w.lengthSq()<1e-12)w.copy(D);if(w.dot(D)<0)w.negate();orbitAim(o,w.normalize());cam.orbit.yaw=(P.yaw??0)*DEG;cam.orbit.pitch=(P.pitch??0)*DEG;cam.dist=cam.distT=r}}
-  else{let z=(r*Math.sin(lat)-f[1])/r;
-   if(Math.abs(z)>1)err='camera.lat: at this distance from '+o.name+' the latitude can only reach '+yNum(Math.asin(Math.max(-1,Math.min(1,(f[1]+(f[1]>0?r:-r))/r)))/DEG,1)+'°';
-   else{z=Math.max(-.9999995,Math.min(.9999995,z));const cz=Math.sqrt(1-z*z),u=[cz*Math.cos(la),z,-cz*Math.sin(la)],T=camPt(o,S.jd,_cpT),
+  else{let z=Math.sin(lat);
+   {z=Math.max(-.9999995,Math.min(.9999995,z));const cz=Math.sqrt(1-z*z),u=[cz*Math.cos(la),z,-cz*Math.sin(la)],T=camPt(o,S.jd,_cpT),
      w=[f[0]+r*u[0]-T[0],f[1]+r*u[1]-T[1],f[2]+r*u[2]-T[2]],d=Math.hypot(...w);
     if(d>MAX_ZOOM_DISTANCE)err='camera.distance: at most 250,000 AU away';else if(d<minD())err='camera.distance: too close, the camera stays outside '+o.name;
     else{fT=1;turn=null;cam.theta=Math.atan2(w[0],w[2]);cam.phi=Math.min(Math.PI-1e-3,Math.max(1e-3,Math.acos(Math.max(-1,Math.min(1,w[1]/d)))));cam.dist=cam.distT=d}}}
