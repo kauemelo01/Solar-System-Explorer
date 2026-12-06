@@ -538,7 +538,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 </aside>
 
 <section id="yamlPage" hidden aria-labelledby="yamlTitle">
- <header><h2 id="yamlTitle">View as YAML</h2><button class="btn ib" id="yamlClose" type="button" title="Close (Esc)" aria-label="Close and return to the view">✕</button></header>
+ <header><h2 id="yamlTitle">View/Edit YAML</h2><button class="btn ib" id="yamlClose" type="button" title="Close (Esc)" aria-label="Close and return to the view">✕</button></header>
  <p class="yamlNote">The screen as it is now. Edit it, or paste another view, then <b>Apply</b>. The text describes the whole screen: anything left out is false (off, or 0°).</p>
  <div id="yamlBox"><pre id="yamlHi" aria-hidden="true"></pre><textarea id="yamlText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="View description in YAML"></textarea></div>
  <p id="yamlMsg" role="status" aria-live="polite"></p>
@@ -1788,7 +1788,7 @@ const _cv=[0,0,0];
 function camPt(o,jd,out){const d=o.d;out[0]=d[0];out[1]=d[1];out[2]=d[2];o.camOff=0;
  if(o.binary){_cv[0]=_cv[1]=_cv[2]=0;for(const[m,f]of o.binary.moons){ell(m,jd,_cb);for(let k=0;k<3;k++)_cv[k]+=f*_cb[k]}}
  else if(o.id==='earth'){moonGeo(jd,_cb);for(let k=0;k<3;k++)_cv[k]=MU*_cb[k]}else return out;
- const w=o.aimW??1;if(!w)return out;   // its card's "Aim at …" switch: on, the camera aims at the body itself
+ const w=o.aimW??1;if(!w)return out;   // its card's Camera buttons: the body's name (aimW 0) aims the camera at the body itself, Bary (1) at the barycentre
  out[0]+=w*_cv[0];out[1]+=w*_cv[2];out[2]-=w*_cv[1];o.camOff=w*Math.hypot(_cv[0],_cv[1],_cv[2]);return out}
 // bodies the camera aims at directly, not at their pair's barycentre (their card's switch; kept until the page is reloaded)
 const AIM=new Set(),hasBary=o=>!!o.binary||o.id==='earth';
