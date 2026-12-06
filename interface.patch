@@ -106,7 +106,7 @@ index 341ea4d32b2d03119782e4b1ebfdde5df93f7784..d9e43d9d599b48c018dee5cd690320f4
  
  A trail is the path a body has followed **as seen from the body held still**. With the Sun held still, planets trace their orbits; with Earth held still, Mars traces its loops in the sky; and a moon's trail combines its orbit with its planet's path.
 diff --git a/index.html b/index.html
-index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..be290083f957fb6318276c8b8b5f622de4977f4f 100644
+index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..f8a8ceaba74d5512432a4d54e812ce2145c464bf 100644
 --- a/index.html
 +++ b/index.html
 @@ -120,7 +120,7 @@ output{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
@@ -210,6 +210,15 @@ index cd19c6e93fb15423587ae2430b23fbc9a3ad7be4..be290083f957fb6318276c8b8b5f622d
    </details>
    <details class="sec" open><summary>Images</summary>
     <label class="sw"><input type="checkbox" id="realTex" checked> Realistic surface textures</label>
+@@ -420,7 +427,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
+    <div class="row"><span>Sky map detail</span></div>
+    <div class="seg seg3" id="skyRes"><button data-v="auto" aria-pressed="true">Auto</button><button data-v="4k" aria-pressed="false">4K</button><button data-v="8k" aria-pressed="false">8K</button></div>
+   </details>
+-   <p class="hint">Drag to orbit, scroll or pinch to zoom, click a name to fly to it, double-click to hold it still. Keys: Space pause, ← → speed, R reverse, T trails, O orbit outlines, C catalogue, Enter hold selected still, Backspace back to the previous selection, / find, F fullscreen.</p>
++   <p class="hint">Drag to orbit, Shift + drag to tilt, scroll or pinch to zoom, click a name to fly to it, double-click or Enter to hold it still. Keys: Space pause, ← → speed, R reverse, T trails, O orbit outlines, C catalogue, Backspace previous object, / find, F fullscreen, W A S D lat. lon., Q E roll, Esc straighten.</p>
+  </div>
+ </aside>
+ 
 @@ -439,7 +446,8 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <dt class="more">Orbital period</dt><dd class="more" id="fPer">—</dd>
    <dd class="lk" id="fLinks"></dd>
