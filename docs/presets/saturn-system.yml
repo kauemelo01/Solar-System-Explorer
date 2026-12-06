@@ -2,10 +2,10 @@
 format: sol-in-motion-view/2
 
 time:
-  date: 2027-06-01T00:00:00Z   # UTC
+  date: 2020-01-01T00:00:00Z   # UTC
   playing: true
   direction: forward   # forward | backward
-  speed: 1 day / s   # Real time | 1 hour / s | 6 hours / s | 1 day / s | 1 week / s | 1 month / s | 3 months / s | 1 year / s | 5 years / s | 20 years / s | 100 years / s
+  speed: 1 month / s   # Real time | 1 hour / s | 6 hours / s | 1 day / s | 1 week / s | 1 month / s | 3 months / s | 1 year / s | 5 years / s | 20 years / s | 100 years / s
 
 bodies:
   reference: saturn   # held still
@@ -16,9 +16,9 @@ focused_view: false   # only the selected object and the reference
 camera:
   mode: body   # bary | body | fixed | geo
   from: saturn   # what the distance and angles are measured from
-  distance: { value: 4, unit: Gm }   # m | km | Mm | Gm | AU
-  lat: +30.000   # ecliptic latitude, -90 to +90
-  lon: +0.000   # galactic longitude, -180 to +180; 0 towards the galactic centre
+  distance: { value: 59.51893, unit: Gm }   # m | km | Mm | Gm | AU
+  lat: +0.000   # ecliptic latitude, -90 to +90
+  lon: +30.000   # galactic longitude, -180 to +180; 0 towards the galactic centre
   roll: +0.000   # -180 to +180, positive clockwise
 
 screen:
@@ -36,8 +36,12 @@ show:
     candidates: false
     asteroids: false
     comets: false
-  objects: none   # all | none, or each one
-  moon_groups: [saturn:main, saturn:ring, saturn:alkyonides]   # all moons | major moons | no moons, or a list such as [jupiter:galilean]; the Moon is always shown
+  objects:   # all | none, or each one
+    dwarf_planets: true
+    candidates: true
+    asteroids: true
+    comets: false
+  moon_groups: all moons   # all moons | major moons | no moons, or a list such as [jupiter:galilean]; the Moon is always shown
   belts: none   # all | none, or each one
   sky:
     milky_way: true
@@ -51,7 +55,7 @@ show:
 trails:   # off | 1 week | 1 month | 3 months | 1 year | 5 years | 12 years | 30 years | 100 years | 250 years
   planets: off
   major_moons: 1 month
-  minor_moons: 1 week
+  minor_moons: 1 month
   dwarf_planets: off
   candidates: off
   asteroids: off
