@@ -72,7 +72,7 @@ Four words added to the app's address change what it shows. These are all the fl
 |---|---|
 | `perf` | Shows the [performance readout](#performance-readout) at the top centre of the screen. |
 | `fullres` | Keeps full resolution, even on slow frames ([Resolution on slow frames](#resolution-on-slow-frames)). |
-| `yaml` | Opens the [view as YAML](#the-view-as-yaml) page. Closing the page removes the flag from the address. |
+| `yaml` | Opens the [View/Edit YAML](#viewedit-yaml) page. Closing the page removes the flag from the address. |
 | `reset` | Clears the [saved settings](#saved-settings) and puts the app back as on first opening: the current date, the Sun held still, the opening camera view (roll 0°, no orbit mode, no focused view, every barycentre aimed at), every setting at its default, the Catalogue Menu, YAML page and phone panels closed, fullscreen off, the menu's sections folded as when it opens, the history of selections (`Backspace`) emptied, and `W` and `↑` moving the latitude up again. It then removes itself from the address, so it acts once. |
 
 - **After `?`** (as in `…/?perf`): the browser loads the app again, with the flag on from the start. `perf` and `fullres` after `?` stay on until they are removed from the address, which loads the app again; `yaml` and `reset` remove themselves without reloading.
@@ -98,7 +98,7 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
     - **Up close**, an outline the camera comes close to is drawn with extra points near the camera, so it stays a smooth curve instead of showing as straight pieces, each piece bowing out from the true orbit by at most half a pixel. The orbits are true ellipses, so the extra points lie exactly on them (for a planet between its two tables of elements, or a small body between two fitted time windows, the two ellipses blended as the body's position is); the Moon's path is drawn as a curve through 257 points of its lunar theory (and one more beyond each end), within about 20 m of it, where straight lines would cut corners by up to 33 km. Outlines are drawn as precisely as trails ([Trails](#trails)).
 - **Beyond the solar system**: **Milky Way & faint stars**, **Nebulae, clusters & galaxies**, **Bright star names**, **Stars with known planets**, and **Constellations (IAU)** (off by default) with **All 88** or **Zodiac (13)**, **Figures** and **Boundaries** ([constellations](catalogue/constellations.md)).
 - **Trails**: a length slider for each group of bodies ([Trails](#trails)).
-- **View**: **Labels**, **Distance rings (AU)** (circles at 1, 2, 5, 10, 20, 30, 50 and 100 AU around the body held still, in the ecliptic plane), and framing buttons: **Inner planets** or **Whole system**. **View/Edit YAML** opens the screen as text ([The view as YAML](#the-view-as-yaml)).
+- **View**: **Labels**, **Distance rings (AU)** (circles at 1, 2, 5, 10, 20, 30, 50 and 100 AU around the body held still, in the ecliptic plane), and framing buttons: **Inner planets** or **Whole system**. **View/Edit YAML** opens the screen as text ([View/Edit YAML](#viewedit-yaml)).
 - **Images**:
   - **Realistic surface textures** (on by default): off, every body uses its painted texture, Saturn's rings the painted ring, the Earth shows no city lights, the surface notes on the cards are hidden, and no map files are downloaded; turning it back on reuses any maps already downloaded ([Surface maps](sources.md#surface-maps));
   - **Sky map detail**: **Auto** (8K on capable devices, otherwise 4K), **4K** or **8K**. Forcing 8K still falls back to 4K if the 8K file fails to load; the 8K option is disabled on devices whose graphics cannot show textures 8192 pixels wide. Each map is downloaded at most once per visit ([Sky map loading](#sky-map-loading)).
@@ -179,7 +179,7 @@ On desktop screens at least 840 px wide and 540 px high, a small card at the bot
 - **From** the selected object (the one the camera looks at and orbits, named on the card; for the Earth, Pluto, Orcus, Eris, Haumea and Patroclus, the camera looks at the system's barycentre unless its card's **Camera** buttons aim at the body, and the distance is still from the body itself; in the [focused view](#the-menu), the body held still): the camera's distance from it, in metres below 1 km, then in kilometres, megametres (Mm, 1,000 km) and gigametres (Gm, 1 million km) in steps of 1,000, and in AU from 1 AU (149.60 Gm); with two decimals, except for metres.
 - **Ecliptic latitude** (−90° to +90°): the camera's angle above or below the ecliptic (the plane of Earth's orbit), as seen from the selected object: from the plane parallel to the ecliptic through that object. At 0° the camera is in that plane; positive values are on the side of the ecliptic north pole. When the selected object is the body held still, that plane is the plane of the distance rings, and at 0° they appear as a single horizontal line.
 - **Galactic longitude** (−180° to +180°): the camera's longitude along the ecliptic around the selected object, with 0° where the camera looks towards the centre of the Milky Way (in Sagittarius) past the object. With the ecliptic latitude it works like latitude and longitude on a globe: any latitude goes with any longitude. It is not the galactic longitude of astronomers' galactic coordinates, which is measured along the Milky Way's plane.
-- **Roll** (−180° to +180°): the turn of the view about its centre, positive clockwise; 0° is level (ecliptic north up the screen) and ±180° upside down. In an orbit mode it shows the view's actual roll from that level. The roll stays when another object is selected or held still; `Esc`, leaving an orbit mode and `reset` set it back to 0°, and it is not saved.
+- **Roll** (−180° to +180°): the turn of the view about its centre, positive clockwise; 0° is level (ecliptic north up the screen) and ±180° upside down. In an orbit mode it shows the view's actual roll from that level. The roll stays when another object is selected or held still; `Esc`, leaving an orbit mode and `reset` set it back to 0°, and it is not saved. In an orbit mode, `Esc` removes only the tilt added with `Shift` + drag, `Q` `E` or the card, and the card then shows the orbit's own roll, which is not 0°.
 - **How:** the camera's position is taken in the app's J2000 ecliptic frame. The direction of the galactic centre comes from the standard rotation between equatorial and galactic coordinates of the Hipparcos catalogue (ESA 1997, vol. 1, §1.5.3), turned into the ecliptic frame: ecliptic longitude 266.84°.
 
 ### Editing the card
@@ -205,16 +205,16 @@ The object card's **Camera** buttons choose where the camera aims (**Bary** or t
 - **While in orbit:** dragging looks around, left and right turns the view, up and down tilts it. Zooming changes the orbit's height, from 2% of the radius above the surface to 4.62 radii from the centre, where the object's centre would come into the bottom of the view. On the camera position card, the distance and roll can be edited; the latitude and longitude follow the orbit, so typing them, `↑` `↓` on them and `W` `A` `S` `D` are refused with *In orbit mode, drag to look around*. `Q` `E` still roll the view.
 - **Leaving:** choose **Bary** or the body's name, or select another object. The camera goes to the distance a double-click on the object's label gives, and the roll resets to 0°.
 
-## The view as YAML
+## View/Edit YAML
 
 **View/Edit YAML** (menu → View) opens a page with the whole screen written out as YAML: the date and speed, the body held still and the selected one, the focused view, the camera, the screen and every **Show** setting and trail length. Adding `?yaml` or `#yaml` to the address opens the same page directly ([Address flags](#address-flags)). The text is colour-coded (setting names, true and false, numbers, dates and comments each in their own colour), and **Wrap text** (on by default) wraps long lines. **Copy** copies the text; **Apply** sets the screen from it, and closes the page; **✕**, `Esc` or the browser's back button closes it without changing anything.
 
 The text can be edited, or another view pasted in. When it is applied:
 
-- **The text is absolute:** it describes the whole screen, and nothing is kept from the one shown before. Anything left out is false: on/off settings are off, trails off, `moon_groups` none, `playing` paused, `direction` forward, and the camera's `lat`, `lon` and `roll` 0°.
-- **Values that are accepted:** `true` / `false`, also `yes` / `no` and `on` / `off`; numbers with or without a `+`, a `−` or a `°`; bodies, speeds and trail lengths in any letter case.
-- **Values with no false take the app's first-opening value:** the date is now, the speed 1 month / s, the body held still the Sun, the selected body the one held still, the camera aims at the barycentre (for bodies that have one) from the distance a double-click on its label gives (in Fixed or Geo, a quarter of the radius above the surface), the constellation set all 88, the sky map size Auto, and no phone panel is open.
-- **Nothing changes if anything is wrong:** a misspelt name, a value out of range or a camera mode the object doesn't have. The page lists the problems.
+- **The text is absolute:** it describes the whole screen, and nothing is kept from the one shown before. Anything left out is false: on/off settings are off, trails off, `moon_groups` no moons, `playing` paused, and the camera's `lat`, `lon` and `roll` 0°.
+- **Values that are accepted:** `true` / `false`, also `yes` / `no` and `on` / `off`; the same shortcuts as the menu's **Show** buttons: `moon_groups: all moons`, `major moons` or `no moons` (as **All moons**, **Major moons** and **No moons**; `all` and `none` work too), and `objects` and `belts` set to `all` or `none` (as their **All** and **None**), so **Show everything** is all three on and **Planets only** all three off; a shortcut can be mixed with groups in a list, as in `[major moons, jupiter:inner]`, and a list of single groups such as `[jupiter:galilean, saturn:main]` works as before. The page writes a shortcut whenever one fits, and the groups one by one otherwise; numbers with or without a `+`, a `−` or a `°`; bodies, speeds and trail lengths in any letter case.
+- **Values with no false take the app's first-opening value:** the date is now, the speed 1 month / s, `direction` forward, the body held still the Sun, the selected body the one held still, the camera aims at the barycentre (for bodies that have one) from the distance a double-click on its label gives (in the focused view, the distance that frames both bodies, about 2.6 times the distance between them; in Fixed or Geo, a quarter of the radius above the surface), the constellation set all 88, the sky map size Auto, and no phone panel is open.
+- **Nothing changes if the text has a mistake:** a misspelt name, a value out of range, a `format` other than `sol-in-motion-view/2` (it can be left out), a camera mode the object doesn't have, `fixed` or `geo` with `focused_view: true`, or a `from` that is not the body the camera measures from. The page lists the problems. The one exception is a camera position the camera cannot reach: the rest is applied, and the camera is not moved (see below).
 
 ```yaml
 # Sol In Motion — view description
@@ -255,19 +255,13 @@ show:
     candidates: false
     asteroids: true
     comets: false
-  objects:
+  objects:   # all | none, or each one
     dwarf_planets: false
     candidates: false
     asteroids: true
     comets: false
-  moon_groups: []   # e.g. jupiter:galilean; the Moon is always shown
-  belts:
-    main_belt: false
-    hildas: false
-    jupiter_trojans: false
-    neptune_trojans: false
-    kuiper_belt: false
-    oort_cloud: false
+  moon_groups: no moons   # all moons | major moons | no moons, or a list such as [jupiter:galilean]; the Moon is always shown
+  belts: none   # all | none, or each one
   sky:
     milky_way: true
     deep_sky: true
@@ -287,11 +281,11 @@ trails:   # off | 1 week | 1 month | 3 months | 1 year | 5 years | 12 years | 30
   comets: 30 years
 ```
 
-This is the text the page shows for that view, in full. Five ready-made views, from the whole solar system to the Apophis flyby, are in [Preset examples](preset-examples.md): paste one over the text and select **Apply**. Bodies can be given by id (as in the [catalogue pages](README.md#object-catalogue-544-solar-system-objects-7-ring-systems--the-sky)) or by name.
+This is the text the page shows for that view, in full. Five ready-made views, from the whole solar system to the Apophis flyby, are in [Preset examples](presets/README.md), one `.yml` file each: paste one over the text and select **Apply**. Bodies can be given by id (as in the [catalogue pages](README.md#object-catalogue-544-solar-system-objects-7-ring-systems--the-sky)) or by name.
 
-**The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used. The camera then looks as on entering the mode from the card: east along the orbit, with the horizon a quarter of the way up the view. `roll` is the view's actual roll, as on the card.
+**The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `from` only checks this: any other body is refused, and it can be left out. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used. The camera then looks as on entering the mode from the card: east along the orbit, with the horizon a quarter of the way up the view. `roll` is the view's actual roll, as on the card.
 
-If the camera cannot go where the YAML says (too close to the object, or more than 250,000 AU away), the page applies everything else and says why the camera was not moved.
+If the camera cannot go where the YAML says (too close to the object, more than 250,000 AU away, or in `fixed` and `geo` outside the orbit's range, from 2% of the radius above the surface to 4.62 radii from the centre), the page applies everything else and says why the camera was not moved.
 
 ## Trails
 

@@ -2757,7 +2757,7 @@ function frame(now){
 let FIRST=false,SPLASH_OFF=false,CAT_STATUS=false,catWarmUntil;window.__boot&&__boot.status('Drawing the first frame…');
 resize();buildRings();buildMoonUI();applyVis();applySky();renderUI();renderInfo();
 requestAnimationFrame(frame);
-/* ---------- the view as YAML (the ?yaml page; docs/interface.md#the-view-as-yaml) ----------
+/* ---------- View/Edit YAML (the ?yaml page; docs/interface.md#viewedit-yaml) ----------
    The page shows the current screen as YAML and sets the screen from YAML pasted there. The YAML is absolute: anything left out is false (off,
    a trail off, no moon groups, 0 for an angle), and a value with no false (the date, the speed, the bodies, the camera's distance and mode)
    takes the app's first-opening value: now, 1 month / s, the Sun, the double-click distance, the barycentre. Nothing is kept from the screen. */
@@ -2771,6 +2771,13 @@ const Y_TRAIL=[['planets','p'],['major_moons','m'],['minor_moons','s'],['dwarf_p
 const yNum=(v,d)=>{const t=Math.abs(v).toFixed(d);return(v<0&&+t?'-':'+')+t};   // no −0.000
 const yDate=jd=>{try{return new Date(Math.round((jd-2440587.5)*86400)*1e3).toISOString().replace(/\.\d+Z$/,'Z')}catch(e){return''}};
 // the screen as YAML: the camera as on the camera position card, to three decimals so that it reads back to the same view
+// the menu's shortcuts (Show: Moons, Small bodies, Belts): a section all on or all off is written as one word, otherwise item by item
+const yMajor=()=>Object.keys(MAJOR_FAM).map(p=>p+':'+MAJOR_FAM[p]);
+function yMoons(){const all=allMoonKeys(),maj=yMajor();if(all.every(g=>MG.has(g)))return'all moons';if(!MG.size)return'no moons';
+ if(MG.size===maj.length&&maj.every(g=>MG.has(g)))return'major moons';return'['+[...MG].join(', ')+']'}
+function ySection(name,list){const on=list.filter(([n,k])=>S.cat[k]).length,b=v=>v?'true':'false';
+ if(on===list.length||!on)return['  '+name+': '+(on?'all':'none')+'   # all | none, or each one'];
+ return['  '+name+':   # all | none, or each one',...list.map(([n,k])=>'    '+n+': '+b(S.cat[k]))]}
 function yamlOut(){const a=byId[aimId()],c=camPos(),km=c.u*1e6,un=km<1?'m':km<1e3?'km':km<1e6?'Mm':c.u<AU?'Gm':'AU',
   mode=cam.orbit?cam.orbit.mode:hasBary(a)&&!AIM.has(a.id)?'bary':'body',roll=(r=>Math.round(r*1e3)===-18e4?180:r)(((camRoll()/DEG)%360+540)%360-180),b=v=>v?'true':'false',
   tl=k=>TLEN[tlIdx(S.tl[k])][1].toLowerCase(),L=[];
@@ -2786,8 +2793,8 @@ function yamlOut(){const a=byId[aimId()],c=camPos(),km=c.u*1e6,un=km<1?'m':km<1e
  L.push('','screen:','  fullscreen: '+b(document.body.classList.contains('fs')),'  menu_collapsed: '+b(!!S.pmin),
   '  phone_panel: '+(Y_PANEL[document.body.dataset.mobilePanel||'']||'none')+'   # phones: none | time | object | controls | coordinates','',
   'show:','  labels: '+b(S.labels),'  distance_rings: '+b(S.rings),'  outlines:',...Y_OUT.map(([n,k])=>'    '+n+': '+b(k?S.ol[k]:S.orbits)),
-  '  objects:',...Y_OBJ.map(([n,k])=>'    '+n+': '+b(S.cat[k])),'  moon_groups: ['+[...MG].join(', ')+']   # e.g. jupiter:galilean; the Moon is always shown',
-  '  belts:',...Y_BELT.map(([n,k])=>'    '+n+': '+b(S.cat[k])),'  sky:',...Y_SKY.map(([n,k])=>'    '+n+': '+b(S.skyp[k])),
+  ...ySection('objects',Y_OBJ),'  moon_groups: '+yMoons()+'   # all moons | major moons | no moons, or a list such as [jupiter:galilean]; the Moon is always shown',
+  ...ySection('belts',Y_BELT),'  sky:',...Y_SKY.map(([n,k])=>'    '+n+': '+b(S.skyp[k])),
   '    constellations: { on: '+b(S.skyp.con)+', set: '+(S.skyp.conMode==='zod'?'zodiac':'all')+', figures: '+b(S.skyp.conFig)+', boundaries: '+b(S.skyp.conBnd)+' }',
   '  realistic_textures: '+b(S.realTex),'  sky_resolution: '+S.skyRes+'   # auto | 4k | 8k','',
   'trails:   # '+TLEN.map(t=>t[1].toLowerCase()).join(' | '),...Y_TRAIL.map(([n,k])=>'  '+n+': '+tl(k)));
@@ -2852,15 +2859,18 @@ function yamlPlan(doc){const E=[],P={},isMap=v=>v&&typeof v==='object'&&!Array.i
  const pp=pick(sc.phone_panel,'screen.phone_panel',Object.values(Y_PANEL));P.panel=pp==null?'':Object.keys(Y_PANEL)[pp];
  const sh=map(doc.show,'show');keys(sh,['labels','distance_rings','outlines','objects','moon_groups','belts','sky','realistic_textures','sky_resolution'],'show');
  P.labels=bool(sh.labels,'show.labels');P.rings=bool(sh.distance_rings,'show.distance_rings');P.realTex=bool(sh.realistic_textures,'show.realistic_textures');
- const grp=(v,p,list,into)=>{const o=map(v,p);keys(o,list.map(x=>x[0]),p);for(const[n,k]of list)into(k,bool(o[n],p+'.'+n))};
+ const grp=(v,p,list,into,short)=>{const w=short&&typeof v==='string'?v.trim().toLowerCase():'';   // short: all | none for the whole section
+  if(w==='all'||w==='none'){for(const[,k]of list)into(k,w==='all');return}if(w){E.push(p+': all, none, or each one on its own line');return}const o=map(v,p);keys(o,list.map(x=>x[0]),p);for(const[n,k]of list)into(k,bool(o[n],p+'.'+n))};
  P.ol={};P.cat={};P.skyp={};grp(sh.outlines,'show.outlines',Y_OUT,(k,v)=>k?P.ol[k]=v:P.orbits=v);
- grp(sh.objects,'show.objects',Y_OBJ,(k,v)=>P.cat[k]=v);grp(sh.belts,'show.belts',Y_BELT,(k,v)=>P.cat[k]=v);
+ grp(sh.objects,'show.objects',Y_OBJ,(k,v)=>P.cat[k]=v,1);grp(sh.belts,'show.belts',Y_BELT,(k,v)=>P.cat[k]=v,1);
  const sky=map(sh.sky,'show.sky');keys(sky,[...Y_SKY.map(x=>x[0]),'constellations'],'show.sky');for(const[n,k]of Y_SKY)P.skyp[k]=bool(sky[n],'show.sky.'+n);
  const cn=map(sky.constellations,'show.sky.constellations');keys(cn,['on','set','figures','boundaries'],'show.sky.constellations');
  P.skyp.con=bool(cn.on,'show.sky.constellations.on');P.skyp.conFig=bool(cn.figures,'show.sky.constellations.figures');P.skyp.conBnd=bool(cn.boundaries,'show.sky.constellations.boundaries');
  const cs=pick(cn.set,'show.sky.constellations.set',['all','zodiac']);P.skyp.conMode=cs?'zod':'all';
  const res=pick(sh.sky_resolution,'show.sky_resolution',['auto','4k','8k']);P.skyRes=['auto','4k','8k'][res??0];if(P.skyRes==='8k'&&!SKY8_OK)E.push('show.sky_resolution: this device\'s graphics cannot show 8K textures');
- const mg=sh.moon_groups==null?[]:sh.moon_groups,all=allMoonKeys();if(!Array.isArray(mg))E.push('show.moon_groups: expected a list, such as [jupiter:galilean]');
+ const all=allMoonKeys(),MW={'all moons':all,all:all,'major moons':yMajor(),'no moons':[],none:[]};let mg=sh.moon_groups==null?[]:sh.moon_groups;   // as the menu's Moons buttons
+ const mw=g=>MW[String(g).trim().toLowerCase().replace(/\s+/g,' ')];if(!Array.isArray(mg)&&mw(mg))mg=mw(mg);else if(Array.isArray(mg)&&mg.some(mw))mg=[...new Set(mg.flatMap(g=>mw(g)||[g]))];
+ if(!Array.isArray(mg))E.push('show.moon_groups: all moons, major moons, no moons, or a list such as [jupiter:galilean]');
  else{P.mg=[];for(const g of mg){const s=String(g).trim().toLowerCase();if(all.includes(s))P.mg.push(s);else E.push('show.moon_groups: no group called "'+g+'"')}}
  const tr=map(doc.trails,'trails');keys(tr,Y_TRAIL.map(x=>x[0]),'trails');P.tl={};
  for(const[n,k]of Y_TRAIL){const i=pick(tr[n]==null?'off':String(tr[n])==='false'?'off':tr[n],'trails.'+n,TLEN.map(x=>x[1]));P.tl[k]=i==null?0:TLEN[i][0]}

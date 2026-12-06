@@ -1,0 +1,51 @@
+# Sol In Motion — Standard View
+format: sol-in-motion-view/2
+
+time:
+  date: 2026-12-01T00:00:00Z   # UTC
+  playing: true
+  direction: forward   # forward | backward
+  speed: 1 month / s   # Real time | 1 hour / s | 6 hours / s | 1 day / s | 1 week / s | 1 month / s | 3 months / s | 1 year / s | 5 years / s | 20 years / s | 100 years / s
+
+bodies:
+  reference: sun   # held still
+  selected: sun
+
+camera:
+  mode: body   # bary | body | fixed | geo
+  from: sun   # what the distance and angles are measured from
+  distance: { value: 5.093204, unit: AU }   # m | km | Mm | Gm | AU
+  lat: +30.000   # ecliptic latitude, -90 to +90
+  lon: +0.000   # galactic longitude, -180 to +180; 0 towards the galactic centre
+  roll: +0.000   # -180 to +180, positive clockwise
+
+show:
+  labels: true
+  distance_rings: false
+  outlines:
+    moons: true
+    planets: true
+    dwarf_planets: true
+    candidates: true
+    asteroids: true
+    comets: true
+  objects: all   # all | none, or each one
+  moon_groups: all moons   # all moons | major moons | no moons, or a list such as [jupiter:galilean]; the Moon is always shown
+  belts: all   # all | none, or each one
+  sky:
+    milky_way: true
+    deep_sky: true
+    stars: true
+    exoplanet_hosts: true
+    constellations: { on: false, set: all, figures: true, boundaries: false }
+  realistic_textures: true
+  sky_resolution: auto   # auto | 4k | 8k
+
+trails:   # off | 1 week | 1 month | 3 months | 1 year | 5 years | 12 years | 30 years | 100 years | 250 years
+  planets: 3 months
+  major_moons: 3 months
+  minor_moons: 3 months
+  dwarf_planets: 3 months
+  candidates: 3 months
+  asteroids: 3 months
+  comets: 3 months

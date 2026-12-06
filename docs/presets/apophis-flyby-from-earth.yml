@@ -1,0 +1,50 @@
+# Sol In Motion — Apophis flyby from Earth
+format: sol-in-motion-view/2
+
+time:
+  date: 2029-04-13T21:46:00Z
+  playing: true
+  direction: forward
+  speed: 1 hour / s
+
+bodies:
+  reference: earth
+  selected: apophis
+
+focused_view: true
+
+camera:
+  mode: body
+  from: earth
+  distance: { value: 0.0008, unit: AU }
+  lat: +62.0
+  lon: -35.0
+  roll: 180.0
+
+screen:
+  menu_collapsed: false
+
+show:
+  labels: true
+  distance_rings: true
+  outlines:
+    moons: true
+    asteroids: true
+  objects:
+    asteroids: true
+  sky:
+    milky_way: true
+    deep_sky: true
+    stars: true
+    exoplanet_hosts: true
+    constellations: { on: false, set: all, figures: true }
+  realistic_textures: true
+  sky_resolution: auto
+
+trails:
+  planets: 30 years
+  major_moons: 1 year
+  dwarf_planets: 30 years
+  candidates: 30 years
+  asteroids: 1 week
+  comets: 30 years
