@@ -216,29 +216,31 @@ The text can be edited, or another view pasted in. When it is applied:
 - **Values with no false take the app's first-opening value:** the date is now, the speed 1 month / s, `direction` forward, the body held still the Sun, the selected body the one held still, the camera aims at the barycentre (for bodies that have one) from the distance a double-click on its label gives (in the focused view, the distance that frames both bodies, about 2.6 times the distance between them; in Fixed or Geo, a quarter of the radius above the surface), the constellation set all 88, the sky map size Auto, and no phone panel is open.
 - **Nothing changes if the text has a mistake:** a misspelt name, a value out of range, a `format` other than `sol-in-motion-view/2` (it can be left out), a camera mode the object doesn't have, `fixed` or `geo` with `focused_view: true`, or a `from` that is not the body the camera measures from. The page lists the problems. The one exception is a camera position the camera cannot reach: the rest is applied, and the camera is not moved (see below).
 
+For example, the Earth held still and selected, seen from 48 Mm (48,000 km) in the ecliptic plane, paused on 1 December 2026, with every group shown and every trail 3 months long:
+
 ```yaml
 # Sol In Motion — view description
 format: sol-in-motion-view/2
 
 time:
-  date: 2029-04-13T21:46:00Z   # UTC
+  date: 2026-12-01T00:00:00Z   # UTC
   playing: false
   direction: forward   # forward | backward
   speed: 1 hour / s   # Real time | 1 hour / s | 6 hours / s | 1 day / s | 1 week / s | 1 month / s | 3 months / s | 1 year / s | 5 years / s | 20 years / s | 100 years / s
 
 bodies:
   reference: earth   # held still
-  selected: apophis
+  selected: earth
 
-focused_view: true   # only the selected object and the reference
+focused_view: false   # only the selected object and the reference
 
 camera:
   mode: body   # bary | body | fixed | geo
   from: earth   # what the distance and angles are measured from
-  distance: { value: 119.6783, unit: Mm }   # m | km | Mm | Gm | AU
-  lat: +62.000   # ecliptic latitude, -90 to +90
-  lon: -35.000   # galactic longitude, -180 to +180; 0 towards the galactic centre
-  roll: +180.000   # -180 to +180, positive clockwise
+  distance: { value: 48, unit: Mm }   # m | km | Mm | Gm | AU
+  lat: +0.000   # ecliptic latitude, -90 to +90
+  lon: +115.000   # galactic longitude, -180 to +180; 0 towards the galactic centre
+  roll: +0.000   # -180 to +180, positive clockwise
 
 screen:
   fullscreen: false
@@ -247,21 +249,17 @@ screen:
 
 show:
   labels: true
-  distance_rings: true
+  distance_rings: false
   outlines:
     moons: true
-    planets: false
-    dwarf_planets: false
-    candidates: false
+    planets: true
+    dwarf_planets: true
+    candidates: true
     asteroids: true
-    comets: false
-  objects:   # all | none, or each one
-    dwarf_planets: false
-    candidates: false
-    asteroids: true
-    comets: false
-  moon_groups: no moons   # all moons | major moons | no moons, or a list such as [jupiter:galilean]; the Moon is always shown
-  belts: none   # all | none, or each one
+    comets: true
+  objects: all   # all | none, or each one
+  moon_groups: all moons   # all moons | major moons | no moons, or a list such as [jupiter:galilean]; the Moon is always shown
+  belts: all   # all | none, or each one
   sky:
     milky_way: true
     deep_sky: true
@@ -272,16 +270,16 @@ show:
   sky_resolution: auto   # auto | 4k | 8k
 
 trails:   # off | 1 week | 1 month | 3 months | 1 year | 5 years | 12 years | 30 years | 100 years | 250 years
-  planets: 30 years
-  major_moons: 1 year
-  minor_moons: off
-  dwarf_planets: 30 years
-  candidates: 30 years
-  asteroids: 1 week
-  comets: 30 years
+  planets: 3 months
+  major_moons: 3 months
+  minor_moons: 3 months
+  dwarf_planets: 3 months
+  candidates: 3 months
+  asteroids: 3 months
+  comets: 3 months
 ```
 
-This is the text the page shows for that view, in full. Five ready-made views, from the whole solar system to the Apophis flyby, are in [Preset examples](presets/README.md), one `.yml` file each: paste one over the text and select **Apply**. Bodies can be given by id (as in the [catalogue pages](README.md#object-catalogue-544-solar-system-objects-7-ring-systems--the-sky)) or by name.
+This is the text the page shows for that view, in full. Ten ready-made views, from the whole solar system to the Oort cloud, are in [Preset examples](presets/README.md), one `.yml` file each: paste one over the text and select **Apply**. Bodies can be given by id (as in the [catalogue pages](README.md#object-catalogue-544-solar-system-objects-7-ring-systems--the-sky)) or by name.
 
 **The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `from` only checks this: any other body is refused, and it can be left out. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used. The camera then looks as on entering the mode from the card: east along the orbit, with the horizon a quarter of the way up the view. `roll` is the view's actual roll, as on the card.
 

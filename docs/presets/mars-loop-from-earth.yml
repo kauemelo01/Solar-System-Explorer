@@ -1,0 +1,58 @@
+# Sol In Motion — Mars loop from Earth
+format: sol-in-motion-view/2
+
+time:
+  date: 2026-10-01T00:00:00Z   # UTC
+  playing: true
+  direction: forward   # forward | backward
+  speed: 1 month / s   # Real time | 1 hour / s | 6 hours / s | 1 day / s | 1 week / s | 1 month / s | 3 months / s | 1 year / s | 5 years / s | 20 years / s | 100 years / s
+
+bodies:
+  reference: earth   # held still
+  selected: mars
+
+focused_view: true   # only the selected object and the reference
+
+camera:
+  mode: body   # bary | body | fixed | geo
+  from: earth   # what the distance and angles are measured from
+  distance: { value: 6, unit: AU }   # m | km | Mm | Gm | AU
+  lat: +75.000   # ecliptic latitude, -90 to +90
+  lon: +0.000   # galactic longitude, -180 to +180; 0 towards the galactic centre
+  roll: +0.000   # -180 to +180, positive clockwise
+
+screen:
+  fullscreen: false
+  menu_collapsed: false
+  phone_panel: none   # phones: none | time | object | controls | coordinates
+
+show:
+  labels: true
+  distance_rings: false
+  outlines:
+    moons: false
+    planets: false
+    dwarf_planets: false
+    candidates: false
+    asteroids: false
+    comets: false
+  objects: none   # all | none, or each one
+  moon_groups: no moons   # all moons | major moons | no moons, or a list such as [jupiter:galilean]; the Moon is always shown
+  belts: none   # all | none, or each one
+  sky:
+    milky_way: true
+    deep_sky: true
+    stars: true
+    exoplanet_hosts: true
+    constellations: { on: false, set: all, figures: true, boundaries: false }
+  realistic_textures: true
+  sky_resolution: auto   # auto | 4k | 8k
+
+trails:   # off | 1 week | 1 month | 3 months | 1 year | 5 years | 12 years | 30 years | 100 years | 250 years
+  planets: 5 years
+  major_moons: off
+  minor_moons: off
+  dwarf_planets: off
+  candidates: off
+  asteroids: off
+  comets: off

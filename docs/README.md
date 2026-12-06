@@ -30,7 +30,7 @@ Each row in the catalogue links to:
 
 - [The interface](interface.md): the layout, the start-up screen, every control and keyboard shortcut, the menu, the time bar, the object and camera position cards (editable), the camera's orbit modes, the focused view, View/Edit YAML, the address flags, the Catalogue Menu (this catalogue in the app, with a picture of every object), trails and orbit outlines, the settings the app remembers, and how it loads the sky and surface maps
 
-- [Preset examples](presets/README.md): five ready-made views, one `.yml` file each, to paste into **View/Edit YAML**: the whole solar system, Pluto and its moons, the Apophis flyby from the Earth and from Apophis, and Haumea with its moons
+- [Preset examples](presets/README.md): ten ready-made views, one `.yml` file each, to paste into **View/Edit YAML**: the whole solar system, Pluto and its moons, the Apophis flyby from the Earth and from Apophis, Haumea with its moons, Mars's loop seen from the Earth, Jupiter's Galilean moons, Saturn's moons, Halley's comet in 1986 and the Oort cloud
 
 ## Method and sources
 
