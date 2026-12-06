@@ -287,7 +287,7 @@ trails:   # off | 1 week | 1 month | 3 months | 1 year | 5 years | 12 years | 30
   comets: 30 years
 ```
 
-This is the text the page shows for that view, in full. Bodies can be given by id (as in the [catalogue pages](README.md#object-catalogue-544-solar-system-objects-7-ring-systems--the-sky)) or by name.
+This is the text the page shows for that view, in full. Five ready-made views, from the whole solar system to the Apophis flyby, are in [Preset examples](preset-examples.md): paste one over the text and select **Apply**. Bodies can be given by id (as in the [catalogue pages](README.md#object-catalogue-544-solar-system-objects-7-ring-systems--the-sky)) or by name.
 
 **The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used. The camera then looks as on entering the mode from the card: east along the orbit, with the horizon a quarter of the way up the view. `roll` is the view's actual roll, as on the card.
 

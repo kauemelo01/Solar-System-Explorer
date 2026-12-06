@@ -29,6 +29,11 @@ defaults:
       title: "The interface"
       description: "How to use Sol In Motion, and how it draws its data: the layout, every control and keyboard shortcut, the menu, the Catalogue Menu with a picture of every object, the About screen, the time bar, the cards and their notes, trails and orbit outlines, saved settings, how sky and surface maps are loaded, the visual aids that are not to scale, drawing only when something changes, lowering the resolution on slow frames, and the ?perf performance readout."
   - scope:
+      path: "docs/preset-examples.md"
+    values:
+      title: "Preset examples"
+      description: "Five ready-made Sol In Motion views to paste into View/Edit YAML: the whole solar system, Pluto and its moons, the 2029 Apophis flyby from the Earth and from Apophis, and Haumea with its moons."
+  - scope:
       path: "docs/catalogue/sun-planets.md"
     values:
       title: "Sun, planets and the Moon"
