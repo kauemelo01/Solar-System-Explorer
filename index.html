@@ -1758,6 +1758,11 @@ const clampD=()=>{cam.distT=Math.min(maxD(),Math.max(minD(),cam.distT))};
 cam.distT=fitDist(S.center==='sun'?1.9:3);
 clampD();
 cam.dist=cam.distT;
+// up and down around the point the camera turns around (dragging, ↑ / ↓ on the card's latitude, W / S): over a pole the camera carries on
+// down the far side, with the longitude moved by 180° and the view turned 180°, so that the motion stays continuous
+function phiStep(d){let ph=cam.phi+d;
+ if(ph<1e-3||ph>Math.PI-1e-3){ph=ph<1e-3?Math.max(1e-3,-ph):Math.min(Math.PI-1e-3,2*Math.PI-ph);cam.theta+=Math.PI;cam.roll=Math.atan2(-Math.sin(cam.roll),-Math.cos(cam.roll));cpLatDir=-cpLatDir}
+ cam.phi=ph}
 const ptrs=new Map();let downAt=null,moved=0,pinch=0;
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){downAt={x:e.clientX,y:e.clientY};moved=0}canvas.classList.add('drag')});
 canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
@@ -1765,9 +1770,7 @@ canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)re
   moved+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);cam.roll=Math.atan2(Math.sin(cam.roll+a),Math.cos(cam.roll+a));wake()}
  else if(ptrs.size===1){   // plain drag, in the tilted view's own directions
   const mx=e.clientX-p.x,my=e.clientY-p.y,cr=Math.cos(cam.roll),sr=Math.sin(cam.roll),dx=mx*cr+my*sr,dy=my*cr-mx*sr;moved+=Math.abs(mx)+Math.abs(my);if(cam.orbit){cam.orbit.yaw+=dx*.003;cam.orbit.pitch=Math.max(-1.2,Math.min(2.6,cam.orbit.pitch+dy*.003))}   // orbit mode: look around
-  else{cam.theta-=dx*.005;let ph=cam.phi-dy*.005;   // over a pole: carry on down the far side, turned 180° so the drag stays continuous
-   if(ph<1e-3||ph>Math.PI-1e-3){ph=ph<1e-3?Math.max(1e-3,-ph):Math.min(Math.PI-1e-3,2*Math.PI-ph);cam.theta+=Math.PI;cam.roll=Math.atan2(-Math.sin(cam.roll),-Math.cos(cam.roll));cpLatDir=-cpLatDir}
-   cam.phi=ph}}
+  else{cam.theta-=dx*.005;phiStep(-dy*.005)}}
  p.x=e.clientX;p.y=e.clientY;
  if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){cam.distT*=pinch/d;clampD()}pinch=d;moved=99}});
 const up=e=>{if(ptrs.size===1&&downAt&&moved<6)pick(e.clientX,e.clientY);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;if(!ptrs.size)canvas.classList.remove('drag')};
@@ -2248,7 +2251,7 @@ function cpMsg(t){clearTimeout(cpMsgT);const m=$('cpMsg');m.textContent=t;m.titl
 const CP_UNIT={m:KM/1000,km:KM,Mm:KM*1e3,Gm:KM*1e6,AU:AU},CP_UNIT_LC={m:'m',km:'km',mm:'Mm',gm:'Gm',au:'AU'};
 function cpNum(t){const m=t.replace(/[\s,]/g,'').replace(/[−–]/g,'-').match(/^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(°|[a-z]+)?$/i);return m?{v:+m[1],u:m[2]||''}:null}
 // apply the value typed in el; true if the camera moved (or nothing changed), false with a message if the value is refused
-function cpApply(el,over){const t=el.textContent.trim();if(t===cpOld[el.id])return true;   // over: the ↑/↓ step went over a pole
+function cpApply(el){const t=el.textContent.trim();if(t===cpOld[el.id])return true;
  const n=cpNum(t),c=camPos(),o=byId[aimId()],f=o.d;
  if(el.id==='cpRoll'){if(!n||(n.u&&n.u!=='°')){cpMsg('Type an angle in degrees');return false}if(n.v<-180||n.v>180){cpMsg('Roll: −180° to +180°');return false}
   cam.roll=n.v*DEG-(cam.orbit?camRoll()-cam.roll:0);cpOld[el.id]=t;cpMsg('');wake();return true}   // roll: turn of the view about its centre, positive clockwise
@@ -2257,7 +2260,7 @@ function cpApply(el,over){const t=el.textContent.trim();if(t===cpOld[el.id])retu
   const u=n.u?CP_UNIT[n.u]?n.u:CP_UNIT_LC[n.u.toLowerCase()]:(cpOld.cpDist||'').split(' ').pop();if(!CP_UNIT[u]){cpMsg('Units: m, km, Mm, Gm or AU');return false}
   r=n.v*CP_UNIT[u];if(!(r>0)){cpMsg('The distance must be above 0');return false}}
  else{if(!n||(n.u&&n.u!=='°')){cpMsg('Type an angle in degrees');return false}
-  if(el.id==='cpL'){if(n.v<-90||n.v>90){cpMsg('Latitude: −90° to +90°');return false}if(over)lon+=180;z=Math.sin(n.v*DEG)}
+  if(el.id==='cpL'){if(n.v<-90||n.v>90){cpMsg('Latitude: −90° to +90°');return false}z=Math.sin(n.v*DEG)}
   else{if(n.v<-180||n.v>180){cpMsg('Longitude: −180° to +180°');return false}lon=n.v}}
  z=Math.max(-.9999995,Math.min(.9999995,z));   // just short of the pole (1e-3 rad), so the longitude is kept
  const la=CP_LGC+lon*DEG,cz=Math.sqrt(Math.max(0,1-z*z)),u=[cz*Math.cos(la),z,-cz*Math.sin(la)];   // scene axes: x, ecliptic north up, −y
@@ -2276,14 +2279,21 @@ function cpApply(el,over){const t=el.textContent.trim();if(t===cpOld[el.id])retu
  fT=1;turn=null;cam.theta=th;cam.phi=ph;cam.dist=cam.distT=d;cpOld[el.id]=t;wake();
  cpMsg(pole?'The camera stops just short of the pole':'');return true}
 // ↑ / ↓ while typing a latitude, longitude or roll: one degree up or down, applied at once (latitude goes over the pole, to the far side; longitude and roll wrap at ±180°)
-function cpStep(el,dir,key){let n=cpNum(el.textContent.trim());if(!n||(n.u&&n.u!=='°'))n=cpNum(cpOld[el.id]||'');if(!n)return;
- // ↑ keeps the camera going the same way round, as a drag does: after it goes over a pole (by these steps or by dragging) ↑ carries on
- // down the far side, until the next pole
- if(el.id==='cpL')dir*=cpLatDir
- let v=n.v+dir,over=false;if(el.id==='cpL'){if(Math.abs(v)>90){v=Math.sign(v)*180-v;over=true}}else{if(v>180)v-=360;if(v<-180)v+=360}
- v=+v.toFixed(3);el.textContent=(v<0?'−':'+')+Math.abs(v)+'°';const ok=cpApply(el,over);if(ok&&over)cpLatDir=-cpLatDir;if(ok&&!key)cpSelect(el)}
+function cpStep(el,dir,key){
+ // latitude: 1° up or down around the point the camera turns around, exactly as a drag moves it (phiStep), over the poles too; after going
+ // over a pole (by these steps or by dragging) ↑ carries on the same way round, down the far side, until the next pole
+ if(el.id==='cpL'){if(cam.orbit){cpMsg('In orbit mode, drag to look around');return}
+  fT=1;turn=null;phiStep(-dir*cpLatDir*DEG);wake();
+  const v=cpLatNow(),t=(Math.abs(v)<.05?'+0.0':(v<0?'−':'+')+Math.abs(v).toFixed(1))+'°';el.textContent=t;cpOld.cpL=t;cpMsg('');if(!key)cpSelect(el);return}
+ let n=cpNum(el.textContent.trim());if(!n||(n.u&&n.u!=='°'))n=cpNum(cpOld[el.id]||'');if(!n)return;
+ let v=n.v+dir;if(v>180)v-=360;if(v<-180)v+=360;
+ v=+v.toFixed(3);el.textContent=(v<0?'−':'+')+Math.abs(v)+'°';if(cpApply(el)&&!key)cpSelect(el)}
+// the card's latitude for the camera as set now (cam.theta, cam.phi around the point it turns around), before the next frame places it
+function cpLatNow(){const o=byId[aimId()],T=camPt(o,S.jd,_cpT),f=o.d,sp=Math.sin(cam.phi),
+  x=T[0]+cam.dist*sp*Math.sin(cam.theta)-f[0],y=T[1]+cam.dist*Math.cos(cam.phi)-f[1],z=T[2]+cam.dist*sp*Math.cos(cam.theta)-f[2],r=Math.hypot(x,y,z);
+ return r>0?Math.asin(Math.max(-1,Math.min(1,y/r)))/DEG:0}
 // W / S, A / D, Q / E outside the card: the same 1° steps as ↑ / ↓ on its latitude, longitude and roll, from the camera's exact values
-function cpKey(id,dir){const el=$(id),c=camPos(),v=id==='cpL'?c.e:id==='cpGl'?c.l:((camRoll()/DEG)%360+540)%360-180,t=(v<0?'−':'+')+Math.abs(v).toFixed(4)+'°';
+function cpKey(id,dir){const el=$(id);if(id==='cpL')return cpStep(el,dir,true);const c=camPos(),v=id==='cpL'?c.e:id==='cpGl'?c.l:((camRoll()/DEG)%360+540)%360-180,t=(v<0?'−':'+')+Math.abs(v).toFixed(4)+'°';
  el.textContent=t;cpOld[id]=t;cpStep(el,dir,true)}
 function cpSelect(el){const g=getSelection(),r=document.createRange();r.selectNodeContents(el);g.removeAllRanges();g.addRange(r)}
 for(const id of CP){const el=$(id);

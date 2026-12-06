@@ -57,7 +57,7 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 | `O` | Turn all orbit outlines off or restore the groups that were on |
 | `Backspace` | Go back to the previously selected object |
 | `F` | Fullscreen mode on or off (`Esc` also leaves it) |
-| `W` `S` | Move the camera 1° up / down in ecliptic latitude. Past a pole they keep it going the same way round, down the far side, as when dragging: from then on `W` lowers the latitude, until the camera goes over a pole again (by these keys, `↑` `↓` on the card, or dragging). `Esc` and selecting another object don't change this; `reset` does ([Address flags](#address-flags)) |
+| `W` `S` | Move the camera 1° up / down, exactly as dragging does, over the poles too: past a pole the camera carries on down the far side, with the longitude moved by 180° and the view turned 180°. From then on `W` keeps it going the same way round, lowering the latitude, until it goes over a pole again (by these keys, `↑` `↓` on the card, or dragging). `Esc` and selecting another object don't change this; `reset` does ([Address flags](#address-flags)) |
 | `A` `D` | Move the camera 1° left / right in galactic longitude |
 | `Q` `E` | Roll the view 1° left / right |
 | `Esc` | Straighten a tilted view, once the Catalogue Menu, About, fullscreen mode or a phone panel is closed |
@@ -175,7 +175,7 @@ Select a value, type, then press `Enter` or select elsewhere to apply it; `Esc` 
 - **Ecliptic latitude:** the distance and longitude stay. ±90° puts the camera just short of the pole.
 - **Galactic longitude:** the distance and latitude stay.
 - **Roll:** turns the view.
-- `↑` and `↓` change a latitude, longitude or roll by 1° at once; past ±90° the latitude goes over the pole and down the far side, as when dragging (the longitude moves by 180°). After that, `↑` keeps the camera going the same way round, lowering the latitude, until it goes over a pole again. The view turns 180° only when the camera passes over the pole of the point it turns around: with **Bary**, that is the barycentre, whose pole differs from the body's the card measures from, so the view doesn't always turn when the latitude goes past ±90°. The longitude and roll wrap at ±180°.
+- `↑` and `↓` change a latitude, longitude or roll by 1° at once. On the latitude they move the camera exactly as dragging does, over the poles too: past a pole it carries on down the far side, with the longitude moved by 180° and the view turned 180°, and after that `↑` keeps it going the same way round, lowering the latitude, until it goes over a pole again. Like a drag, the steps turn the camera around the point it looks at: with **Bary**, the barycentre, whose pole differs from that of the body the card measures from, so there the card's latitude doesn't always turn back exactly where the view turns over. The longitude and roll wrap at ±180°.
 - A value the camera can't reach is refused, and the card says why in its label row for six seconds, for example *Latitude: −90° to +90°* or *Too close: the camera stays outside Earth*.
 
 On phones, these readouts are at the bottom of the selected body's details panel. They update several times a second while the view moves.
