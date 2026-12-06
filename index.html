@@ -2326,7 +2326,7 @@ function renderInfo(){renderCam();const f=byId[S.focus];helio(f,S.jd,_h);helio(b
 const mobileDock=$('mobileDock'),mobileSearch=$('mobileSearch'),findInput=$('find');
 const mobileTabs=[...mobileDock.querySelectorAll('[data-sheet]')],settingsSections=[...$('pbody').querySelectorAll('details.sec')];
 const compactSettings=settingsSections.map(()=>false);
-let desktopSettings=settingsSections.map(s=>s.open);
+let desktopSettings=settingsSections.map(s=>s.open);const settingsHome=[...desktopSettings];   // the menu's sections as on first opening, for #reset
 function setMobilePanel(panel,restoreFocus=false){
  const previous=document.body.dataset.mobilePanel;
  document.body.dataset.mobilePanel=panel;
@@ -2919,7 +2919,9 @@ function resetView(){const D=S_DEF(),clear=()=>{try{for(const k of Object.keys(l
  if(catOpen)closeCat();if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}if(mobileView.matches)setMobilePanel('');clearSky();AIM.clear();
  yamlApply({jd:D.jd,playing:D.playing,dir:D.dir,speed:D.speed,labels:D.labels,rings:D.rings,orbits:D.orbits,ol:D.ol,cat:D.cat,skyp:D.skyp,realTex:D.realTex,skyRes:D.skyRes,mg:[],
   tl:{p:10957.5,m:365.25,s:0,dwarf:10957.5,candidate:10957.5,asteroid:10957.5,comet:10957.5},center:'sun',focus:'sun',pair:false,mode:null,fs:false,pmin:false,home:true},clear);
- HIST.length=0;tlPrev=null;outlinePrev=null;clear()}
+ HIST.length=0;tlPrev=null;outlinePrev=null;cpLatDir=1;cpMsg('');   // ↑ and W move the latitude up again, as on first opening
+ compactSettings.fill(false);desktopSettings=[...settingsHome];settingsSections.forEach((s,i)=>s.open=mobileView.matches?false:settingsHome[i]);   // the menu's sections folded as on first opening
+ clear()}
 function syncRoute(){if(routeHas('reset')){history.replaceState(null,'',routeDrop('reset'));resetView()}
  if(routeHas('yaml')){if(yamlPage.hidden)openYaml(false)}else{yamlPushed=false;if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}}
  if(routeHas('perf')!==!!PERF_HUD)perfSet(routeHas('perf'));

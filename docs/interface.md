@@ -57,14 +57,14 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 | `O` | Turn all orbit outlines off or restore the groups that were on |
 | `Backspace` | Go back to the previously selected object |
 | `F` | Fullscreen mode on or off (`Esc` also leaves it) |
-| `W` `S` | Move the camera 1° up / down in ecliptic latitude, over the poles as when dragging |
+| `W` `S` | Move the camera 1° up / down in ecliptic latitude. Past a pole they keep it going the same way round, down the far side, as when dragging: from then on `W` lowers the latitude, until the camera goes over a pole again (by these keys, `↑` `↓` on the card, or dragging). `Esc` and selecting another object don't change this; `reset` does ([Address flags](#address-flags)) |
 | `A` `D` | Move the camera 1° left / right in galactic longitude |
 | `Q` `E` | Roll the view 1° left / right |
 | `Esc` | Straighten a tilted view, once the Catalogue Menu, About, fullscreen mode or a phone panel is closed |
 
 ### Address flags
 
-Four words added to the app's address change what it shows: `perf` (the [performance readout](#performance-readout)), `fullres` (full resolution, even on slow frames: [Resolution on slow frames](#resolution-on-slow-frames)), `yaml` (the [view as YAML](#the-view-as-yaml)) and `reset`. `reset` clears the [saved settings](#saved-settings) and puts the app back as on first opening: the current date, the Sun held still, the opening camera view and every setting at its default. It then removes itself from the address, so it acts once. After `?` (as in `…/?perf`) the browser loads the app again with the flag on. After `#` (as in `…/#perf`) the flag also works in the app already open, without loading it again, and removing it turns the flag off. Several can be combined with `&`, as in `#perf&yaml`.
+Four words added to the app's address change what it shows: `perf` (the [performance readout](#performance-readout)), `fullres` (full resolution, even on slow frames: [Resolution on slow frames](#resolution-on-slow-frames)), `yaml` (the [view as YAML](#the-view-as-yaml)) and `reset`. `reset` clears the [saved settings](#saved-settings) and puts the app back as on first opening: the current date, the Sun held still, the opening camera view, every setting at its default, the menu's sections folded as when it opens, and `W` and `↑` moving the latitude up again. It then removes itself from the address, so it acts once. After `?` (as in `…/?perf`) the browser loads the app again with the flag on. After `#` (as in `…/#perf`) the flag also works in the app already open, without loading it again, and removing it turns the flag off. Several can be combined with `&`, as in `#perf&yaml`.
 
 ## The menu
 
@@ -175,14 +175,14 @@ Select a value, type, then press `Enter` or select elsewhere to apply it; `Esc` 
 - **Ecliptic latitude:** the distance and longitude stay. ±90° puts the camera just short of the pole.
 - **Galactic longitude:** the distance and latitude stay.
 - **Roll:** turns the view.
-- `↑` and `↓` change a latitude, longitude or roll by 1° at once; past ±90° the latitude goes over the pole and down the far side, as when dragging (the longitude moves by 180° and the view turns 180°); the longitude and roll wrap at ±180°.
+- `↑` and `↓` change a latitude, longitude or roll by 1° at once; past ±90° the latitude goes over the pole and down the far side, as when dragging (the longitude moves by 180°). After that, `↑` keeps the camera going the same way round, lowering the latitude, until it goes over a pole again. The view turns 180° only when the camera passes over the pole of the point it turns around: with **Bary**, that is the barycentre, whose pole differs from the body's the card measures from, so the view doesn't always turn when the latitude goes past ±90°. The longitude and roll wrap at ±180°.
 - A value the camera can't reach is refused, and the card says why in its label row for six seconds, for example *Latitude: −90° to +90°* or *Too close: the camera stays outside Earth*.
 
 On phones, these readouts are at the bottom of the selected body's details panel. They update several times a second while the view moves.
 
 ### Camera buttons and orbit modes
 
-The object card's **Camera** buttons choose where the camera aims (**Bary** or the body itself, [The object card](#the-object-card)) or put it in an orbit mode, for the Sun, the planets and the moons that turn (the small moons, drawn as plain shapes that do not turn, have none). In an orbit mode the camera is in an equatorial orbit of the object, with the object below it: it looks east along the orbit, the horizon a quarter of the way up the view, and the object's north up.
+The object card's **Camera** buttons choose where the camera aims (**Bary** or the body itself, [The object card](#the-object-card)) or put it in an orbit mode, for the Sun, the planets, the dwarf planets, asteroids, centaurs and comets, and the moons that turn (the small moons, drawn as plain shapes that do not turn, have none). In an orbit mode the camera is in an equatorial orbit of the object, with the object below it: it looks east along the orbit, the horizon a quarter of the way up the view, and the object's north up.
 
 - **Fixed:** the camera keeps still against the stars, and the object turns beneath it.
 - **Geo:** the camera stays above the same spot, turning with the object, which looks still.
@@ -242,7 +242,7 @@ trails:
   asteroids: 1 week
 ```
 
-The full list of settings is what the page shows when it opens. Bodies can be given by id (as in the [catalogue](catalogue.md)) or by name.
+The full list of settings is what the page shows when it opens. Bodies can be given by id (as in the [catalogue pages](README.md#object-catalogue-544-solar-system-objects-7-ring-systems--the-sky)) or by name.
 
 **The camera** uses the [camera position card](#the-camera-position-card)'s values, measured from the body in `from`: the selected object, or in the focused view the body held still. `mode` sets the [Camera buttons](#camera-buttons-and-orbit-modes) for that body. In **fixed** and **geo** the camera is over the equator, so `lon` places it and `lat` is not used; `yaw` and `pitch` say where it looks.
 
