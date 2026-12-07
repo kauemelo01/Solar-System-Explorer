@@ -45,11 +45,11 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 | Go back to the previously selected object | `Backspace` (repeat to go further back; bodies and sky objects alike) |
 | Read about an object | Select it. On a phone, tap its name in the dock to open the details. [The object card](#the-object-card) |
 
-**Keyboard shortcuts** are available in the main view when you aren't typing in a field. While the Catalogue Menu or About is open, use `Esc` to close it.
+**Keyboard shortcuts** are available in the main view when you aren't typing in a field. While the Catalogue Menu, About, View/Edit YAML or the date picker is open, the shortcuts are off and `Esc` closes it.
 
 | Key | Action |
 |---|---|
-| `/` | Open the menu and put the cursor in **Find** |
+| `/` | Put the cursor in **Find** (it stays visible when the menu is collapsed; fullscreen mode hides it, so `/` does nothing there) |
 | `C` | Open the Catalogue Menu |
 | `Enter` | Hold the selected object still (make it the centre) |
 | `Space` | Pause / play |

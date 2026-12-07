@@ -4,13 +4,27 @@
 
 ## Setup
 
-- Node.js 18 or later, with Playwright and its Chromium browser.
+`build.js` needs Node.js 18 or later and Playwright with its Chromium. Install them once, in this folder:
+
+```bash
+cd tools/pwa-icons
+```
+
+```bash
+npm install --no-save playwright
+```
+
+```bash
+npx playwright install chromium
+```
+
+This creates `tools/pwa-icons/node_modules/`, which is only needed for this script.
 
 ## Usage
 
 From the repository root:
 
-```
+```bash
 node tools/pwa-icons/build.js
 ```
 

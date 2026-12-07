@@ -3,4 +3,5 @@
 .texture-cache/
 __pycache__/
 tools/fps-bench/node_modules/
+tools/pwa-icons/node_modules/
 tools/fps-bench/same-out/
