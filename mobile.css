@@ -187,8 +187,14 @@ body.mobile-ui {
    and the card (object or sky) lines up with its right edge: the dock's border (1 px) and padding (4 px), Controls (44 px) and the gap (4 px) */
 .mobile-ui #mObject { justify-self: end; width: 100%; max-width: var(--camera-card-width); }
 .mobile-ui :is(#focus, #sky) { right: calc(var(--ui-right) + 53px); max-width: var(--camera-card-width); margin-left: auto; }
-/* The object card (and the sky card in its place) never scrolls: it grows to fit everything in it */
-.mobile-ui.mobile-ui :is(#focus, #sky) { max-height: none; overflow: visible; }
+/* The object card (and the sky card in its place) grows to fit everything in it in portrait, and scrolls in landscape.
+   Its link buttons stay on one row: a label that does not fit is cut short with an ellipsis, the JPL one first */
+@media (orientation: portrait) {
+  .mobile-ui.mobile-ui :is(#focus, #sky) { max-height: none; overflow: visible; }
+}
+.mobile-ui :is(#focus, #sky) .lk { flex-wrap: nowrap; gap: 4px; }
+.mobile-ui :is(#focus, #sky) .lk a { display: block; flex: 0 0 auto; max-width: 30%; padding-inline: 6px; line-height: 30px; overflow: hidden; text-overflow: ellipsis; }
+.mobile-ui :is(#focus, #sky) .lk a[title^="JPL"] { flex-shrink: 1; min-width: 0; max-width: none; }
 /* Coordinates: the camera position card, opened from the menu's View section; the × spans both rows at the right */
 .mobile-ui #campos { grid-template-columns: repeat(4, minmax(0, auto)) 44px; justify-content: space-between; align-items: center; gap: 2px 10px; padding: 8px 8px 8px 14px; }
 .mobile-ui #campos b { font-size: 14px; }
