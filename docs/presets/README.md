@@ -6,21 +6,6 @@ Ten ready-made views for [View/Edit YAML](../interface.md#viewedit-yaml), one fi
 
 The YAML is absolute: anything a preset leaves out is off (or 0°), or, for a value that has no off, takes its value on first opening (the date now, the speed 1 month / s, `direction` forward, and so on). Each preset sets the whole screen as shown, whatever was on before.
 
-Every preset below has the labels on, the sky shown (Milky Way, deep-sky objects, stars and exoplanet hosts) with the constellations off, realistic textures and the sky map size Auto, and time running forward, except [The Oort cloud](#the-oort-cloud), which opens paused; the notes don't repeat these. The notes below say what else each one sets, and what it leaves out.
-
-| Preset | Held still | Selected | Date (UTC) | Speed |
-|---|---|---|---|---|
-| [Standard View](standard-view.yml) | Sun | Sun | 1 Dec 2026 | 1 month / s |
-| [Pluto and its moons](pluto-and-moons.yml) | Sun | Pluto | 4 Apr 2027 | 1 week / s |
-| [Apophis flyby from Earth](apophis-flyby-from-earth.yml) | Earth | Apophis | 13 Apr 2029 | 1 hour / s |
-| [Apophis flyby from Apophis](apophis-flyby-from-apophis.yml) | Apophis | Apophis | 1 Apr 2029 | 1 week / s |
-| [Haumea by 90 degrees](haumea-by-90-degrees.yml) | Sun | Haumea | 1 Jan 2029 | 1 week / s |
-| [Mars loop from Earth](mars-loop-from-earth.yml) | Earth | Mars | 1 Oct 2026 | 1 month / s |
-| [Jupiter and the Galilean moons](jupiter-galilean-moons.yml) | Jupiter | Jupiter | 1 Jan 2027 | 1 day / s |
-| [Saturn and its moons](saturn-system.yml) | Saturn | Saturn | 1 Jan 2020 | 1 month / s |
-| [Halley's comet in 1986](halley-1986.yml) | Sun | 1P/Halley | 1 Nov 1985 | 1 week / s |
-| [The Oort cloud](oort-cloud.yml) | Sun | Sun | 1 Dec 2026 | 1 month / s |
-
 ## Standard View
 
 [`standard-view.yml`](standard-view.yml): start here, with the whole solar system laid out in front of you. From 5.09 AU, 30° above the ecliptic, you look down on the Sun, held still and selected, with every small-body group, moon group, belt and orbit outline switched on and the distance rings off. From 1 December 2026, time runs at 1 month / s and every body leaves a 3-month trail, so the inner planets chase each other round the Sun (the Earth once every 12 seconds) inside the main belt and the Trojans. The file leaves out the focused view and the `screen` section, so they are off: not in fullscreen, the menu open, no phone panel.
