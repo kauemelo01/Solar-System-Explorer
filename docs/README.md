@@ -30,6 +30,10 @@ Each row in the catalogue links to:
 
 - [The interface](interface.md): the layout, the start-up screen, every control and keyboard shortcut, the menu, the time bar, the object and camera position cards (editable), the camera's orbit modes, the focused view, View/Edit YAML, the address flags, the Catalogue Menu (this catalogue in the app, with a picture of every object), trails and orbit outlines, the settings the app remembers, and how it loads the sky and surface maps
 
+- [The installed app](interface.md#the-installed-app): installing Sol In Motion from the browser as an app, and what works offline
+
+- [Privacy](privacy.md): what Google Analytics records on the published site, what stays on your device, and how to turn it off
+
 - [Preset examples](presets/README.md): ten ready-made views, one `.yml` file each, to paste into **View/Edit YAML**: the whole solar system, Pluto and its moons, the Apophis flyby from the Earth and from Apophis, Haumea with its moons, Mars's loop seen from the Earth, Jupiter's Galilean moons, Saturn's moons, Halley's comet in 1986 and the Oort cloud
 
 ## Method and sources

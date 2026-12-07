@@ -54,6 +54,7 @@ Mechanical orreries have two built-in limits. They are almost never to scale, be
   Everything is at its true position. Change the centre from Earth to Neptune and the sky does not move: the stars are that far away.
 - **Real surface maps** where spacecraft have mapped a body: the Sun, the planets, the Moon, Saturn's rings, Ceres, Vesta and 18 major moons, from Solar System Scope, NASA, NASA/JPL, USGS and DLR. Large versions load on capable screens. Everything else gets a simple painted texture. The Earth is NASA's Blue Marble with its real clouds, and from 1950 its night side shows NASA's city lights. **Each object's card says whether its surface is real photos, a partial map or a painted illustration**, and the *Images* panel can switch all maps off (see [Surface maps](docs/sources.md#surface-maps))
 - **An interface built for exploring**: a menu to choose the body held still and what is shown (moons by family, small bodies, belts, orbit outlines, sky layers), a time bar from 1000 to 3000 AD, trails of adjustable length, cards with each object's data and sources, a full-screen **Catalogue Menu** with a picture and a short description of every object (double-click one to fly there), a camera position card and a fullscreen mode for classrooms ([the interface](docs/interface.md))
+- **Install it as an app** from Edge or Chrome (*About → Install app*): its own window, a Start menu entry and taskbar icon on Windows, and it works offline ([The installed app](docs/interface.md#the-installed-app))
 - Runs fully in the browser: `index.html` with [three.js](https://threejs.org/), plus the sky data in [`sky/`](sky/) and the surface maps in [`textures/`](textures/). No build step; any static web host (such as GitHub Pages) can serve it
 
 ### Controls
@@ -114,7 +115,7 @@ cd Solar-System-Explorer
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-Opening `index.html` directly from disk works, but browsers block the sky map and surface maps over `file://` (bodies then use their simpler painted textures), so use a local server to see them.
+Opening `index.html` directly from disk works, but browsers block the sky map and surface maps over `file://` (bodies then use their simpler painted textures), so use a local server to see them. On a local server the app does not save an offline copy, so an edited file shows on the next reload ([Offline use](docs/interface.md#offline-use)).
 
 ## Project files
 
@@ -122,6 +123,8 @@ Opening `index.html` directly from disk works, but browsers block the sky map an
 |---|---|---|
 | `icons/` | App icon (browser tab, home-screen and installed-app versions, rendered from `icons/icon.svg` by `tools/pwa-icons/build.js`): an orbit, the Sun, and a planet with its own moon | App and visual assets |
 | `index.html` | The whole app: page, styles and code | App and visual assets |
+| `manifest.webmanifest` | Web app manifest: the installed app's name, colours, window and icons ([The installed app](docs/interface.md#the-installed-app)) | App and visual assets |
+| `sw.js` | Service worker: saves the app in the browser so it starts and runs offline ([Offline use](docs/interface.md#offline-use)) | App and visual assets |
 | `mobile.css` | The mobile interface layout and styles for portrait and landscape | App and visual assets |
 | `sky/` | Sky data: star catalogue, NASA star maps, deep-sky objects, constellation boundaries and figures | App and visual assets |
 | `textures/` | Surface maps for the Sun, planets, Saturn's rings, Ceres, Vesta and the major moons ([sources](docs/sources.md#surface-maps)) | App and visual assets |
@@ -133,6 +136,7 @@ Opening `index.html` directly from disk works, but browsers block the sky map an
 | `tools/orbit-outlines/` | Chooses the bodies that get an orbit outline, by how long their orbit stays the same ([how to run](tools/orbit-outlines/README.md)) | Maintenance tools |
 | `tools/planet-checks/` | Measures the planets against JPL Horizons ([how to run](tools/planet-checks/README.md)) | Maintenance tools |
 | `tools/small-body-orbit-fits/` | Rebuilds `data/sb-orbits.js` from JPL Horizons and checks it ([how to run](tools/small-body-orbit-fits/README.md)) | Maintenance tools |
+| `tools/pwa-icons/` | Rebuilds the installed-app PNG icons in `icons/` from `icons/icon.svg` (needs Node.js and Playwright) ([how to run](tools/pwa-icons/README.md)) | Maintenance tools |
 | `tools/textures/` | Rebuilds `textures/` from the original sources (downloads them; needs Pillow) ([how to run](tools/textures/README.md)) | Maintenance tools |
 | `data/catalogue.js` | The pages, sections and objects of the in-app Catalogue Menu, in the order of `docs/catalogue/` ([how to run](tools/catalogue-menu/README.md)) | Orbit data and documentation |
 | `data/moon-orbits.js` | The planets' moon orbits fitted to JPL Horizons over 1800–2050 AD ([method](docs/sources.md#moon-orbits)) | Orbit data and documentation |
@@ -213,6 +217,10 @@ New celestial objects are announced every year; the rules for adding are in [Wha
   - Documentation checked against the app, with *What's included*, *What's not included*, and how each orbit model's error grows over time.
 - **Release 2** (tag `v2`): real spacecraft surface maps, Earth's clouds, the moons menu grouped by parent body, 22 more bodies and 7 ring systems, the *Images* panel, data corrected against NASA/JPL/IAU, and the documentation's *Known issues* and *Limitations* lists. To view it: `git switch --detach v2`.
 - **Release 1** (tag `v1`): the first published version, kept unchanged. To view it: `git switch --detach v1`.
+
+## Privacy
+
+The published app uses Google Analytics 4 to count visits and a few app events (such as which body is held still); nothing you type, and none of your settings, is sent. Copies run locally send nothing. Details, and how to turn it off: [Privacy](docs/privacy.md).
 
 ## License
 

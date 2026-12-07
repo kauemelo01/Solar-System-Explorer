@@ -14,7 +14,7 @@ Sol In Motion is designed primarily for desktop. A mobile version is also availa
 - **The camera position card** (bottom right on wide desktop screens; on phones, **Coordinates** in the menu's View section): where the camera is ([The camera position card](#the-camera-position-card)).
 - **The performance readout** (top centre, only when `?perf` or `#perf` is added to the address): the frame rate and how much drawing each frame takes ([Performance readout](#performance-readout)).
 - **Catalogue Menu** (full screen, opened with the book icon): every object with a picture and a short description ([Catalogue Menu](#catalogue-menu)).
-- **About** opens a full screen with the project's logo, date of the last update, description, and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, select the logo to the left of **Sol In Motion** at the top of the menu. Use **✕** or `Esc` to return.
+- **About** opens a full screen with the project's logo, date of the last update, description, an **Install app** button where the browser offers one ([The installed app](#the-installed-app)), the license, a link to [Privacy](privacy.md), and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, select the logo to the left of **Sol In Motion** at the top of the menu. Use **✕** or `Esc` to return.
 
 On desktop screens at least 1280 px wide, the menu (360 px) runs the full height of the window beside the centred time bar. On narrower desktop screens the menu stops above it, and the time bar shifts left as needed to make room for the camera position card.
 
@@ -28,7 +28,7 @@ On phones, **Find an object** and **Catalogue** are at the top. The bottom dock 
 
 While the app loads, a splash screen shows its name and what it is doing, such as drawing the first frame, loading the sky map or preparing Catalogue previews. The splash waits for the 3D view and sky map ([sky map loading](#sky-map-loading)) and gives local Catalogue previews up to four seconds from the first frame to finish. Any remaining previews continue in the background. The sky map is optional when the *Milky Way & faint stars* layer is off or the map cannot be downloaded. The splash closes at most 30 seconds after the first frame. If the app cannot start, the splash turns into an error message instead of leaving an empty view:
 
-- **When:** before the first frame is drawn, an error stops the app's start-up code; one of its scripts cannot be downloaded; the browser or device cannot show 3D graphics (WebGL); or no frame is drawn within 20 seconds (up to 60 seconds while the page is still downloading, as on a slow connection). Problems after the first frame, or a texture or font that fails to download, do not bring it back.
+- **When:** before the first frame is drawn, an error stops the app's start-up code; one of its scripts cannot be downloaded (except the Google Analytics script, which ad blockers often stop: the app starts without it, see [Privacy](privacy.md)); the browser or device cannot show 3D graphics (WebGL); or no frame is drawn within 20 seconds (up to 60 seconds while the page is still downloading, as on a slow connection). Problems after the first frame, or a texture or font that fails to download, do not bring it back.
 - **What it shows:** a short explanation and the error itself, with **Reload**, **Reset saved settings and reload** (which clears the settings the app remembers on this device, in case one of them stops it from starting after an update) and a link to report the problem on GitHub, with the error and the browser's name filled in for review before sending.
 - Without JavaScript, the page shows a short description of the app and a link to this documentation instead.
 
@@ -310,7 +310,29 @@ A planet's moons (their dots, labels and trails) appear as you zoom toward the p
 
 ## Saved settings
 
-The app remembers its settings on the device (in the browser's local storage): the body held still, the speed, trail lengths, labels, distance rings, which orbit outlines are on (per group), which moons, small bodies, belts and sky layers are shown (constellation options included), realistic surface textures, the sky map size and whether the menu is collapsed. The date is not saved: the app always opens at the current date and time. Nor are the camera's position and roll, an orbit mode, the focused view, the **Bary** or body choice of each body, or the selected object (the app opens on the body held still). `reset` in the address clears what is saved ([Address flags](#address-flags)).
+The app remembers its settings on the device (in the browser's local storage): the body held still, the speed, trail lengths, labels, distance rings, which orbit outlines are on (per group), which moons, small bodies, belts and sky layers are shown (constellation options included), realistic surface textures, the sky map size and whether the menu is collapsed. The date is not saved: the app always opens at the current date and time. Nor are the camera's position and roll, an orbit mode, the focused view, the **Bary** or body choice of each body, or the selected object (the app opens on the body held still). `reset` in the address clears what is saved ([Address flags](#address-flags)). It does not touch the [offline copy](#offline-use) of the app, which is separate from the settings.
+
+## The installed app
+
+Sol In Motion can be installed from the browser as an app (a progressive web app, or PWA), on Windows and on other systems whose browser offers it.
+
+### Installing
+
+- **Where:** in Edge or Chrome, use **Install app** on the [About](#layout) screen, or the install icon at the right of the address bar. **Install app** appears only while the browser offers installation, so it is hidden in browsers that cannot install web apps and once the app is installed.
+- **What you get:** the app opens in its own window, without the browser's address bar and tabs, with a Start menu entry and a taskbar icon (on Windows), and it works offline ([Offline use](#offline-use)). Opening it again while it is open brings the open window to the front.
+- **Updates:** the installed app is the published site, so it updates itself: a change published to the site appears the next time the app starts with a connection.
+- **Uninstalling:** in the app window's **…** menu, or as any other app (on Windows, *Settings → Apps*). The browser can also clear the app's saved data then; otherwise the offline copy stays until the site's data are cleared.
+- **Icons:** `icons/`, listed in `manifest.webmanifest` and rebuilt by [`tools/pwa-icons/`](../tools/pwa-icons/README.md).
+
+### Offline use
+
+The first time the published app opens in a browser that supports it, installed or not, a service worker (`sw.js`) saves a copy of the app in the browser, so it starts and runs without a connection:
+
+- **Saved at once** (about 18 MB): the page and its styles, three.js, the orbit, sky and catalogue data, the 4K sky map, the 1K constellation figures, the 2K surface maps of the Sun, the planets and the Moon, the Earth's 2K night map, Saturn's 2K ring strip, and the maps of Ceres, Vesta and the major moons.
+- **Saved when first shown:** the large surface maps (`textures/*_hi.*`), the 8K sky map and the 8K constellation figures, which load on capable screens ([How surface maps load](#how-surface-maps-load), [Sky map loading](#sky-map-loading)). They work offline once they have been seen.
+- **Not saved:** the NASA pictures of sky objects in the Catalogue Menu, and the Jost font unless it was saved on an earlier visit (the app then uses the system font). Links to JPL, NASA and other sites need a connection.
+- **Fresh when online:** the page, scripts and styles are always fetched from the site first, and the saved copy is used only when that fails, so the app never runs an older version while a connection is available. Images are shown from the saved copy and refreshed in the background.
+- **Not on a local server:** a copy served from `localhost` (see [Running locally](https://github.com/kauemelo01/Solar-System-Explorer#running-locally)) does not register the service worker, so an edited file shows on the next reload.
 
 ## How the app loads and draws data
 
