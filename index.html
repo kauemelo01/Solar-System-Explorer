@@ -26,6 +26,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#03050a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -301,6 +302,9 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 #aboutFacts{display:grid;gap:10px;margin:18px auto;padding:0;list-style:none;text-align:left}
 #aboutFacts li{border-top:1px solid var(--line);padding-top:10px;color:var(--mute)}
 #aboutFacts strong{color:var(--ink)}
+#installApp{margin:0 0 20px}
+#installApp .btn{display:inline-flex;align-items:center;gap:8px;color:var(--accent)}
+#installApp p{margin:6px 0 0;color:var(--mute);font-size:14px}
 #aboutCredits{margin:0 0 12px;color:var(--mute);font-size:14px}
 #aboutCredits a{color:var(--accent)}
 #aboutContent nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -482,6 +486,10 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <li><strong>Sources you can check.</strong> Object cards link to records such as JPL Horizons, the Small-Body Database and NASA fact sheets. The documentation explains the model's accuracy and limitations.</li>
    <li><strong>Recommended setup.</strong> Sol In Motion is designed primarily for desktop. A mobile version is also available. For the best experience, use the desktop version on a 4K display.</li>
   </ul>
+  <div id="installApp" hidden>
+   <button class="btn" id="installBtn" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg>Install app</button>
+   <p>Its own window, Start menu entry and taskbar icon. Works offline.</p>
+  </div>
   <p id="aboutCredits">Author: Kauê Melo, <a href="https://github.com/kauemelo01/Solar-System-Explorer/blob/HEAD/LICENSE" target="_blank" rel="noopener">GPL-3.0 license</a></p>
   <nav aria-label="Kauê Melo's profiles">
    <a class="btn" href="https://github.com/kauemelo01" target="_blank" rel="noopener">
@@ -2528,6 +2536,13 @@ async function loadAboutUpdated(){
  }catch{/* The sitemap date is optional, so leave it hidden if it cannot be read. */}
 }
 function openAbout(){about.showModal();loadAboutUpdated()}
+// Installed app (PWA): sw.js caches the app for offline use; the About page offers "Install app" where the browser allows it
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+{let installPrompt=null;const box=$('installApp');
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;box.hidden=false});
+ addEventListener('appinstalled',()=>{installPrompt=null;box.hidden=true});
+ $('installBtn').onclick=()=>{if(!installPrompt)return;const p=installPrompt;installPrompt=null;box.hidden=true;
+  p.prompt()}}  // a prompt can be shown only once; if it is dismissed, the browser fires beforeinstallprompt again later
 aboutOpen.onclick=openAbout;
 mobileAboutOpen.onclick=openAbout;
 about.addEventListener('close',()=>{
