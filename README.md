@@ -163,7 +163,7 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 
 ## Releases
 
-- **Release 5** (current, branch `wip-release-5`):
+- **Release 5** (current, tag `v5`):
   - **A camera position card you can type into**: distance, ecliptic latitude, galactic longitude, and the view's roll; select a value, type, then `Enter`, or step it with `↑` `↓` ([the camera position card](docs/interface.md#the-camera-position-card)).
   - **Tilt and keys**: `Shift` + drag tilts the view and `Esc` straightens it; dragging, `↑` `↓` and `W` `S` go over the poles; `W` `A` `S` `D` move the camera 1° in latitude and longitude, `Q` `E` roll it ([Controls](docs/interface.md#controls)).
   - **Camera buttons and orbit modes**: the object card's **Bary** and body buttons replace the *Aim at …* switch, and **Fixed** and **Geo** put the camera in an equatorial orbit of the object, still against the stars or turning with it ([Camera buttons and orbit modes](docs/interface.md#camera-buttons-and-orbit-modes)).
@@ -171,15 +171,15 @@ New celestial objects are announced every year; the rules for adding are in [Wha
   - **View/Edit YAML** (menu → View): the whole screen written out as YAML, which can be edited or pasted and applied ([View/Edit YAML](docs/interface.md#viewedit-yaml)).
   - **Ten preset views** to paste into it, from the whole solar system to the Apophis flyby, Halley in 1986 and the Oort cloud ([Preset examples](docs/presets/README.md)).
   - **Address flags**: `perf`, `fullres` and `yaml` also work after `#`, in the app already open, and the new `reset` puts the app back as on first opening ([Address flags](docs/interface.md#address-flags)).
-- **Release 4.3** (tag `v4.3`, branch `release-4.3`). To view it: `git switch release-4.3`:
+- **Release 4.3** (tag `v4.3`). To view it: `git switch --detach v4.3`.
   - **Pluto's small moons orbit the Pluto–Charon barycentre**: Styx, Nix, Kerberos and Hydra no longer share Pluto's wobble, and their positions are closer to JPL Horizons ([Binary system barycentres](docs/sources.md#binary-system-barycentres)).
   - **Haumea moves around its barycentre** with Hiʻiaka and Namaka, by about 150 km, using the masses of Proudfoot et al. (2024) ([Binary system barycentres](docs/sources.md#binary-system-barycentres)).
   - **Aim at the body or its barycentre**: the cards of the Earth, Pluto, Orcus, Eris, Haumea and Patroclus have an *Aim at …* switch beside *Hold … still*. Off, the camera aims at the system's barycentre, as before; on, at the body itself ([the object card](docs/interface.md#the-object-card)).
   - **Ten of Saturn's moons follow JPL's revised orbits**: S/2023 S 14, 19, 24, 28, 31, 36, 38, 41, 44 and 47, refitted after JPL revised them in December 2026 ([Moon orbits](docs/sources.md#moon-orbits)).
   - **Orbital periods that follow the date**: the object card shows the period of the orbit in use on the date shown ([the object card](docs/interface.md#the-object-card)).
-- **Release 4.2** (tag `v4.2`, branch `release-4.2`). To view it: `git switch release-4.2`:
+- **Release 4.2** (tag `v4.2`). To view it: `git switch --detach v4.2`.
   - **The Oort cloud**: the distant spherical shell of icy bodies around the solar system, from 2,000 to 100,000 AU from the Sun, as a statistical cloud under *Show → Belts* ([Belts](docs/sources.md#belts)). It fades in as the camera moves out beyond about 300 AU, so it does not cover the view of the planets, and the camera can now zoom out to 250,000 AU to see it whole. The clouds are drawn beneath the bodies' dots and the Sun's glow, so the Sun stays visible through them.
-- **Release 4.1** (tag `v4.1`, branch `release-4.1`). To view it: `git switch release-4.1`:
+- **Release 4.1** (tag `v4.1`). To view it: `git switch --detach v4.1`.
   - **The camera aims at each pair's barycentre**: selecting the Earth, Pluto, Orcus, Eris or Patroclus now points the camera at the pair's centre of mass, so the body is seen circling it with its moon on the opposite side (Pluto about 2,130 km away, the Earth up to 4,900 km). In Release 4 the camera followed the body itself, so Pluto looked still and only Charon seemed to move, as a user reported ([the menu](docs/interface.md#the-menu)).
   - **Faster drawing of busy scenes** ([how the app draws](docs/interface.md#how-the-app-loads-and-draws-data)):
     - trails send the graphics card only their new points, work out the body's own point and their fade on the graphics card, and use fewer points while their orbit is small on screen;
@@ -191,7 +191,7 @@ New celestial objects are announced every year; the rules for adding are in [Wha
     - outside 1800–2050 AD, moons and small bodies carry on smoothly from the edge of their fitted orbits (moons fitted with one orbit at the speed they have there, without their fitted drift in speed except for Phobos, which tides really do speed up; moons fitted in windows from their actual motion there, easing to their average orbit);
     - S/2023 S 18 and S/2020 S 38 no longer bend visibly where two of their fitted time windows meet; the moons that still do, and the very elongated orbits that turn sharply at their closest approach, are listed under [Limitations of the model](docs/sources.md#limitations-of-the-model);
     - the belts thin out with the camera's distance from the Sun, so they look the same whichever body is selected.
-- **Release 4** (tag `v4`, branch `release-4`). To view it: `git switch release-4`:
+- **Release 4** (tag `v4`). To view it: `git switch --detach v4`.
   - **One inclusion rule for every object**: a defined group, and an orbit published by JPL, the IAU or a mission team ([What's included](docs/sources.md#whats-included), [What's not included](docs/sources.md#whats-not-included) and a [Watchlist](docs/sources.md#watchlist) of objects waiting for data). Under it, 26 more small bodies (spacecraft targets such as Gaspra, Toutatis and the Lucy trojans, parents of the major meteor showers, and the great comet Hyakutake), the asteroid moons Skamandrios, Queta and Menoetius, and the Hilda and Neptune trojan belts; Selam moves to the Watchlist, since only its distance and period are published (544 objects).
   - **Written [accuracy targets](docs/sources.md#accuracy-targets)** (within 1° or 1 day of JPL Horizons; close planetary encounters within 3 hours), and orbits that meet them:
     - 56 dwarf planets, asteroids and comets fitted to JPL Horizons over 1800–2050 AD, so every close planetary encounter of the period happens (Apophis passes the Earth on 13 April 2029 at 38,026 km, against JPL's 38,011);
@@ -205,14 +205,14 @@ New celestial objects are announced every year; the rules for adding are in [Wha
   - **A [Catalogue Menu](docs/interface.md#catalogue-menu)**: a full-screen page, opened with the book icon, listing all 703 entries of the catalogue (every body, ring system, sky object and constellation) in its pages and sections, each with a picture drawn in the browser and a short description; double-click one to fly to it.
   - **Constellations fixed**: selecting one from **Find**, going back to it, or (new) double-clicking it in the Catalogue Menu now turns the view towards it, and its boundary is highlighted; in Release 3 its card opened but the view did not turn.
   - **Interface**: a start-up screen that turns into an error message if the app cannot start, a camera position card, orbit outlines for the planets, dwarf planets and the asteroids and comets whose orbits stay the same for decades, switched on per group; smooth, precise trails and orbit outlines up close, even next to a small moon (and trails around perihelion), and *source* links on the object card for any value not from NASA or JPL ([the interface](docs/interface.md)).
-- **Release 3** (tag `v3`, branch `release-3`). To view it: `git switch release-3`.
+- **Release 3** (tag `v3`). To view it: `git switch --detach v3`.
   - The planets' moons placed by orbits fitted to JPL Horizons over 1800–2050 AD: typically within 1.5°, against about 90° before.
   - A time bar from 1000 to 3000 AD, with an *Estimated positions* alert outside 1800–2050 AD; a trail length slider for each group of bodies.
   - Published spin axes and rotation periods, and the Sun, the planets, the Moon and 58 other bodies turned so the side facing you is the real one.
   - Every published moon radius, from JPL or a cited publication; Cassini maps of Saturn's six icy moons and a new Callisto map.
   - Documentation checked against the app, with *What's included*, *What's not included*, and how each orbit model's error grows over time.
-- **Release 2** (tag `v2`, branch `release-2`): real spacecraft surface maps, Earth's clouds, the moons menu grouped by parent body, 22 more bodies and 7 ring systems, the *Images* panel, data corrected against NASA/JPL/IAU, and the documentation's *Known issues* and *Limitations* lists. To view it: `git switch release-2`.
-- **Release 1** (tag `v1`, branch `release-1`): the first published version, kept unchanged. To view it: `git switch release-1`.
+- **Release 2** (tag `v2`): real spacecraft surface maps, Earth's clouds, the moons menu grouped by parent body, 22 more bodies and 7 ring systems, the *Images* panel, data corrected against NASA/JPL/IAU, and the documentation's *Known issues* and *Limitations* lists. To view it: `git switch --detach v2`.
+- **Release 1** (tag `v1`): the first published version, kept unchanged. To view it: `git switch --detach v1`.
 
 ## License
 
