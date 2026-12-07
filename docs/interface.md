@@ -22,7 +22,7 @@ On desktop screens at least 1280 px wide, the menu (360 px) runs the full height
 
 On phones, **Find an object** and **Catalogue** are at the top. The bottom dock has **Play / pause**, the date, the selected object's name and **Controls**. Tap the date, the object name or the controls icon to open a panel. Only one panel opens at a time. It sits above the dock in portrait or to the right on wider landscape screens. **Coordinates**, beside **Fullscreen** in the menu's View section, closes the menu and opens the camera position card there instead, as wide as the other panels (the full width in portrait, the right-hand column on landscape screens); its × closes it. The view shifts into the space next to the open panel, and you can still drag or pinch on the exposed scene.
 
-**Fullscreen mode** hides the interface. Use **Controls → View → Fullscreen** on a phone, or the corner-arrows button at the top of the desktop menu or `F`. Use **Exit fullscreen**, `Esc` or `F` to return.
+**Fullscreen mode** hides the interface. Use **Controls → View → Fullscreen** on a phone, or the corner-arrows button at the top of the desktop menu or `F`. Use **Exit fullscreen** (top left on desktop, where it appears when the pointer moves; top right on phones), `Esc` or `F` to return. On desktop, the card of the selected object (or of the selected star, nebula, galaxy or constellation) stays in its place at the top right, with a **✕** that closes it; selecting another object brings it back, and leaving fullscreen mode shows it again. On phones, fullscreen mode hides the cards too.
 
 ## Start-up
 

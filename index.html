@@ -254,7 +254,12 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 .hbtns{display:flex;align-items:center;gap:6px;flex:none}
 .hbtns .ib{color:var(--icon-blue)}
 #pmin svg{transition:transform .2s}#panel.min #pmin svg{transform:rotate(180deg)}
-body.fs #panel,body.fs #focus,body.fs #sky,body.fs #timebar,body.fs #campos{display:none!important}
+/* fullscreen hides the interface; on desktop the object card (or the sky card) stays in its place at the top right, Exit fullscreen moves to the top left,
+   and its ✕ (#fClose, or #sClose on the sky card) hides it until another object is selected */
+body.fs #panel,body.fs #timebar,body.fs #campos,body.fs.mobile-ui #focus,body.fs.mobile-ui #sky,body.fs.fsNoCard #focus,body.fs.fsNoCard #sky{display:none!important}
+body.fs:not(.mobile-ui) #fsExit{left:12px;right:auto}
+#fClose{display:none;margin-left:auto;width:36px;height:36px;min-width:36px;min-height:36px;padding:0}
+body.fs:not(.mobile-ui) #fClose{display:grid;place-items:center}
 #fsExit{position:fixed;top:12px;right:12px;display:none;background:rgba(8,12,21,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .3s;z-index:5}
 #fsExit small{color:var(--mute);margin-left:6px}
 body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
@@ -462,7 +467,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 
 <button id="fsExit" class="btn" aria-label="Exit fullscreen mode (Esc or F)">Exit fullscreen <small>Esc</small></button>
 <section id="focus" class="card" aria-live="polite">
-  <div class="nm"><i id="fDot"></i><h3 id="fName">Sun</h3><button class="btn ib mDismiss mobile-only" type="button" aria-label="Close object details">×</button></div>
+  <div class="nm"><i id="fDot"></i><h3 id="fName">Sun</h3><button class="btn x" id="fClose" type="button" aria-label="Close the object card" title="Close (the card returns when you select an object)">✕</button><button class="btn ib mDismiss mobile-only" type="button" aria-label="Close object details">×</button></div>
  <div class="kind" id="fKind">Star</div>
  <p class="surf" id="fSurf"></p>
  <p class="estc" id="fEst" hidden></p>
@@ -1849,10 +1854,10 @@ function syncCam(){const f=byId[S.focus],ab=hasBary(f),co=canOrbit(f),row=$('cam
   ['geo','Geo','The camera orbits over the equator, '+f.name+' below it, above the same spot, turning with it: '+f.name+' looks still. Drag to look around']);
  const key=f.id+opts.length;if(key!==_camKey){_camKey=key;sel.innerHTML=opts.map(([v,t,d])=>`<button type="button" data-v="${v}" title="${d}" aria-label="${d}" aria-pressed="false">${t}</button>`).join('')}
  const v=cam.orbit?cam.orbit.mode:ab&&!AIM.has(f.id)?'bary':'body';sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
-function setFocus(id,fly){if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(!baseVis(o))reveal(o);
+function setFocus(id,fly){document.body.classList.remove('fsNoCard');if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(!baseVis(o))reveal(o);
  if(id!==S.focus||fT<1){const a0=aimId();S.focus=id;if(aimId()!==a0||fT<1){fFrom=a0;fT=matchMedia('(prefers-reduced-motion: reduce)').matches?1:0}}   // in focus mode the camera stays on the body held still
  if(fly){cam.distT=pairOn()?pairDist():flyDist(o);clampD()}renderUI()}
-function setCenter(id){if(id!==S.center)track('hold_still',{body:id});if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(o.grp!=='core'&&!(o.cat==='moon'?MG.has(o.grp):S.cat[o.grp]))reveal(o);S.center=id;if(S.focus!==id){fFrom=S.focus=id;fT=1}if(mobileView.matches)setMobilePanel('');syncTrails(true);renderUI();save()}
+function setCenter(id){document.body.classList.remove('fsNoCard');if(id!==S.center)track('hold_still',{body:id});if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(o.grp!=='core'&&!(o.cat==='moon'?MG.has(o.grp):S.cat[o.grp]))reveal(o);S.center=id;if(S.focus!==id){fFrom=S.focus=id;fT=1}if(mobileView.matches)setMobilePanel('');syncTrails(true);renderUI();save()}
 function reveal(o){if(o.cat==='moon'){MG.add(o.grp);if(!parOn(o.par))S.cat[o.par.grp]=true}else if(o.grp!=='core')S.cat[o.grp]=true;applyVis();buildMoonUI()}
 
 /* ---------- labels (pooled) ---------- */
@@ -2456,13 +2461,13 @@ $('pmin').onclick=()=>{setMin(!S.pmin);save()};setMin(!!S.pmin);
 // keep the menu title on one line at its full size when it fits; shrink it only as much as needed when it does not
 function fitTitle(){const h=$('panel').querySelector('h1');h.style.fontSize='';if(mobileView.matches)return;let f=22;while(h.scrollWidth>h.clientWidth+1&&f>15){f-=.5;h.style.fontSize=f+'px'}}
 fitTitle();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTitle);addEventListener('resize',fitTitle);
-// fullscreen mode: hides menus, cards and the time bar; also asks the browser for full screen when allowed
+// fullscreen mode: hides the menu, the time bar and (on phones) the cards; also asks the browser for full screen when allowed
 let peekT=0;
-function setFS(on){if(mobileView.matches)setMobilePanel('');document.body.classList.toggle('fs',on);
+function setFS(on){if(mobileView.matches)setMobilePanel('');document.body.classList.toggle('fs',on);document.body.classList.remove('fsNoCard');
  if(on){if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});peek()}
  else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}
 function peek(){if(!document.body.classList.contains('fs'))return;document.body.classList.add('peek');clearTimeout(peekT);peekT=setTimeout(()=>document.body.classList.remove('peek'),2500)}
-$('fsBtn').onclick=$('mFullscreen').onclick=()=>setFS(true);$('fsExit').onclick=()=>setFS(false);
+$('fsBtn').onclick=$('mFullscreen').onclick=()=>setFS(true);$('fClose').onclick=()=>document.body.classList.add('fsNoCard');$('fsExit').onclick=()=>setFS(false);
 addEventListener('pointermove',peek);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFS(false)});
 $('pairOnly').onchange=e=>setPair(e.target.checked);
@@ -2620,9 +2625,9 @@ function skyCard(o){const a=(h,t)=>`<a href="${h}" target="_blank" rel="noopener
  if(o.k==='exo')L+=a('https://exoplanetarchive.ipac.caltech.edu/overview/'+encodeURIComponent(o.host),'NASA Exoplanet Archive');
  L+=a('https://simbad.harvard.edu/simbad/sim-id?Ident='+encodeURIComponent(o.k==='star'?'HR '+o.hr:o.k==='exo'?o.host:o.simbad),'SIMBAD');
  h+=`<dd class="lk">${L}</dd>`;$('sDl').innerHTML=h}
-function selectSky(id){const o=skyById[id];if(!o)return;pushSel('sky',id);S.sky=id;skyCard(o);$('focus').style.display='none';$('sky').style.display='block';if(mobileView.matches)syncMobileObject();applyCon()}
+function selectSky(id){const o=skyById[id];document.body.classList.remove('fsNoCard');if(!o)return;pushSel('sky',id);S.sky=id;skyCard(o);$('focus').style.display='none';$('sky').style.display='block';if(mobileView.matches)syncMobileObject();applyCon()}
 function clearSky(){if(!S.sky)return;S.sky=null;$('sky').style.display='none';$('focus').style.display='';if(mobileView.matches)syncMobileObject();applyCon()}
-$('sClose').onclick=clearSky;
+$('sClose').onclick=()=>{clearSky();if(document.body.classList.contains('fs')&&!mobileView.matches)document.body.classList.add('fsNoCard')};   // in desktop fullscreen, ✕ closes the card
 let turn=null;
 function turnTo(o){const d=o.dir,ph=Math.min(Math.PI-.02,Math.max(.02,Math.acos(-d.y))),th=Math.atan2(-d.x,-d.z);let dt=th-cam.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));
  turn=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{t0:cam.theta,p0:cam.phi,dt,dp:ph-cam.phi,t:0};if(!turn){cam.theta+=dt;cam.phi=ph}}
