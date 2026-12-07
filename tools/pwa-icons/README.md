@@ -1,6 +1,6 @@
 # Installed-app icons
 
-`build.js` renders the PNG icons of the installed app (PWA) from `icons/icon.svg`. The web manifest, `manifest.webmanifest`, lists them, and Windows uses them for the Start menu, the taskbar, the window title bar and the install dialog.
+`build.js` renders the PNG icons of the installed app (PWA) from `icons/icon.svg`. The web manifest, `manifest.webmanifest`, lists them, and the browser uses them for the installed app on each system: the Start menu and taskbar on Windows, the Dock on macOS, the app launcher on Linux, the home screen on Android, the window title bar and the install dialog. iPhones and iPads use `icons/apple-touch-icon.png` instead.
 
 ## Setup
 

@@ -314,14 +314,23 @@ The app remembers its settings on the device (in the browser's local storage): t
 
 ## The installed app
 
-Sol In Motion can be installed from the browser as an app (a progressive web app, or PWA), on Windows and on other systems whose browser offers it.
+Sol In Motion can be installed from the browser as an app (a progressive web app, or PWA) on Windows, macOS, Linux, Android, iPhone and iPad.
 
 ### Installing
 
-- **Where:** in Edge or Chrome, use **Install app** on the [About](#layout) screen, or the install icon at the right of the address bar. **Install app** appears only while the browser offers installation, so it is hidden in browsers that cannot install web apps and once the app is installed.
-- **What you get:** the app opens in its own window, without the browser's address bar and tabs, with a Start menu entry and a taskbar icon (on Windows), and it works offline ([Offline use](#offline-use)). Opening it again while it is open brings the open window to the front.
+| System | Browser | How | Where the app appears |
+|---|---|---|---|
+| Windows | Edge, Chrome | **Install app** on the [About](#layout) screen, or the install icon at the right of the address bar | Start menu and taskbar |
+| macOS | Chrome, Edge | **Install app** on the About screen, or the install icon in the address bar | Dock, Launchpad and Spotlight |
+| macOS 14 (Sonoma) or later | Safari | *File → Add to Dock* | Dock, Launchpad and Spotlight |
+| Linux | Chrome, Chromium, Edge | **Install app** on the About screen, or the install icon in the address bar | The desktop's app launcher (GNOME, KDE and others) |
+| Android | Chrome | **Install app** on the About screen, or *⋮ → Install app* | Home screen and app drawer |
+| iPhone, iPad | Safari | *Share → Add to Home Screen* | Home screen |
+
+- **The Install app button** appears only in browsers that offer installation to the page (Chrome, Edge and other Chromium-based browsers), and is hidden once the app is installed. Safari installs from its own menus, as in the table, and does not show the button. Firefox's desktop versions do not install web apps.
+- **What you get:** the app opens in its own window, without the browser's address bar and tabs, and it works offline ([Offline use](#offline-use)). Opening it again while it is open brings the open window to the front.
 - **Updates:** the installed app is the published site, so it updates itself: a change published to the site appears the next time the app starts with a connection.
-- **Uninstalling:** in the app window's **…** menu, or as any other app (on Windows, *Settings → Apps*). The browser can also clear the app's saved data then; otherwise the offline copy stays until the site's data are cleared.
+- **Uninstalling:** in the app window's **…** or **⋮** menu (Chrome and Edge), or as any other app: on Windows, *Settings → Apps*; on macOS, drag it to the Bin from the *Applications* folder in your home folder; on Linux, from the app launcher; on phones, as any other app. The browser can also clear the app's saved data then; otherwise the offline copy stays until the site's data are cleared.
 - **Icons:** `icons/`, listed in `manifest.webmanifest` and rebuilt by [`tools/pwa-icons/`](../tools/pwa-icons/README.md).
 
 ### Offline use
@@ -332,6 +341,7 @@ The first time the published app opens in a browser that supports it, installed 
 - **Saved when first shown:** the large surface maps (`textures/*_hi.*`), the 8K sky map and the 8K constellation figures, which load on capable screens ([How surface maps load](#how-surface-maps-load), [Sky map loading](#sky-map-loading)). They work offline once they have been seen.
 - **Not saved:** the NASA pictures of sky objects in the Catalogue Menu, and the Jost font unless it was saved on an earlier visit (the app then uses the system font). Links to JPL, NASA and other sites need a connection.
 - **Fresh when online:** the page, scripts and styles are always fetched from the site first, and the saved copy is used only when that fails, so the app never runs an older version while a connection is available. Images are shown from the saved copy and refreshed in the background.
+- **In every modern browser:** offline use does not depend on installing, and works in Firefox and Safari too.
 - **Not on a local server:** a copy served from `localhost` (see [Running locally](https://github.com/kauemelo01/Solar-System-Explorer#running-locally)) does not register the service worker, so an edited file shows on the next reload.
 
 ## How the app loads and draws data
