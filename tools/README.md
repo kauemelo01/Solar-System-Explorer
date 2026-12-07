@@ -1,6 +1,6 @@
 # Sol In Motion tools
 
-These scripts rebuild the catalogue, orbit data and textures, and check the orbit model. The app loads the committed outputs directly. Each tool's guide lists its dependencies and how to run it.
+These scripts rebuild the catalogue, orbit data, textures and app icons, and check the orbit model. The app loads the committed outputs directly. Each tool's guide lists its dependencies and how to run it.
 
 | Tool | When to use it |
 |---|---|
@@ -12,3 +12,4 @@ These scripts rebuild the catalogue, orbit data and textures, and check the orbi
 | [Planet checks](planet-checks/README.md) | Compare the planetary orbit model with JPL Horizons and check transitions between the two sets of orbital elements. |
 | [Orbit outlines](orbit-outlines/README.md) | Check which bodies qualify for an orbit outline after their modelled orbits change. |
 | [Textures](textures/README.md) | Rebuild the surface maps and Saturn ring textures from their original sources. |
+| [Installed-app icons](pwa-icons/README.md) | Rebuild the PNG icons in `icons/` used by the installed app (PWA) after changing `icons/icon.svg`. |
