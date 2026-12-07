@@ -23,9 +23,9 @@
 <meta name="twitter:image" content="https://kauemelo01.github.io/Solar-System-Explorer/social-card.png">
 <meta name="twitter:image:alt" content="Sol In Motion icon: a planet with its own moon orbiting the Sun, on a starry background">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Sol In Motion", "url": "https://kauemelo01.github.io/Solar-System-Explorer/", "description": "An interactive 3D orrery of the solar system in which any body can be held still as the centre of the reference frame, showing that the Sun-centred view is one model among many. Positions come from Standish and Williams's Keplerian elements for the planets (JPL SSD) and orbits fitted to JPL Horizons ephemerides; the sky shows real stars, the Milky Way, famous deep-sky objects and the 88 IAU constellations. Bodies mapped by spacecraft are drawn with real surface maps, and seven ring systems are shown at their true radii. A full-screen Catalogue Menu lists every object with a picture and a short description, and flies to any of them.", "softwareVersion": "Release 5", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires JavaScript and WebGL", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "image": "https://kauemelo01.github.io/Solar-System-Explorer/social-card.png", "license": "https://www.gnu.org/licenses/gpl-3.0.html", "author": {"@type": "Person", "name": "kauemelo01", "url": "https://github.com/kauemelo01"}, "codeRepository": "https://github.com/kauemelo01/Solar-System-Explorer", "educationalUse": "Exploring reference frames and the motion of planets, moons, asteroids and comets", "keywords": "solar system, orrery, 3D, planets, moons, reference frame, heliocentric, geocentric, retrograde motion, NASA, JPL, astronomy education, constellations, zodiac, dwarf planets, ring systems, planetary surface maps, object catalogue"}</script>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#03050a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -314,7 +314,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 </head>
 <body>
 <div id="splash"><div class="box">
- <img src="icon.svg" alt="" width="72" height="72">
+ <img src="icons/icon.svg" alt="" width="72" height="72">
  <h1>Sol In Motion</h1>
  <div class="spin" aria-hidden="true"></div>
  <p class="status" id="splashStatus" role="status" aria-live="polite">Loading…</p>
@@ -359,7 +359,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  </symbol>
 </svg>
 <div id="mobileTop" class="mobile-only">
- <button id="mAbout" class="btn ib" type="button" aria-label="About Sol In Motion" aria-haspopup="dialog" aria-controls="about" title="About"><img src="icon.svg" alt="" width="24" height="24"></button>
+ <button id="mAbout" class="btn ib" type="button" aria-label="About Sol In Motion" aria-haspopup="dialog" aria-controls="about" title="About"><img src="icons/icon.svg" alt="" width="24" height="24"></button>
  <div id="mobileSearch"><div id="mobileResults" role="group" aria-label="Search results" hidden></div></div>
  <button id="mCatalogue" class="btn ib" type="button" aria-label="Open the catalogue" aria-haspopup="dialog" title="Catalogue"><svg aria-hidden="true"><use href="#catalogue-book"/></svg></button>
 </div>
@@ -373,7 +373,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 
 <aside id="panel" class="card" aria-label="Controls">
  <header>
-  <button id="aboutOpen" class="btn ib" type="button" aria-label="About Sol In Motion" aria-haspopup="dialog" aria-controls="about" title="About"><img src="icon.svg" alt="" width="24" height="24"></button>
+  <button id="aboutOpen" class="btn ib" type="button" aria-label="About Sol In Motion" aria-haspopup="dialog" aria-controls="about" title="About"><img src="icons/icon.svg" alt="" width="24" height="24"></button>
   <h1>Sol In Motion</h1>
   <div class="hbtns">
    <button id="catMenuBtn" class="btn ib" type="button" title="Catalogue (C)" aria-label="Open the catalogue" aria-haspopup="dialog" aria-controls="cat"><svg aria-hidden="true"><use href="#catalogue-book"/></svg></button>
@@ -476,7 +476,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 <dialog id="about" aria-labelledby="aboutTitle">
  <form id="aboutClose" method="dialog"><button class="btn ib" autofocus title="Close (Esc)" aria-label="Close About">✕</button></form>
  <div id="aboutContent">
-  <img src="icon.svg" alt="" width="96" height="96">
+  <img src="icons/icon.svg" alt="" width="96" height="96">
   <h2 id="aboutTitle">Sol In Motion</h2>
   <p id="aboutUpdated" hidden>Last updated <time></time></p>
   <p>An interactive 3D orrery where any body in the solar system can be the centre. Pick an object to hold still and the orbit trails redraw around it. From Earth, you can watch Mars trace retrograde loops. From Jupiter, you can watch the Sun trace a circle about every 12 years.</p>

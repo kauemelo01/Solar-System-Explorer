@@ -120,7 +120,7 @@ Opening `index.html` directly from disk works, but browsers block the sky map an
 
 | Path | What it is | Group |
 |---|---|---|
-| `icon.svg`, `favicon-32.png`, `apple-touch-icon.png` | App icon (browser tab and home-screen versions): an orbit, the Sun, and a planet with its own moon | App and visual assets |
+| `icons/` | App icon (browser tab, home-screen and installed-app versions, rendered from `icons/icon.svg` by `tools/pwa-icons/build.js`): an orbit, the Sun, and a planet with its own moon | App and visual assets |
 | `index.html` | The whole app: page, styles and code | App and visual assets |
 | `mobile.css` | The mobile interface layout and styles for portrait and landscape | App and visual assets |
 | `sky/` | Sky data: star catalogue, NASA star maps, deep-sky objects, constellation boundaries and figures | App and visual assets |
