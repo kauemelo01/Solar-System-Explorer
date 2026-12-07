@@ -150,7 +150,7 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 
 ## Releases
 
-- **Release 5** (current, tag `v5`):
+- **Release 5** (tag `v5`). To view it: `git switch --detach v5`.
   - **A camera position card you can type into**: distance, ecliptic latitude, galactic longitude, and the view's roll; select a value, type, then `Enter`, or step it with `↑` `↓` ([the camera position card](docs/interface.md#the-camera-position-card)).
   - **Tilt and keys**: `Shift` + drag tilts the view and `Esc` straightens it; dragging, `↑` `↓` and `W` `S` go over the poles; `W` `A` `S` `D` move the camera 1° in latitude and longitude, `Q` `E` roll it ([Controls](docs/interface.md#controls)).
   - **Camera buttons and orbit modes**: the object card's **Bary** and body buttons replace the *Aim at …* switch, and **Fixed** and **Geo** put the camera in an equatorial orbit of the object, still against the stars or turning with it ([Camera buttons and orbit modes](docs/interface.md#camera-buttons-and-orbit-modes)).
