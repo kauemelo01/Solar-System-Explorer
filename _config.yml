@@ -27,7 +27,12 @@ defaults:
       path: "docs/interface.md"
     values:
       title: "The interface"
-      description: "How to use Sol In Motion, and how it draws its data: the layout, every control and keyboard shortcut, the menu, the Catalogue Menu with a picture of every object, the About screen, the time bar, the cards and their notes, the editable camera position card, the camera's orbit modes, the focused view, View/Edit YAML, the address flags (perf, fullres, yaml, reset), trails and orbit outlines, saved settings, how sky and surface maps are loaded, the visual aids that are not to scale, drawing only when something changes, lowering the resolution on slow frames, and the performance readout."
+      description: "How to use Sol In Motion, and how it draws its data: the layout, every control and keyboard shortcut, the menu, the Catalogue Menu with a picture of every object, the About screen, the time bar, the cards and their notes, the editable camera position card, the camera's orbit modes, the focused view, View/Edit YAML, the address flags (perf, fullres, yaml, reset), trails and orbit outlines, saved settings, installing the app on each system and using it offline, how sky and surface maps are loaded, the visual aids that are not to scale, drawing only when something changes, lowering the resolution on slow frames, and the performance readout."
+  - scope:
+      path: "docs/privacy.md"
+    values:
+      title: "Privacy"
+      description: "What the published Sol In Motion app records with Google Analytics 4 (visits and six app events), what stays on your device, and how to turn it off."
   - scope:
       path: "docs/presets/README.md"
     values:
@@ -97,7 +102,7 @@ defaults:
       path: "tools/README.md"
     values:
       title: "Sol In Motion tools"
-      description: "Guides to rebuilding the Sol In Motion catalogue, orbit data and textures, comparing orbits with JPL Horizons, checking which bodies qualify for orbit outlines, measuring how much work busy scenes take to draw, and checking the orbit code over the whole date range."
+      description: "Guides to rebuilding the Sol In Motion catalogue, orbit data, textures and app icons, comparing orbits with JPL Horizons, checking which bodies qualify for orbit outlines, measuring how much work busy scenes take to draw, and checking the orbit code over the whole date range."
   - scope:
       path: "tools/moon-orbit-fits/README.md"
     values:
@@ -123,6 +128,11 @@ defaults:
     values:
       title: "Textures"
       description: "How Sol In Motion rebuilds its surface maps from their original sources: downloads, recompression, partial maps made transparent, and scaling."
+  - scope:
+      path: "tools/pwa-icons/README.md"
+    values:
+      title: "Installed-app icons"
+      description: "How Sol In Motion renders the PNG icons of its installed app (PWA) from icons/icon.svg, including the maskable versions, and how to rebuild them."
   - scope:
       path: "tools/fps-bench/README.md"
     values:
