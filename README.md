@@ -150,6 +150,12 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 
 ## Releases
 
+- **Release 5.1** (current, tag `v5.1`):
+  - **Install it as an app** on Windows, macOS, Linux, Android, iPhone and iPad: *About → Install app* in Chrome or Edge, *File → Add to Dock* in Safari on a Mac, or *Share → Add to Home Screen* on an iPhone or iPad. It opens in its own window with its own icon ([The installed app](docs/interface.md#the-installed-app)).
+  - **Works offline**: on the first visit the browser saves the app, its data, the 4K sky map and the 2K surface maps (about 18 MB), and the large maps once they have been shown ([Offline use](docs/interface.md#offline-use)).
+  - **Fullscreen keeps the object card on desktop**, in its place at the top right, with a **✕** that closes it until another object is selected; **Exit fullscreen** moves to the top left ([Layout](docs/interface.md#layout)).
+  - **An eleventh preset**: 2P/Encke and 342P/SOHO lining up with the Sun, seen past the Earth, in February 2027 ([Preset examples](docs/presets/README.md#encke-and-soho-passby)).
+  - **Visit statistics**: Google Analytics 4 counts visits and six app events on the published site. Nothing typed and no settings are sent, and local copies send nothing ([Privacy](docs/privacy.md)).
 - **Release 5** (tag `v5`). To view it: `git switch --detach v5`.
   - **A camera position card you can type into**: distance, ecliptic latitude, galactic longitude, and the view's roll; select a value, type, then `Enter`, or step it with `↑` `↓` ([the camera position card](docs/interface.md#the-camera-position-card)).
   - **Tilt and keys**: `Shift` + drag tilts the view and `Esc` straightens it; dragging, `↑` `↓` and `W` `S` go over the poles; `W` `A` `S` `D` move the camera 1° in latitude and longitude, `Q` `E` roll it ([Controls](docs/interface.md#controls)).
