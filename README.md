@@ -164,15 +164,13 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 ## Releases
 
 - **Release 5** (current, branch `wip-release-5`):
-  - **A camera position card you can type into**: distance, ecliptic latitude (from the ecliptic plane through the selected object), a longitude along the ecliptic with 0° towards the galactic centre (in place of the galactic latitude), and the view's roll; select a value, type, then `Enter`, or step it with `↑` `↓` ([the camera position card](docs/interface.md#the-camera-position-card)).
+  - **A camera position card you can type into**: distance, ecliptic latitude, galactic longitude, and the view's roll; select a value, type, then `Enter`, or step it with `↑` `↓` ([the camera position card](docs/interface.md#the-camera-position-card)).
   - **Tilt and keys**: `Shift` + drag tilts the view and `Esc` straightens it; dragging, `↑` `↓` and `W` `S` go over the poles; `W` `A` `S` `D` move the camera 1° in latitude and longitude, `Q` `E` roll it ([Controls](docs/interface.md#controls)).
   - **Camera buttons and orbit modes**: the object card's **Bary** and body buttons replace the *Aim at …* switch, and **Fixed** and **Geo** put the camera in an equatorial orbit of the object, still against the stars or turning with it ([Camera buttons and orbit modes](docs/interface.md#camera-buttons-and-orbit-modes)).
   - **Focused view** (menu → Show): only the selected object and the body held still ([the menu](docs/interface.md#the-menu)).
-  - **View/Edit YAML** (menu → View): the whole screen written out as YAML, which can be edited or pasted and applied; `moon_groups: all moons`, `major moons` or `no moons`, and `objects` and `belts` set to `all` or `none`, work as the menu's **Show** buttons ([View/Edit YAML](docs/interface.md#viewedit-yaml)).
+  - **View/Edit YAML** (menu → View): the whole screen written out as YAML, which can be edited or pasted and applied ([View/Edit YAML](docs/interface.md#viewedit-yaml)).
   - **Ten preset views** to paste into it, from the whole solar system to the Apophis flyby, Halley in 1986 and the Oort cloud ([Preset examples](docs/presets/README.md)).
   - **Address flags**: `perf`, `fullres` and `yaml` also work after `#`, in the app already open, and the new `reset` puts the app back as on first opening ([Address flags](docs/interface.md#address-flags)).
-  - **Phone layout** up to 760 px wide; on phones, **Coordinates** in the menu opens the camera position card, and the object card lines up with the object button ([Layout](docs/interface.md#layout)).
-  - **Wider cards**: the object and camera position cards are 344 px wide (284 px before), so the camera position card needs a desktop window at least 840 px wide (780 px before); the object card's links are centred, and its **JPL** link reads **JPL Horizons** ([The object card](docs/interface.md#the-object-card)).
 - **Release 4.3** (tag `v4.3`, branch `release-4.3`). To view it: `git switch release-4.3`:
   - **Pluto's small moons orbit the Pluto–Charon barycentre**: Styx, Nix, Kerberos and Hydra no longer share Pluto's wobble, and their positions are closer to JPL Horizons ([Binary system barycentres](docs/sources.md#binary-system-barycentres)).
   - **Haumea moves around its barycentre** with Hiʻiaka and Namaka, by about 150 km, using the masses of Proudfoot et al. (2024) ([Binary system barycentres](docs/sources.md#binary-system-barycentres)).
