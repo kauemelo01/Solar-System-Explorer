@@ -49,7 +49,7 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 
 | Key | Action |
 |---|---|
-| `/` | Put the cursor in **Find** (it stays visible when the menu is collapsed; fullscreen mode hides it, so `/` does nothing there) |
+| `/` | Put the cursor in **Find** (it stays visible when the menu is collapsed; fullscreen mode hides it) |
 | `C` | Open the Catalogue Menu |
 | `Enter` | Hold the selected object still (make it the centre) |
 | `Space` | Pause / play |
