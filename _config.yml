@@ -37,7 +37,7 @@ defaults:
       path: "docs/presets/README.md"
     values:
       title: "Preset examples"
-      description: "Ten ready-made Sol In Motion views to paste into View/Edit YAML: the whole solar system, Pluto and its moons, the 2029 Apophis flyby from the Earth and from Apophis, Haumea with its moons, Mars's loop seen from the Earth, Jupiter's Galilean moons, Saturn's moons, Halley's comet in 1986 and the Oort cloud."
+      description: "Eleven ready-made Sol In Motion views to paste into View/Edit YAML: the whole solar system, Pluto and its moons, the 2029 Apophis flyby from the Earth and from Apophis, Haumea with its moons, Mars's loop seen from the Earth, Jupiter's Galilean moons, Saturn's moons, Halley's comet in 1986, 2P/Encke and 342P/SOHO lining up with the Sun in 2027 and the Oort cloud."
   - scope:
       path: "docs/catalogue/sun-planets.md"
     values:

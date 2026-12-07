@@ -2,7 +2,7 @@
 
 # Preset examples
 
-Ten ready-made views for [View/Edit YAML](../interface.md#viewedit-yaml), one file each. To use one, open its file below and copy all of its text, open **View/Edit YAML** in the app (menu → View), select all the text there and paste the preset over it, then select **Apply**.
+Eleven ready-made views for [View/Edit YAML](../interface.md#viewedit-yaml), one file each. To use one, open its file below and copy all of its text, open **View/Edit YAML** in the app (menu → View), select all the text there and paste the preset over it, then select **Apply**.
 
 The YAML is absolute: anything a preset leaves out is off (or 0°), or, for a value that has no off, takes its value on first opening (the date now, the speed 1 month / s, `direction` forward, and so on). Each preset sets the whole screen as shown, whatever was on before.
 
@@ -41,6 +41,10 @@ The YAML is absolute: anything a preset leaves out is off (or 0°), or, for a va
 ## Halley's comet in 1986
 
 [`halley-1986.yml`](halley-1986.yml): follow 1P/Halley on its last return to the inner solar system. The Sun is held still and the comet is selected, with the camera following it from 0.5 AU, 30° above the ecliptic (longitude 0°). From 1 November 1985 at 1 week / s, Halley swings round the Sun and passes perihelion (9 February 1986) about 14 seconds after **Apply**. The comets are shown, with the planets' and comets' orbit outlines, 1-year trails for both and the distance rings; the other small bodies, the moon groups, the belts and the other trails are off.
+
+## Encke and SOHO passby
+
+[`encke-and-soho-passby.yml`](encke-and-soho-passby.yml): two comets on their way round the Sun line up with it, seen from the Earth, within days of each other in February 2027. The Sun is held still and the Earth selected, and the camera is aimed at the Earth–Moon barycentre (**Bary**), 74,432 km from the Earth and 11.9° below the ecliptic (longitude +80.1°), so you look past the Earth towards the Sun. From 17 January 2027 at 20:22 UTC, at 1 day / s, 2P/Encke's tail sweeps behind the Earth in the first ten seconds, and the Sun then comes into view beside it with both comets closing in. 342P/SOHO, a sungrazer, reaches perihelion on 5 February, about 19 seconds after **Apply**, just 0.05 AU (7.7 million km) from the Sun, and passes within about a degree of it as seen from the Earth. Encke passes about 2° from the Sun on 6 February and reaches perihelion, 0.34 AU out, on 10 February. Neither comes near the Earth itself: Encke's closest is about 0.62 AU (3 February), 342P/SOHO's about 0.93 AU. Meanwhile the Moon goes round the Earth once in about 27 seconds. Everything is switched on, including every orbit outline, and the menu is collapsed. The distance rings are off, and the file has no `trails` section, so every trail is off.
 
 ## The Oort cloud
 
