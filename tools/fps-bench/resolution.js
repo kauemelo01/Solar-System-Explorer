@@ -9,7 +9,7 @@ if (i < 0 || j < 0) throw new Error('resolution code not found in index.html');
 // what the code needs from the app: a renderer, the dot materials, the stars' size factor, start-up done, the address
 const PR = 2, STAR_PXS = { value: 1 }, ratios = []; let SPLASH_OFF = true;
 const renderer = { setPixelRatio: p => ratios.push(p) }, mat = () => ({ size: 3 }), MK = [{ pts: { material: mat() } }], skyMk = { material: mat() }, FIELDS = { belt: { pts: { material: mat() } } };
-const location = { search: '' };
+const routeHas = () => false;   // the address has no flags, so fullres is off
 eval(s.slice(i, j).replace(/(^|\n)const /g, '$1var ').replace(/(^|\n)let /g, '$1var ') + ';globalThis.R={adaptRes,get step(){return resI},PT_MATS,RES}');
 let now = 0, failed = 0;
 const run = (ms, frame) => { const end = now + ms; while (now < end) { now += frame(now); R.adaptRes(now); } };

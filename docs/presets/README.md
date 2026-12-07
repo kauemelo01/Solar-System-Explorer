@@ -6,7 +6,7 @@ Ten ready-made views for [View/Edit YAML](../interface.md#viewedit-yaml), one fi
 
 The YAML is absolute: anything a preset leaves out is off (or 0°), or, for a value that has no off, takes its value on first opening (the date now, the speed 1 month / s, `direction` forward, and so on). Each preset sets the whole screen as shown, whatever was on before.
 
-Every preset below has the labels on, the sky shown (Milky Way, deep-sky objects, stars and exoplanet hosts) with the constellations off, realistic textures and the sky map size Auto, and time running forward; the notes don't repeat these. The notes below say what else each one sets, and what it leaves out.
+Every preset below has the labels on, the sky shown (Milky Way, deep-sky objects, stars and exoplanet hosts) with the constellations off, realistic textures and the sky map size Auto, and time running forward, except [The Oort cloud](#the-oort-cloud), which opens paused; the notes don't repeat these. The notes below say what else each one sets, and what it leaves out.
 
 | Preset | Held still | Selected | Date (UTC) | Speed |
 |---|---|---|---|---|
