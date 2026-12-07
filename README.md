@@ -119,33 +119,16 @@ Opening `index.html` directly from disk works, but browsers block the sky map an
 
 ## Project files
 
-| Path | What it is | Group |
-|---|---|---|
-| `icons/` | App icon (browser tab, home-screen and installed-app versions, rendered from `icons/icon.svg` by `tools/pwa-icons/build.js`): an orbit, the Sun, and a planet with its own moon | App and visual assets |
-| `index.html` | The whole app: page, styles and code | App and visual assets |
-| `manifest.webmanifest` | Web app manifest: the installed app's name, colours, window and icons ([The installed app](docs/interface.md#the-installed-app)) | App and visual assets |
-| `sw.js` | Service worker: saves the app in the browser so it starts and runs offline ([Offline use](docs/interface.md#offline-use)) | App and visual assets |
-| `mobile.css` | The mobile interface layout and styles for portrait and landscape | App and visual assets |
-| `sky/` | Sky data: star catalogue, NASA star maps, deep-sky objects, constellation boundaries and figures | App and visual assets |
-| `textures/` | Surface maps for the Sun, planets, Saturn's rings, Ceres, Vesta and the major moons ([sources](docs/sources.md#surface-maps)) | App and visual assets |
-| [`tools/`](tools/README.md) | Guide to the scripts for rebuilding app data and textures and checking the orbit model | Maintenance tools |
-| `tools/catalogue-menu/` | Rebuilds `data/catalogue.js` from the catalogue pages in `docs/catalogue/` ([how to run](tools/catalogue-menu/README.md)) | Maintenance tools |
-| `tools/fps-bench/` | Measures how much work busy scenes take to draw, checks that a change leaves the picture unchanged (needs Node.js and Playwright) and checks the resolution steps (Node.js only) ([how to run](tools/fps-bench/README.md)) | Maintenance tools |
-| `tools/model-checks/` | Checks the app's orbit code over 1000–3000 AD for values that are not numbers, trail samples out of place, and orbits that jump at the edge of their fitted span or stop looking believable beyond it (needs Node.js) ([how to run](tools/model-checks/README.md)) | Maintenance tools |
-| `tools/moon-orbit-fits/` | Rebuilds `data/moon-orbits.js` from JPL Horizons and checks it ([how to run](tools/moon-orbit-fits/README.md)) | Maintenance tools |
-| `tools/orbit-outlines/` | Chooses the bodies that get an orbit outline, by how long their orbit stays the same ([how to run](tools/orbit-outlines/README.md)) | Maintenance tools |
-| `tools/planet-checks/` | Measures the planets against JPL Horizons ([how to run](tools/planet-checks/README.md)) | Maintenance tools |
-| `tools/small-body-orbit-fits/` | Rebuilds `data/sb-orbits.js` from JPL Horizons and checks it ([how to run](tools/small-body-orbit-fits/README.md)) | Maintenance tools |
-| `tools/pwa-icons/` | Rebuilds the installed-app PNG icons in `icons/` from `icons/icon.svg` (needs Node.js and Playwright) ([how to run](tools/pwa-icons/README.md)) | Maintenance tools |
-| `tools/textures/` | Rebuilds `textures/` from the original sources (downloads them; needs Pillow) ([how to run](tools/textures/README.md)) | Maintenance tools |
-| `data/catalogue.js` | The pages, sections and objects of the in-app Catalogue Menu, in the order of `docs/catalogue/` ([how to run](tools/catalogue-menu/README.md)) | Orbit data and documentation |
-| `data/moon-orbits.js` | The planets' moon orbits fitted to JPL Horizons over 1800–2050 AD ([method](docs/sources.md#moon-orbits)) | Orbit data and documentation |
-| `data/sb-orbits.js` | The orbits of 56 dwarf planets, asteroids and comets fitted to JPL Horizons over 1800–2050 AD ([method](docs/sources.md#small-body-orbits)) | Orbit data and documentation |
-| [`docs/`](docs/README.md) | Documentation and the per-object catalogue | Orbit data and documentation |
-| `_config.yml`, `sitemap.xml` | Search-engine setup for GitHub Pages: page titles and descriptions, and the list of pages for Google Search Console | Site publishing and license |
-| `google93f522f8da0be4f0.html` | Site ownership check for Google Search Console | Site publishing and license |
-| `LICENSE` | GNU General Public License v3 | Site publishing and license |
-| `social-card.png` | Preview image shown when the link is shared (Open Graph / Twitter card) | Site publishing and license |
+| Path | What it is |
+|---|---|
+| `index.html`, `mobile.css` | The whole app (page, styles and code) and its phone layout |
+| `manifest.webmanifest`, `sw.js`, `icons/` | The installed app: manifest, offline service worker and icons ([The installed app](docs/interface.md#the-installed-app)) |
+| `data/`, `sky/`, `textures/` | What the app loads: fitted orbits, the Catalogue Menu, sky data and surface maps ([Sources](docs/sources.md)) |
+| [`docs/`](docs/README.md) | Documentation and the per-object catalogue |
+| [`tools/`](tools/README.md) | Scripts that rebuild the data, textures and icons and check the orbit model, each with its own guide |
+| `solar_system_earth-centered_legacy.htm` | The original Earth-centred version: a flat, not-to-scale sketch of the planets around the Earth, kept as it was ([open it](https://kauemelo01.github.io/Solar-System-Explorer/solar_system_earth-centered_legacy.htm)) |
+| `_config.yml`, `sitemap.xml`, `google93f522f8da0be4f0.html`, `social-card.png` | GitHub Pages and search-engine setup, and the link preview image |
+| `LICENSE` | GNU General Public License v3 |
 
 ## Accuracy and limits
 
