@@ -27,6 +27,15 @@
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<!-- Google Analytics 4: visits and a few app events (see track() calls). Only on the published site, so local copies and benchmarks send nothing.
+     display_mode tells installed-app launches (standalone) from browser visits. -->
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+const GA_ID='G-DQGDPX961T',GA_ON=location.hostname==='kauemelo01.github.io';
+function track(name,params){if(GA_ON)gtag('event',name,params)}
+if(GA_ON){const s=document.createElement('script');s.async=true;s.dataset.optional='';s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);
+ gtag('js',new Date());gtag('config',GA_ID,{display_mode:matchMedia('(display-mode: standalone)').matches?'standalone':'browser'})}
+</script>
 <meta name="theme-color" content="#03050a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -343,7 +352,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
   B.fail('Sol In Motion is taking too long to start.','No frame was drawn within '+Math.round(s)+' seconds'+(document.readyState!=='complete'?', and the page is still downloading':'')+'.',true)};
  timer=setTimeout(watch,20000);
  addEventListener('error',e=>{if(done||framed)return;const t=e.target;
-  if(t&&t!==window&&t.tagName){if(t.tagName==='SCRIPT')B.fail('Part of the app could not be downloaded.','Failed to load '+(t.getAttribute('src')||'a script'));return}  // images, fonts and styles are not fatal
+  if(t&&t!==window&&t.tagName){if(t.tagName==='SCRIPT'&&!('optional' in t.dataset))B.fail('Part of the app could not be downloaded.','Failed to load '+(t.getAttribute('src')||'a script'));return}  // images, fonts and styles are not fatal
   B.fail(null,(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':''))},true);
  $('splashReload').onclick=()=>location.reload();
  $('splashReset').onclick=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}location.reload()};
@@ -1842,7 +1851,7 @@ function syncCam(){const f=byId[S.focus],ab=hasBary(f),co=canOrbit(f),row=$('cam
 function setFocus(id,fly){if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(!baseVis(o))reveal(o);
  if(id!==S.focus||fT<1){const a0=aimId();S.focus=id;if(aimId()!==a0||fT<1){fFrom=a0;fT=matchMedia('(prefers-reduced-motion: reduce)').matches?1:0}}   // in focus mode the camera stays on the body held still
  if(fly){cam.distT=pairOn()?pairDist():flyDist(o);clampD()}renderUI()}
-function setCenter(id){if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(o.grp!=='core'&&!(o.cat==='moon'?MG.has(o.grp):S.cat[o.grp]))reveal(o);S.center=id;if(S.focus!==id){fFrom=S.focus=id;fT=1}if(mobileView.matches)setMobilePanel('');syncTrails(true);renderUI();save()}
+function setCenter(id){if(id!==S.center)track('hold_still',{body:id});if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(o.grp!=='core'&&!(o.cat==='moon'?MG.has(o.grp):S.cat[o.grp]))reveal(o);S.center=id;if(S.focus!==id){fFrom=S.focus=id;fT=1}if(mobileView.matches)setMobilePanel('');syncTrails(true);renderUI();save()}
 function reveal(o){if(o.cat==='moon'){MG.add(o.grp);if(!parOn(o.par))S.cat[o.par.grp]=true}else if(o.grp!=='core')S.cat[o.grp]=true;applyVis();buildMoonUI()}
 
 /* ---------- labels (pooled) ---------- */
@@ -2136,7 +2145,7 @@ function refreshCatalogueTextures(){
   cv._done=false;catQueue.set(cv,()=>catBanner(cv));}
  scheduleCatBatch();
 }
-function openCat(event){if(catOpen)return;catReturnFocus=event?.currentTarget||document.activeElement;
+function openCat(event){if(catOpen)return;track('catalogue_open');catReturnFocus=event?.currentTarget||document.activeElement;
  if(mobileView.matches)setMobilePanel('');buildCat();
  catOpen=true;catEl.classList.add('open');(!mobileView.matches&&matchMedia('(pointer:fine)').matches?$('catFind'):$('catClose')).focus({preventScroll:true})}
 function closeCat(){catOpen=false;catEl.classList.remove('open');
@@ -2144,7 +2153,7 @@ function closeCat(){catOpen=false;catEl.classList.remove('open');
  const target=opener!==document.body&&opener?.getClientRects().length?opener:$(mobileView.matches?'mCatalogue':'catMenuBtn');
  target.focus({preventScroll:true});
 }
-function catGo(id){closeCat();
+function catGo(id){closeCat();track('catalogue_select',{item:id});
  if(id.startsWith('ring:'))return setFocus(id.slice(5),true);if(byId[id])return setFocus(id,true);const k=skyById[id];if(k){selectSky(id);turnTo(k)}}
 catMain.addEventListener('click',e=>{if(mobileView.matches&&catOpen){const c=e.target.closest('.catCard');if(c)catGo(c.dataset.id)}});
 catMain.addEventListener('dblclick',e=>{if(!mobileView.matches){const c=e.target.closest('.catCard');if(c)catGo(c.dataset.id)}});
@@ -2540,7 +2549,7 @@ function openAbout(){about.showModal();loadAboutUpdated()}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 {let installPrompt=null;const box=$('installApp');
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;box.hidden=false});
- addEventListener('appinstalled',()=>{installPrompt=null;box.hidden=true});
+ addEventListener('appinstalled',()=>{installPrompt=null;box.hidden=true;track('app_installed')});
  $('installBtn').onclick=()=>{if(!installPrompt)return;const p=installPrompt;installPrompt=null;box.hidden=true;
   p.prompt()}}  // a prompt can be shown only once; if it is dismissed, the browser fires beforeinstallprompt again later
 aboutOpen.onclick=openAbout;
@@ -2933,7 +2942,7 @@ function yamlPaint(){yamlHi.innerHTML=yamlText.value.split('\n').map(yHiLine).jo
 yamlText.addEventListener('input',yamlPaint);yamlText.addEventListener('scroll',()=>{yamlHi.scrollTop=yamlText.scrollTop;yamlHi.scrollLeft=yamlText.scrollLeft});
 $('yamlWrap').onchange=e=>{$('yamlBox').classList.toggle('nowrap',!e.target.checked);yamlHi.scrollTop=yamlText.scrollTop;yamlHi.scrollLeft=yamlText.scrollLeft};   // Wrap text: on by default
 let yamlPushed=false;
-function openYaml(push){if(push&&!routeHas('yaml')){history.pushState({yaml:1},'',location.pathname+location.search+(location.hash?location.hash+'&yaml':'#yaml'));yamlPushed=true}
+function openYaml(push){track('yaml_open');if(push&&!routeHas('yaml')){history.pushState({yaml:1},'',location.pathname+location.search+(location.hash?location.hash+'&yaml':'#yaml'));yamlPushed=true}
  if(mobileView.matches)setMobilePanel('');yamlPage.hidden=false;document.body.classList.add('yaml');yamlMsg.textContent='';
  const fill=()=>{yamlText.value=yamlOut();yamlPaint();yamlText.focus({preventScroll:true});yamlText.setSelectionRange(0,0);yamlText.scrollTop=0;yamlHi.scrollTop=0};
  FIRST?fill():requestAnimationFrame(function w(){FIRST?fill():requestAnimationFrame(w)})}
@@ -2944,7 +2953,7 @@ $('yamlCopy').onclick=()=>{navigator.clipboard?.writeText(yamlText.value).then((
 $('yamlApply').onclick=()=>{let P;yamlMsg.className='err';
  try{P=yamlPlan(yamlParse(yamlText.value))}catch(e){yamlMsg.textContent=Array.isArray(e)?'Not applied: '+e.join('; ')+'.':'Not applied: '+e+'.';return}
  yamlMsg.className='';yamlMsg.textContent='Applying…';const panel=P.panel;
- yamlApply(P,err=>{if(err){yamlMsg.className='err';yamlMsg.textContent='Applied, except the camera: '+err+'.';return}
+ track('yaml_apply');yamlApply(P,err=>{if(err){yamlMsg.className='err';yamlMsg.textContent='Applied, except the camera: '+err+'.';return}
   closeYaml();if(panel&&mobileView.matches)setMobilePanel(panel)})};
 yamlPage.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeYaml()}});
 // #reset while the app runs: the opening view and settings, without reloading, and the saved settings cleared
