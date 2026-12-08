@@ -167,7 +167,8 @@ body.mobile-ui {
 .mobile-ui #pbody .grid2 .btn { white-space: normal; }
 .mobile-ui #pbody .chip { overflow-wrap: anywhere; }
 .mobile-ui #pbody .chip output { overflow: hidden; text-overflow: ellipsis; }
-.mobile-ui #pbody .g { min-height: 44px; white-space: normal; }
+.mobile-ui #pbody .g { white-space: normal; }
+.mobile-ui #pbody .g:not(.q) { min-height: 44px; }
 .mobile-ui #pbody .tlrow {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 8px;

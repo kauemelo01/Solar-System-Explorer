@@ -100,11 +100,18 @@ details.mp[data-on=true]{border-color:rgba(139,184,255,.45)}
 .g[aria-pressed=true]{background:var(--hi);border-color:var(--accent)}
 .g.q{color:var(--mute)}
 .qrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.qrow .g{min-height:40px}
 .qrow .g.q[aria-pressed=true]{color:var(--ink);background:var(--hi);border-color:var(--accent)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
 .row>span{flex:none}
 .sw{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.switchPair{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(min-content,1.25fr);gap:6px}
+.switchPair .sw{gap:6px}
+@media(orientation:landscape) and (min-width:540px) and (max-width:580px){
+ .mobile-ui .switchPair{gap:4px}
+ .mobile-ui .switchPair .sw{gap:4px}
+ .mobile-ui .switchPair .sw input{width:32px}
+ .mobile-ui .switchPair .sw input:checked::after{transform:translateX(8px)}
+}
 .sw output{margin-left:auto}
 .sw input{appearance:none;width:40px;height:24px;border-radius:12px;background:#2a3142;position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#cfd6e4;transition:transform .2s}
@@ -122,7 +129,9 @@ select,#find{font:16px Jost,sans-serif;color:var(--ink);background:#151b29;borde
 input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
 output{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.seg.seg3{grid-template-columns:1fr 1fr 1fr}#skyRes button{min-height:34px}.seg button:disabled{color:var(--mute);cursor:not-allowed;opacity:.55}
+.seg.seg3{grid-template-columns:1fr 1fr 1fr}
+:is(#conMode,#skyRes) button{min-height:34px}
+.seg button:disabled{color:var(--mute);cursor:not-allowed;opacity:.55}
 .btn{min-height:44px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font:500 14px Jost,sans-serif;cursor:pointer;padding:0 12px;white-space:nowrap}
 .btn:hover,.g:hover{background:rgba(255,255,255,.06)}
 .ib{width:44px;height:44px;display:grid;place-items:center;padding:0;flex:none}
@@ -155,7 +164,7 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 .tlrow{display:grid;grid-template-columns:10em minmax(0,1fr) 5.4em;align-items:center;gap:10px;min-height:40px}
 .tlrow>span small{display:block;color:var(--mute);font-size:12px}.tlrow[aria-disabled=true]>span{opacity:.55}
 .tlrow output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.tlrow.all{border-bottom:1px solid var(--line);margin-bottom:4px;font-weight:600}.tlrow.all output{color:var(--ink)}
-.conopts .seg{margin:4px 0}
+#conMode{min-height:36px;margin:4px 0}
 .lbl.sky.on{background:rgba(20,28,46,.9);outline:1px solid #8fb0ff}
 #sky{top:16px;right:16px;width:var(--camera-card-width);padding:16px 18px;display:none}
 #sky .nm{display:flex;align-items:center;gap:10px}
@@ -324,7 +333,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 #aboutContent nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #aboutContent nav a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none}
 </style>
-<link rel="stylesheet" href="mobile.css?v=object-card-links">
+<link rel="stylesheet" href="mobile.css?v=compact-sidebar-buttons">
 </head>
 <body>
 <div id="splash"><div class="box">
@@ -438,8 +447,10 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <label class="sw"><input type="checkbox" id="skyCon"> Constellations (IAU)</label>
    <div class="conopts" id="conOpts" aria-disabled="true">
     <div class="seg" id="conMode"><button data-v="all" aria-pressed="true">All 88</button><button data-v="zod" aria-pressed="false">Zodiac (13)</button></div>
-    <label class="sw"><input type="checkbox" id="conFig" checked> Figures</label>
-    <label class="sw"><input type="checkbox" id="conBnd"> Boundaries</label>
+    <div class="switchPair">
+     <label class="sw"><input type="checkbox" id="conFig" checked> Figures</label>
+     <label class="sw"><input type="checkbox" id="conBnd"> Boundaries</label>
+    </div>
    </div>
    <p class="note">Click a label for details. Hold Neptune still and the sky does not move: the stars are that far away.</p>
   </details>
@@ -448,8 +459,10 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <p class="note">Slide to the left to turn a trail off. <i>Everything</i> sets all of them at once.</p>
   </details>
   <details class="sec" open><summary>View</summary>
-   <label class="sw"><input type="checkbox" id="lbls" checked> Labels</label>
-   <label class="sw"><input type="checkbox" id="rings" checked> Distance rings (AU)</label>
+   <div class="switchPair">
+    <label class="sw"><input type="checkbox" id="lbls" checked> Labels</label>
+    <label class="sw"><input type="checkbox" id="rings" checked> Distance rings (AU)</label>
+   </div>
    <div class="grid2"><button class="btn bIco" id="fitIn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5"/></svg><span>Inner planets</span></button><button class="btn bIco" id="fitAll"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="3.8"/><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="9.7"/></svg><span>Whole system</span></button></div>
     <div class="grid2 mobile-only" id="mViewBtns"><button class="btn bIco" id="mFullscreen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fullscreen</span></button><button class="btn bIco" id="mCoords" type="button" aria-controls="campos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7.5h14M5 16.5h14"/></svg><span>Coordinates</span></button></div>
    <div class="grid2">
