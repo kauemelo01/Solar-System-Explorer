@@ -150,7 +150,7 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 
 ## Releases
 
-- **Release 5.1** (current, tag `v5.1`):
+- **Release 5.1** (tag `v5.1`). To view it: `git switch --detach v5.1`.
   - **Install it as an app** on Windows, macOS, Linux, Android, iPhone and iPad: *About → Install app* in Chrome or Edge, *File → Add to Dock* in Safari on a Mac, or *Share → Add to Home Screen* on an iPhone or iPad. It opens in its own window with its own icon ([The installed app](docs/interface.md#the-installed-app)).
   - **Works offline**: on the first visit the browser saves the app, its data, the 4K sky map and the 2K surface maps (about 18 MB), and the large maps once they have been shown ([Offline use](docs/interface.md#offline-use)).
   - **Fullscreen keeps the object card on desktop**, in its place at the top right, with a **✕** that closes it until another object is selected; **Exit fullscreen** moves to the top left ([Layout](docs/interface.md#layout)).
