@@ -1352,17 +1352,21 @@ function buildRings(){while(ringG.children.length){const c=ringG.children.pop();
 // camera's position, split the same way (eyeHi, eyeLo), from each before adding them. Points near the camera so keep their precision however
 // far they are from the body held still: Saturn's moons are 1.4 billion km from the Sun, where one single-precision step is 120 km, and the
 // camera can come within a few km of them. tint colours the line.
+// This works only if the large parts are subtracted first. Some shader compilers reorder additions to save time (it depends on the browser,
+// its graphics backend and the GPU driver), and adding a point's remainder to its large part first drops the remainder: the line is then off
+// by up to one single-precision step (490 km at Pluto) and jitters as the camera moves, which shows from close to a small body. So the
+// difference of the large parts is multiplied by one, a uniform equal to 1 that the compiler cannot see through, which keeps the order.
 const PREC_VS=`#include <common>
 #include <logdepthbuf_pars_vertex>
-attribute vec3 plo;attribute vec4 rgba;uniform vec3 eyeHi;uniform vec3 eyeLo;varying vec4 vC;
-void main(){vC=rgba;vec3 r=(position-eyeHi)+(plo-eyeLo);gl_Position=projectionMatrix*vec4((viewMatrix*vec4(r,0.0)).xyz,1.0);
+attribute vec3 plo;attribute vec4 rgba;uniform vec3 eyeHi;uniform vec3 eyeLo;uniform float one;varying vec4 vC;
+void main(){vC=rgba;vec3 r=(position-eyeHi)*one+(plo-eyeLo);gl_Position=projectionMatrix*vec4((viewMatrix*vec4(r,0.0)).xyz,1.0);
 #include <logdepthbuf_vertex>
 }`,PREC_FS=`uniform vec4 tint;varying vec4 vC;
 #include <logdepthbuf_pars_fragment>
 void main(){gl_FragColor=vC*tint;
 #include <logdepthbuf_fragment>
 }`;
-function precMat(c,op){return new THREE.ShaderMaterial({uniforms:{eyeHi:{value:new THREE.Vector3()},eyeLo:{value:new THREE.Vector3()},tint:{value:new THREE.Vector4(c.r,c.g,c.b,op)}},
+function precMat(c,op){return new THREE.ShaderMaterial({uniforms:{eyeHi:{value:new THREE.Vector3()},eyeLo:{value:new THREE.Vector3()},one:{value:1},tint:{value:new THREE.Vector4(c.r,c.g,c.b,op)}},
  vertexShader:PREC_VS,fragmentShader:PREC_FS,transparent:true,depthWrite:false})}
 // the camera in a line's own frame (where the line's points are), split for the shader
 function setEye(m,x,y,z){const u=m.uniforms,hx=Math.fround(x),hy=Math.fround(y),hz=Math.fround(z);u.eyeHi.value.set(hx,hy,hz);u.eyeLo.value.set(x-hx,y-hy,z-hz)}
@@ -1466,18 +1470,18 @@ const BELT_FULL_DETAIL_AU=10;
 // Each dot's orbit is sent to the graphics card once (position: the orbit's P axis; q: its Q axis times sqrt(1 - e^2); ka: a, e, mean
 // anomaly at J2000, mean motion), and the card solves Kepler's equation for every dot each frame (BELT_VERT). Only the date and the drawing
 // origin change from frame to frame, as uniforms. The date is split (dtHi, a multiple of 1024 days, and dtLo) so the mean anomaly keeps
-// single-precision detail far from 2000 AD.
-const BELT_PARS='attribute vec3 q;attribute vec4 ka;uniform float dtHi;uniform float dtLo;uniform vec3 oHi;uniform vec3 oLo;\n',
+// single-precision detail far from 2000 AD. The origin is split the same way, and its parts subtracted in order (one: see PREC_VS).
+const BELT_PARS='attribute vec3 q;attribute vec4 ka;uniform float dtHi;uniform float dtLo;uniform vec3 oHi;uniform vec3 oLo;uniform float one;\n',
  BELT_VERT=`float M=mod(ka.z+ka.w*dtHi,6.2831853)+ka.w*dtLo,e=ka.y,E=M+e*sin(M);
  E-=(E-e*sin(E)-M)/(1.0-e*cos(E));E-=(E-e*sin(E)-M)/(1.0-e*cos(E));
  vec3 h=position*(ka.x*(cos(E)-e))+q*(ka.x*sin(E));
- vec3 transformed=(vec3(h.x,h.z,-h.y)-oHi)-oLo;`;
+ vec3 transformed=(vec3(h.x,h.z,-h.y)-oHi)*one-oLo;`;
 function makeField(n,seed,color,gen,detailFalloffAU=10,fadeInAU=null,look={}){const R=rng(seed),F={n,detailFalloffAU,fadeInAU},pa=new Float32Array(n*3),qa=new Float32Array(n*3),ka=new Float32Array(n*4);
  for(let i=0;i<n;i++){const o=gen(R),[P,Q]=PQ(o.om,o.i,o.w),b=Math.sqrt(1-o.e*o.e);pa.set(P,i*3);qa.set(Q.map(x=>x*b),i*3);
   ka.set([o.a*AU,o.e,o.M*DEG,(o.n||0.9856076686/Math.pow(o.a,1.5))*DEG],i*4)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pa,3));g.setAttribute('q',new THREE.BufferAttribute(qa,3));g.setAttribute('ka',new THREE.BufferAttribute(ka,4));
  g.setDrawRange(0,0);
- const u=F.u={dtHi:{value:0},dtLo:{value:0},oHi:{value:new THREE.Vector3()},oLo:{value:new THREE.Vector3()}},
+ const u=F.u={dtHi:{value:0},dtLo:{value:0},oHi:{value:new THREE.Vector3()},oLo:{value:new THREE.Vector3()},one:{value:1}},
   mat=new THREE.PointsMaterial({color,size:(look.size||1.7)*PR,sizeAttenuation:false,map:dotTex,transparent:true,opacity:look.opacity||.7,depthWrite:false});
  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);sh.vertexShader=BELT_PARS+sh.vertexShader.replace('#include <begin_vertex>',BELT_VERT)};
  F.pts=new THREE.Points(g,mat);F.pts.frustumCulled=false;F.pts.visible=false;F.pts.renderOrder=-1;scene.add(F.pts);F.g=g;return F}   // under the markers and the Sun's glow
@@ -1519,10 +1523,11 @@ function updateField(F,jd,ch,fv,zoomBeyondDetail){
 // bodyLo: moving the body sends nothing but these to the GPU); the camera's position (eyeHi, eyeLo) is shared by all of them, through trailMat.
 // Each vertex has an index k: its slot in the trail's buffer, or, near the camera, its place along the trail (a fraction between samples).
 // fade: x the k where the fade starts, y 1/(its length in k), z the k of the body's point (taken from bodyHi/bodyLo), w the trail's opacity.
+// The camera is subtracted from each point's large part first (one: see PREC_VS).
 const TRAIL_VS=`#include <common>
 #include <logdepthbuf_pars_vertex>
-attribute vec3 plo;attribute float k;uniform vec3 eyeHi;uniform vec3 eyeLo;uniform vec3 bodyHi;uniform vec3 bodyLo;uniform vec4 fade;varying float vA;
-void main(){vec3 r=k>=fade.z-.5?(bodyHi-eyeHi)+(bodyLo-eyeLo):(position-eyeHi)+(plo-eyeLo);vA=.05+pow(max(k-fade.x,0.0)*fade.y,1.4)*fade.w;
+attribute vec3 plo;attribute float k;uniform vec3 eyeHi;uniform vec3 eyeLo;uniform vec3 bodyHi;uniform vec3 bodyLo;uniform vec4 fade;uniform float one;varying float vA;
+void main(){vec3 r=k>=fade.z-.5?(bodyHi-eyeHi)*one+(bodyLo-eyeLo):(position-eyeHi)*one+(plo-eyeLo);vA=.05+pow(max(k-fade.x,0.0)*fade.y,1.4)*fade.w;
 gl_Position=projectionMatrix*vec4((viewMatrix*vec4(r,0.0)).xyz,1.0);
 #include <logdepthbuf_vertex>
 }`,TRAIL_FS=`uniform vec3 col;varying float vA;
@@ -1530,8 +1535,8 @@ gl_Position=projectionMatrix*vec4((viewMatrix*vec4(r,0.0)).xyz,1.0);
 void main(){gl_FragColor=vec4(col,vA);
 #include <logdepthbuf_fragment>
 }`;
-const trailMat={uniforms:{eyeHi:{value:new THREE.Vector3()},eyeLo:{value:new THREE.Vector3()}}},EYE=[0,0,0];
-function trailMaterial(color){const c=new THREE.Color(color);return new THREE.ShaderMaterial({uniforms:{eyeHi:trailMat.uniforms.eyeHi,eyeLo:trailMat.uniforms.eyeLo,
+const trailMat={uniforms:{eyeHi:{value:new THREE.Vector3()},eyeLo:{value:new THREE.Vector3()},one:{value:1}}},EYE=[0,0,0];
+function trailMaterial(color){const c=new THREE.Color(color);return new THREE.ShaderMaterial({uniforms:{eyeHi:trailMat.uniforms.eyeHi,eyeLo:trailMat.uniforms.eyeLo,one:trailMat.uniforms.one,
  bodyHi:{value:new THREE.Vector3()},bodyLo:{value:new THREE.Vector3()},fade:{value:new THREE.Vector4()},col:{value:new THREE.Vector3(c.r,c.g,c.b)}},
  vertexShader:TRAIL_VS,fragmentShader:TRAIL_FS,transparent:true,depthWrite:false})}
 // A trail's buffer is a ring: N + 1 + slack slots (k = the slot), of which N + 1 in a row, from slot s, are drawn: the N samples, oldest first,
