@@ -232,7 +232,6 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 #campos b[contenteditable]:focus{outline-color:var(--accent);background:#080e19}
 #cpMsg{display:none;grid-column:1/-1;color:var(--warn)}
 #campos.msg #cpMsg{display:block}#campos.msg>span:not(#cpMsg){display:none}
-#yamlOpen{width:100%;margin-top:6px}
 /* menu buttons with an icon before the label */
 .bIco{display:flex;align-items:center;justify-content:center;gap:7px}.btn.bIco{min-height:36px;padding-block:0}.bIco svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--icon-blue)}
 #yamlPage{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:10px;padding:16px max(16px,calc(50% - 400px));background:rgba(5,10,20,.97);color:var(--ink)}
@@ -453,7 +452,13 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <label class="sw"><input type="checkbox" id="rings" checked> Distance rings (AU)</label>
    <div class="grid2"><button class="btn bIco" id="fitIn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5"/></svg><span>Inner planets</span></button><button class="btn bIco" id="fitAll"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="3.8"/><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="9.7"/></svg><span>Whole system</span></button></div>
     <div class="grid2 mobile-only" id="mViewBtns"><button class="btn bIco" id="mFullscreen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fullscreen</span></button><button class="btn bIco" id="mCoords" type="button" aria-controls="campos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7.5h14M5 16.5h14"/></svg><span>Coordinates</span></button></div>
-   <button class="btn bIco" id="yamlOpen" type="button" aria-controls="yamlPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 11h6M9 14h4M9 17h6"/></svg><span>View/Edit YAML</span></button>
+   <div class="grid2">
+    <button class="btn bIco" id="yamlOpen" type="button" aria-controls="yamlPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 11h6M9 14h4M9 17h6"/></svg><span>View/Edit YAML</span></button>
+    <button class="btn bIco" id="viewReset" type="button" title="Restore the opening view and clear saved settings">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6"/></svg>
+     <span>Reset view</span>
+    </button>
+   </div>
   </details>
   <details class="sec" open><summary>Images</summary>
    <label class="sw"><input type="checkbox" id="realTex" checked> Realistic surface textures</label>
@@ -2978,6 +2983,7 @@ function resetView(){const D=S_DEF(),clear=()=>{try{for(const k of Object.keys(l
  HIST.length=0;tlPrev=null;outlinePrev=null;cpLatDir=1;cpMsg('');   // ↑ and W move the latitude up again, as on first opening
  compactSettings.fill(false);desktopSettings=[...settingsHome];settingsSections.forEach((s,i)=>s.open=mobileView.matches?false:settingsHome[i]);   // the menu's sections folded as on first opening
  clear()}
+$('viewReset').onclick=resetView;
 function syncRoute(){if(routeHas('reset')){history.replaceState(null,'',routeDrop('reset'));resetView()}
  if(routeHas('yaml')){if(yamlPage.hidden)openYaml(false)}else{yamlPushed=false;if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}}
  if(routeHas('perf')!==!!PERF_HUD)perfSet(routeHas('perf'));
