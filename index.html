@@ -1111,9 +1111,9 @@ function earthNight(mat){mat.customProgramCacheKey=()=>'earth-night';
    .replace('#include <envmap_fragment>',`#ifdef USE_MAP
 	float nd=1.0-smoothstep(-0.12,0.10,vSunDot);   // 0 on the day side, 1 on the night side
 	vec3 nl=sRGBToLinear(texture2D(nightMap,vUv)).rgb;
-	nl*=(0.25+0.75*smoothstep(0.03,0.25,dot(nl,vec3(0.2126,0.7152,0.0722))));   // the land and sea under the lights darkened to a quarter, the city lights kept
+	nl*=(0.25+0.75*smoothstep(0.03,0.25,dot(nl,vec3(0.2126,0.7152,0.0722))));   // not the clouds: the night image's land and sea darkened to a quarter, its city lights kept
 	float cd=texture2D(cloudMap,vUv).a/0.882;   // cloud thickness, 0 to 1 (the map's alpha tops out at 225/255)
-	nl*=1.0-min(0.95,0.5+0.45*cd)*smoothstep(0.0,0.1,cd);   // dimmed by at least half under a cloud past its thin edge, by 95% under the thickest
+	nl*=1.0-step(0.002,cd)*min(0.95,0.5+0.45*cd);   // everything under a cloud (city lights, land and sea) darkened by 50% under the thinnest to 95% under the thickest
 	// the night side: from 1950 only the night map; before, the day map at 15% of the faint ambient light every body has (halfway, in
 	// brightness ratio, between the night map without its lights, about 2%, and other bodies' night sides, which keep all of it)
 	outgoingLight=outgoingLight*(1.0-nd*(1.0-(1.0-nightOn)*0.15))+nl*nd*nightOn;
