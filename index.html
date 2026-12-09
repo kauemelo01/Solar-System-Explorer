@@ -262,12 +262,23 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 .hbtns{display:flex;align-items:center;gap:6px;flex:none}
 .hbtns .ib{color:var(--icon-blue)}
 #pmin svg{transition:transform .2s}#panel.min #pmin svg{transform:rotate(180deg)}
-/* fullscreen hides the interface; on desktop the object card (or the sky card) stays in its place at the top right, Exit fullscreen moves to the top left,
-   and its ✕ (#fClose, or #sClose on the sky card) hides it until another object is selected */
-body.fs #panel,body.fs #timebar,body.fs #campos,body.fs.mobile-ui #focus,body.fs.mobile-ui #sky,body.fs.fsNoCard #focus,body.fs.fsNoCard #sky{display:none!important}
+/* fullscreen hides the interface; on desktop the object card (or the sky card) stays in its place at the top right, and Exit fullscreen moves to the top left.
+   On desktop the object card's ✕ (#fClose; in fullscreen also the sky card's #sClose) hides the card until another object is selected (noCard) */
+body.fs #panel,body.fs #timebar,body.fs #campos,body.fs.mobile-ui #focus,body.fs.mobile-ui #sky,body.noCard:not(.mobile-ui) #focus,body.noCard:not(.mobile-ui) #sky{display:none!important}
 body.fs:not(.mobile-ui) #fsExit{left:12px;right:auto}
-#fClose{display:none;margin-left:auto;width:36px;height:36px;min-width:36px;min-height:36px;padding:0}
-body.fs:not(.mobile-ui) #fClose{display:grid;place-items:center}
+#fClose{display:none;width:36px;height:36px;min-width:36px;min-height:36px;padding:0}
+body:not(.mobile-ui) #fClose{display:grid;place-items:center}
+/* the cards' ← and → (selection history), at the top right before the ✕,
+   and the ✕ in the same group, so that all three move together when a long name needs the room */
+.cnav{display:flex;align-items:center;gap:4px;margin-left:auto;flex:none}
+.cnav :is(.selBack,.selFwd){width:36px;height:36px;min-width:36px;min-height:36px;color:var(--icon-blue)}
+.cnav svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cnav :is(.selBack,.selFwd):disabled{opacity:.35;cursor:default;background:transparent}
+:is(#focus,#sky) .cnav :is(.x,.mDismiss){margin-left:6px}
+/* the name takes the room beside the buttons, breaking between its words; when its longest word does not fit there,
+   the buttons keep the top right corner on a line of their own (wrap-reverse) and the name goes below them */
+:is(#focus,#sky) .nm{flex-wrap:wrap-reverse}
+:is(#focus,#sky) .nm h3{flex:1 1 0;min-width:min-content;overflow-wrap:break-word}
 #fsExit{position:fixed;top:12px;right:12px;display:none;background:rgba(8,12,21,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .3s;z-index:5}
 #fsExit small{color:var(--mute);margin-left:6px}
 body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
@@ -333,7 +344,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
 #aboutContent nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #aboutContent nav a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none}
 </style>
-<link rel="stylesheet" href="mobile.css?v=compact-sidebar-buttons">
+<link rel="stylesheet" href="mobile.css?v=card-history-buttons">
 </head>
 <body>
 <div id="splash"><div class="box">
@@ -479,13 +490,13 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
    <div class="row"><span>Sky map detail</span></div>
    <div class="seg seg3" id="skyRes"><button data-v="auto" aria-pressed="true">Auto</button><button data-v="4k" aria-pressed="false">4K</button><button data-v="8k" aria-pressed="false">8K</button></div>
   </details>
-   <p class="hint">Drag to orbit, Shift + drag to tilt, scroll or pinch to zoom, click a name to fly to it, double-click or Enter to hold it still. Keys: Space pause, ← → speed, R reverse, T trails, O orbit outlines, C catalogue, Backspace previous object, / find, F fullscreen, W A S D lat. lon., Q E roll, Esc straighten.</p>
+   <p class="hint">Drag to orbit, Shift + drag to tilt, scroll or pinch to zoom, click a name to fly to it, double-click or Enter to hold it still. Keys: Space pause, ← → speed, R reverse, T trails, O orbit outlines, C catalogue, Backspace previous object (Shift + Backspace next), / find, F fullscreen, W A S D lat. lon., Q E roll, Esc straighten.</p>
  </div>
 </aside>
 
 <button id="fsExit" class="btn" aria-label="Exit fullscreen mode (Esc or F)">Exit fullscreen <small>Esc</small></button>
 <section id="focus" class="card" aria-live="polite">
-  <div class="nm"><i id="fDot"></i><h3 id="fName">Sun</h3><button class="btn x" id="fClose" type="button" aria-label="Close the object card" title="Close (the card returns when you select an object)">✕</button><button class="btn ib mDismiss mobile-only" type="button" aria-label="Close object details">×</button></div>
+  <div class="nm"><i id="fDot"></i><h3 id="fName">Sun</h3><span class="cnav"><button class="btn ib selBack" type="button" aria-label="Previous object (Backspace)" title="Previous object (Backspace)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn ib selFwd" type="button" aria-label="Next object (Shift + Backspace)" title="Next object (Shift + Backspace)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="btn x" id="fClose" type="button" aria-label="Close the object card" title="Close (the card returns when you select an object)">✕</button><button class="btn ib mDismiss mobile-only" type="button" aria-label="Close object details">×</button></span></div>
  <div class="kind" id="fKind">Star</div>
  <p class="surf" id="fSurf"></p>
  <p class="estc" id="fEst" hidden></p>
@@ -537,7 +548,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  </div>
 </dialog>
 <section id="sky" class="card" aria-live="polite">
- <div class="nm"><i></i><h3 id="sName">—</h3><button class="btn x" id="sClose" aria-label="Close and return to the selected body">✕</button><button class="btn ib mDismiss mobile-only" type="button" aria-label="Close sky details">×</button></div>
+ <div class="nm"><i></i><h3 id="sName">—</h3><span class="cnav"><button class="btn ib selBack" type="button" aria-label="Previous object (Backspace)" title="Previous object (Backspace)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn ib selFwd" type="button" aria-label="Next object (Shift + Backspace)" title="Next object (Shift + Backspace)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="btn x" id="sClose" aria-label="Close and return to the selected body">✕</button><button class="btn ib mDismiss mobile-only" type="button" aria-label="Close sky details">×</button></span></div>
  <div class="kind" id="sKind"></div>
  <dl id="sDl"></dl>
  <button class="btn mobile-only" id="mSkyReturn" type="button">Return to selected body</button>
@@ -1844,12 +1855,18 @@ function aimStep(dt){for(const id of[S.focus,fFrom]){const o=byId[id];if(!o||!ha
   if(w===t)continue;const n=REDUCE_MOTION.matches?t:w+(t-w)*(1-Math.exp(-dt*6));o.aimW=Math.abs(n-t)<1e-4?t:n;wake()}}
 const REDUCE_MOTION=matchMedia('(prefers-reduced-motion: reduce)');
 function flyDist(o){const r=dispR(o);return o.cat==='planet'||o.id==='sun'?r*(o.id==='sun'?6:12):Math.max(r*14,o.cat==='moon'?.0012:.004)}
-// selection history for Backspace: each new selection (a body or a sky object) saves the previous one, up to 50
-const HIST=[];let goingBack=false;
-const curSel=()=>S.sky?{k:'sky',id:S.sky}:{k:'body',id:S.focus};
-function pushSel(k,id){if(goingBack)return;const c=curSel();if(c.k===k&&c.id===id)return;HIST.push(c);if(HIST.length>50)HIST.shift()}
-function goBack(){while(HIST.length){const h=HIST.pop(),c=curSel();if(h.k===c.k&&h.id===c.id)continue;
-  goingBack=true;try{if(h.k==='sky'&&skyById[h.id]){selectSky(h.id);turnTo(skyById[h.id])}else if(h.k==='body'&&byId[h.id])setFocus(h.id,true);else continue}finally{goingBack=false}return}}
+// selection history: Backspace and the cards' ← go back to the previous selection, Shift + Backspace and → forward again, as in a browser.
+// Each new selection (a body or a sky object) saves the previous one, up to 50, and clears the way forward.
+const HIST=[],FWD=[];let goingBack=false;
+const curSel=()=>S.sky?{k:'sky',id:S.sky}:{k:'body',id:S.focus},sameSel=(a,b)=>a.k===b.k&&a.id===b.id,selOk=h=>h.k==='sky'?!!skyById[h.id]:!!byId[h.id];
+function pushSel(k,id){if(goingBack)return;const c=curSel();if(c.k===k&&c.id===id)return;HIST.push(c);if(HIST.length>50)HIST.shift();FWD.length=0;queueMicrotask(navUI)}   // the buttons once the new selection is made
+// go to the newest entry of one list that is not the current selection, saving the current one on the other list
+function stepSel(from,to){const c=curSel();while(from.length){const h=from.pop();if(sameSel(h,c)||!selOk(h))continue;to.push(c);if(to.length>50)to.shift();
+  goingBack=true;try{if(h.k==='sky'){selectSky(h.id);turnTo(skyById[h.id])}else setFocus(h.id,true)}finally{goingBack=false}break}navUI()}
+const goBack=()=>stepSel(HIST,FWD),goForward=()=>stepSel(FWD,HIST);
+function navUI(){const c=curSel(),can=L=>L.some(h=>!sameSel(h,c)&&selOk(h));
+ document.querySelectorAll('.selBack').forEach(b=>b.disabled=!can(HIST));document.querySelectorAll('.selFwd').forEach(b=>b.disabled=!can(FWD))}
+document.querySelectorAll('.selBack').forEach(b=>b.onclick=goBack);document.querySelectorAll('.selFwd').forEach(b=>b.onclick=goForward);
 // Orbit mode: the camera is in an equatorial orbit of the selected object, with the object below it, filling the lower part of the view.
 // Fixed: the camera keeps still against the stars and the object turns beneath it. Geostationary: the camera turns with the object, which looks still.
 // cam.orbit={mode,lon,yaw,pitch}: lon, the camera's longitude in the object's frame (spin axis y); yaw and pitch, where it looks:
@@ -1879,10 +1896,10 @@ function syncCam(){const f=byId[S.focus],ab=hasBary(f),co=canOrbit(f),row=$('cam
   ['geo','Geo','The camera orbits over the equator, '+f.name+' below it, above the same spot, turning with it: '+f.name+' looks still. Drag to look around']);
  const key=f.id+opts.length;if(key!==_camKey){_camKey=key;sel.innerHTML=opts.map(([v,t,d])=>`<button type="button" data-v="${v}" title="${d}" aria-label="${d}" aria-pressed="false">${t}</button>`).join('')}
  const v=cam.orbit?cam.orbit.mode:ab&&!AIM.has(f.id)?'bary':'body';sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
-function setFocus(id,fly){document.body.classList.remove('fsNoCard');if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(!baseVis(o))reveal(o);
+function setFocus(id,fly){document.body.classList.remove('noCard');if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(!baseVis(o))reveal(o);
  if(id!==S.focus||fT<1){const a0=aimId();S.focus=id;if(aimId()!==a0||fT<1){fFrom=a0;fT=matchMedia('(prefers-reduced-motion: reduce)').matches?1:0}}   // in focus mode the camera stays on the body held still
  if(fly){cam.distT=pairOn()?pairDist():flyDist(o);clampD()}renderUI()}
-function setCenter(id){document.body.classList.remove('fsNoCard');if(id!==S.center)track('hold_still',{body:id});if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(o.grp!=='core'&&!(o.cat==='moon'?MG.has(o.grp):S.cat[o.grp]))reveal(o);S.center=id;if(S.focus!==id){fFrom=S.focus=id;fT=1}if(mobileView.matches)setMobilePanel('');syncTrails(true);renderUI();save()}
+function setCenter(id){document.body.classList.remove('noCard');if(id!==S.center)track('hold_still',{body:id});if(cam.orbit&&id!==S.focus)setOrbit('');pushSel('body',id);clearSky();const o=byId[id];if(o.grp!=='core'&&!(o.cat==='moon'?MG.has(o.grp):S.cat[o.grp]))reveal(o);S.center=id;if(S.focus!==id){fFrom=S.focus=id;fT=1}if(mobileView.matches)setMobilePanel('');syncTrails(true);renderUI();save()}
 function reveal(o){if(o.cat==='moon'){MG.add(o.grp);if(!parOn(o.par))S.cat[o.par.grp]=true}else if(o.grp!=='core')S.cat[o.grp]=true;applyVis();buildMoonUI()}
 
 /* ---------- labels (pooled) ---------- */
@@ -2489,11 +2506,11 @@ function fitTitle(){const h=$('panel').querySelector('h1');h.style.fontSize='';i
 fitTitle();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTitle);addEventListener('resize',fitTitle);
 // fullscreen mode: hides the menu, the time bar and (on phones) the cards; also asks the browser for full screen when allowed
 let peekT=0;
-function setFS(on){if(mobileView.matches)setMobilePanel('');document.body.classList.toggle('fs',on);document.body.classList.remove('fsNoCard');
+function setFS(on){if(mobileView.matches)setMobilePanel('');document.body.classList.toggle('fs',on);document.body.classList.remove('noCard');
  if(on){if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});peek()}
  else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}
 function peek(){if(!document.body.classList.contains('fs'))return;document.body.classList.add('peek');clearTimeout(peekT);peekT=setTimeout(()=>document.body.classList.remove('peek'),2500)}
-$('fsBtn').onclick=$('mFullscreen').onclick=()=>setFS(true);$('fClose').onclick=()=>document.body.classList.add('fsNoCard');$('fsExit').onclick=()=>setFS(false);
+$('fsBtn').onclick=$('mFullscreen').onclick=()=>setFS(true);$('fClose').onclick=()=>document.body.classList.add('noCard');$('fsExit').onclick=()=>setFS(false);
 addEventListener('pointermove',peek);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFS(false)});
 $('pairOnly').onchange=e=>setPair(e.target.checked);
@@ -2613,7 +2630,7 @@ addEventListener('keydown',e=>{
  const ck={w:['cpL',1],s:['cpL',-1],a:['cpGl',-1],d:['cpGl',1],q:['cpRoll',-1],e:['cpRoll',1]}[k.toLowerCase()];   // move the camera 1°, as on the camera position card
  if(ck){e.preventDefault();cpKey(ck[0],ck[1]);return}
  if(k===' '){e.preventDefault();S.playing=!S.playing}else if(k==='ArrowRight')S.speed=Math.min(10,S.speed+1);else if(k==='ArrowLeft')S.speed=Math.max(0,S.speed-1);
- else if(k==='r'||k==='R')S.dir=-S.dir;else if(k==='t'||k==='T')toggleTrails();else if(k==='/'){e.preventDefault();$('find').focus();return}else if(k==='Backspace'){e.preventDefault();goBack();return}else return;renderUI();syncTrails();save()});
+ else if(k==='r'||k==='R')S.dir=-S.dir;else if(k==='t'||k==='T')toggleTrails();else if(k==='/'){e.preventDefault();$('find').focus();return}else if(k==='Backspace'){e.preventDefault();if(e.shiftKey)goForward();else goBack();return}else return;renderUI();syncTrails();save()});
 function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);camera.aspect=starCam.aspect=W/H;camera.updateProjectionMatrix();starCam.updateProjectionMatrix();PXR=(H/2)/Math.tan(25*DEG);frameMobileScene()}
 const ro=new ResizeObserver(resize);ro.observe(document.body);
 
@@ -2651,9 +2668,9 @@ function skyCard(o){const a=(h,t)=>`<a href="${h}" target="_blank" rel="noopener
  if(o.k==='exo')L+=a('https://exoplanetarchive.ipac.caltech.edu/overview/'+encodeURIComponent(o.host),'NASA Exoplanet Archive');
  L+=a('https://simbad.harvard.edu/simbad/sim-id?Ident='+encodeURIComponent(o.k==='star'?'HR '+o.hr:o.k==='exo'?o.host:o.simbad),'SIMBAD');
  h+=`<dd class="lk">${L}</dd>`;$('sDl').innerHTML=h}
-function selectSky(id){const o=skyById[id];document.body.classList.remove('fsNoCard');if(!o)return;pushSel('sky',id);S.sky=id;skyCard(o);$('focus').style.display='none';$('sky').style.display='block';if(mobileView.matches)syncMobileObject();applyCon()}
-function clearSky(){if(!S.sky)return;S.sky=null;$('sky').style.display='none';$('focus').style.display='';if(mobileView.matches)syncMobileObject();applyCon()}
-$('sClose').onclick=()=>{clearSky();if(document.body.classList.contains('fs')&&!mobileView.matches)document.body.classList.add('fsNoCard')};   // in desktop fullscreen, ✕ closes the card
+function selectSky(id){const o=skyById[id];document.body.classList.remove('noCard');if(!o)return;pushSel('sky',id);S.sky=id;skyCard(o);$('focus').style.display='none';$('sky').style.display='block';if(mobileView.matches)syncMobileObject();applyCon()}
+function clearSky(){if(!S.sky)return;S.sky=null;$('sky').style.display='none';$('focus').style.display='';if(mobileView.matches)syncMobileObject();applyCon();navUI()}
+$('sClose').onclick=()=>{clearSky();if(document.body.classList.contains('fs')&&!mobileView.matches)document.body.classList.add('noCard')};   // in desktop fullscreen, ✕ closes the card
 let turn=null;
 function turnTo(o){const d=o.dir,ph=Math.min(Math.PI-.02,Math.max(.02,Math.acos(-d.y))),th=Math.atan2(-d.x,-d.z);let dt=th-cam.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));
  turn=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{t0:cam.theta,p0:cam.phi,dt,dp:ph-cam.phi,t:0};if(!turn){cam.theta+=dt;cam.phi=ph}}
@@ -2994,7 +3011,7 @@ function resetView(){const D=S_DEF(),clear=()=>{try{for(const k of Object.keys(l
  if(catOpen)closeCat();if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}if(mobileView.matches)setMobilePanel('');clearSky();AIM.clear();
  yamlApply({jd:D.jd,playing:D.playing,dir:D.dir,speed:D.speed,labels:D.labels,rings:D.rings,orbits:D.orbits,ol:D.ol,cat:D.cat,skyp:D.skyp,realTex:D.realTex,skyRes:D.skyRes,mg:[],
   tl:{p:10957.5,m:365.25,s:0,dwarf:10957.5,candidate:10957.5,asteroid:10957.5,comet:10957.5},center:'sun',focus:'sun',pair:false,mode:null,fs:false,pmin:false,home:true},clear);
- HIST.length=0;tlPrev=null;outlinePrev=null;cpLatDir=1;cpMsg('');   // ↑ and W move the latitude up again, as on first opening
+ HIST.length=FWD.length=0;navUI();tlPrev=null;outlinePrev=null;cpLatDir=1;cpMsg('');   // ↑ and W move the latitude up again, as on first opening
  compactSettings.fill(false);desktopSettings=[...settingsHome];settingsSections.forEach((s,i)=>s.open=mobileView.matches?false:settingsHome[i]);   // the menu's sections folded as on first opening
  clear()}
 $('viewReset').onclick=resetView;
