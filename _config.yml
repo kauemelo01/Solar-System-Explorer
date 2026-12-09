@@ -37,7 +37,7 @@ defaults:
       path: "docs/presets/README.md"
     values:
       title: "Preset examples"
-      description: "Eleven ready-made Sol In Motion views to paste into View/Edit YAML: the whole solar system, Pluto and its moons, the 2029 Apophis flyby from the Earth and from Apophis, Haumea with its moons, Mars's loop seen from the Earth, Jupiter's Galilean moons, Saturn's moons, Halley's comet in 1986, 2P/Encke and 342P/SOHO lining up with the Sun in 2027 and the Oort cloud."
+      description: "Twelve ready-made Sol In Motion views to paste into View/Edit YAML: the whole solar system (the view Reset view restores), the planets' loops in our sky over 30 years, Pluto and its moons, the 2029 Apophis flyby from the Earth and from Apophis, Haumea with its moons, Mars's loop seen from the Earth, Jupiter's Galilean moons, Saturn's moons, Halley's comet in 1986, 2P/Encke and 342P/SOHO lining up with the Sun in 2027 and the Oort cloud."
   - scope:
       path: "docs/catalogue/sun-planets.md"
     values:
@@ -102,7 +102,7 @@ defaults:
       path: "tools/README.md"
     values:
       title: "Sol In Motion tools"
-      description: "Guides to rebuilding the Sol In Motion catalogue, orbit data, textures and app icons, comparing orbits with JPL Horizons, checking which bodies qualify for orbit outlines, measuring how much work busy scenes take to draw, and checking the orbit code over the whole date range."
+      description: "Guides to rebuilding the Sol In Motion catalogue, orbit data, textures and app icons, comparing orbits with JPL Horizons, checking which bodies qualify for orbit outlines, measuring how much work busy scenes take to draw, setting the view the Reset view button restores, and checking the orbit code over the whole date range."
   - scope:
       path: "tools/moon-orbit-fits/README.md"
     values:
@@ -143,6 +143,11 @@ defaults:
     values:
       title: "Model checks"
       description: "How to check that Sol In Motion's orbit code stays well behaved from 1000 to 3000 AD: finite positions and orbit outlines, eccentric trails sampled in order, and orbits that join their fitted span smoothly and stay believable beyond it."
+  - scope:
+      path: "tools/reset-view/README.md"
+    values:
+      title: "Reset view"
+      description: "How to set the view the Sol In Motion Reset view button and the reset address flag restore, from any preset in docs/presets/, and how to check that the app still matches a preset."
   - scope:
       path: "tools/catalogue-menu/README.md"
     values:

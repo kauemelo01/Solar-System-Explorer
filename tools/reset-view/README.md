@@ -10,7 +10,7 @@ The app does not read the preset files: they are documentation, and the app has 
 - **The name tables** of the same file (`SPEEDS`, `TLEN`, `CP_UNIT`, `Y_OUT`, `Y_OBJ`, `Y_BELT`, `Y_SKY`, `Y_TRAIL`), so speed and trail names, units and group keys come from the app as well.
 - **`data/catalogue.js`**, to check that `bodies.reference` and `bodies.selected` are ids the app knows. Use ids, as the catalogue pages give them (`sun`, `67p`), not names.
 
-Everything the YAML format can say is carried over, except two settings the reset decides for itself: `screen.phone_panel`, since the reset closes the phone panels (the script stops if a preset asks for one), and the Catalogue Menu and YAML page, which it closes. A preset with no `time.date` gives `jd:nowJD()`, so the reset starts at the current date, as it did before Release 5.2.
+Everything the YAML format can say is carried over, except two settings the reset decides for itself: `screen.phone_panel`, since the reset closes the phone panels (the script stops if a preset asks for one), and the Catalogue Menu and YAML page, which it closes. A preset with no `time.date` gives `jd:nowJD()`, so the reset starts at the current date.
 
 ## Usage
 
