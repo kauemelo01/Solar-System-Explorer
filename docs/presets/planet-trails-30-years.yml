@@ -1,32 +1,23 @@
-# Sol In Motion — Planet trails over 30 years
-# The view the app opens with on a first visit, and what the Reset view button
-# restored before the Standard View took its place.
+# Sol In Motion — view description
 format: sol-in-motion-view/2
 
 time:
-  # no date: the clock starts at the current date, as it does on first opening
+  date: 2026-01-01T00:00:00Z   # UTC
   playing: true
   direction: forward   # forward | backward
   speed: 1 month / s   # Real time | 1 hour / s | 6 hours / s | 1 day / s | 1 week / s | 1 month / s | 3 months / s | 1 year / s | 5 years / s | 20 years / s | 100 years / s
 
 bodies:
-  reference: sun   # held still
-  selected: sun
-
-focused_view: false   # only the selected object and the reference
+  reference: earth   # held still
+  selected: earth
 
 camera:
-  mode: body   # bary | body | fixed | geo
-  from: sun   # what the distance and angles are measured from
-  distance: { value: 5.093204, unit: AU }   # m | km | Mm | Gm | AU
-  lat: +29.839   # ecliptic latitude, -90 to +90
-  lon: -136.732   # galactic longitude, -180 to +180; 0 towards the galactic centre
-  roll: +0.000   # -180 to +180, positive clockwise
-
-screen:
-  fullscreen: false
-  menu_collapsed: false
-  phone_panel: none   # phones: none | time | object | controls | coordinates
+  mode: bary   # bary | body | fixed | geo
+  from: earth   # what the distance and angles are measured from
+  distance: { value: 5.0, unit: AU }   # m | km | Mm | Gm | AU
+  lat: +90  # ecliptic latitude, -90 to +90
+  lon: +60   # galactic longitude, -180 to +180; 0 towards the galactic centre
+  roll: 0   # -180 to +180, positive clockwise
 
 show:
   labels: true
