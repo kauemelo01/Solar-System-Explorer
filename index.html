@@ -2248,8 +2248,9 @@ $('pmin').onclick=()=>{setMin(!S.pmin);save()};setMin(!!S.pmin);
 function fitTitle(){const h=$('panel').querySelector('h1');h.style.fontSize='';if(mobileView.matches)return;let f=22;while(h.scrollWidth>h.clientWidth+1&&f>15){f-=.5;h.style.fontSize=f+'px'}}
 fitTitle();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTitle);addEventListener('resize',fitTitle);
 // fullscreen mode: hides the menu, the time bar and (on phones) the cards; also asks the browser for full screen when allowed
+// The object card is left as it is (noCard): a card closed with its ✕ stays closed through fullscreen, an open one stays open.
 let peekT=0;
-function setFS(on){if(mobileView.matches)setMobilePanel('');document.body.classList.toggle('fs',on);document.body.classList.remove('noCard');
+function setFS(on){if(mobileView.matches)setMobilePanel('');document.body.classList.toggle('fs',on);
  if(on){if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});peek()}
  else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}
 function peek(){if(!document.body.classList.contains('fs'))return;document.body.classList.add('peek');clearTimeout(peekT);peekT=setTimeout(()=>document.body.classList.remove('peek'),2500)}
