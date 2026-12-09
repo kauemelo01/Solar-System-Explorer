@@ -934,10 +934,11 @@ const SYS={earth:384400,mars:23457,jupiter:1882700,saturn:3561700,uranus:583511,
 
 /* ---------- state ---------- */
 const SPEEDS=[['Real time',1/86400],['1 hour / s',1/24],['6 hours / s',.25],['1 day / s',1],['1 week / s',7],['1 month / s',30.44],['3 months / s',91.31],['1 year / s',365.25],['5 years / s',1826.2],['20 years / s',7305],['100 years / s',36525]];
-// ?reset or #reset in the address on loading: start from the defaults, with the saved settings cleared (docs/interface.md#address-flags)
-if(/(^|&)reset(=|&|$)/.test(location.search.slice(1))||/(^|&)reset(=|&|$)/.test(location.hash.slice(1))){try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}
+// ?reset or #reset in the address on loading: the saved settings cleared here, the Standard View applied once the first frame is drawn (docs/interface.md#address-flags)
+const BOOT_RESET=/(^|&)reset(=|&|$)/.test(location.search.slice(1))||/(^|&)reset(=|&|$)/.test(location.hash.slice(1));
+if(BOOT_RESET){try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}
  const f=(t,c)=>{const p=t.slice(1).split('&').filter(x=>x&&x.split('=')[0]!=='reset');return p.length?c+p.join('&'):''};history.replaceState(null,'',location.pathname+f(location.search,'?')+f(location.hash,'#'))}
-const S_DEF=()=>({center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'}),S=S_DEF();   // S_DEF: the first-opening state, also for #reset
+const S_DEF=()=>({center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'}),S=S_DEF();   // S_DEF: the first-opening state
 try{const p=JSON.parse(localStorage.getItem('sse-prefs-v2')||'{}');Object.assign(S,p);S.cat=Object.assign({dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},p.cat||{});delete S.mode;delete S.sizeV;S.skyp=Object.assign({mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},p.skyp||{});S.ol=Object.assign({p:false,dwarf:false,candidate:false,asteroid:false,comet:false},p.ol||{});if(!byId[S.center])S.center='sun';S.focus=S.center}catch(e){}
 let MG=new Set(S.mg);
 // trail lengths in days: p planets (and dwarf planets, asteroids, comets), m major moons, s minor moons; older prefs kept one length in years
@@ -2402,7 +2403,7 @@ function renderInfo(){renderCam();const f=byId[S.focus];helio(f,S.jd,_h);helio(b
 const mobileDock=$('mobileDock'),mobileSearch=$('mobileSearch'),findInput=$('find');
 const mobileTabs=[...mobileDock.querySelectorAll('[data-sheet]')],settingsSections=[...$('pbody').querySelectorAll('details.sec')];
 const compactSettings=settingsSections.map(()=>false);
-let desktopSettings=settingsSections.map(s=>s.open);const settingsHome=[...desktopSettings];   // the menu's sections as on first opening, for #reset
+let desktopSettings=settingsSections.map(s=>s.open);const settingsHome=[...desktopSettings];   // the menu's sections as on first opening, for Reset view
 function setMobilePanel(panel,restoreFocus=false){
  const previous=document.body.dataset.mobilePanel;
  document.body.dataset.mobilePanel=panel;
@@ -2965,8 +2966,7 @@ function yamlApply(P,done){
  applySky();applyCon();applyVis();buildMoonUI();syncTrails(true);setMin(P.pmin);if(P.fs!==document.body.classList.contains('fs'))setFS(P.fs);
  renderUI();save();wake();
  const after=(n,f)=>{wake();requestAnimationFrame(()=>n>1?after(n-1,f):f())};
- after(2,()=>{if(P.home){cam.theta=.7;cam.phi=1.05;cam.dist=cam.distT=fitDist(1.9);fT=1;turn=null;return after(2,()=>{cam.roll=0;done('')})}   // #reset: the opening view
-  const o=byId[aimId()],r=P.r??(orbit?dispR(o)*1.25:P.pair?pairDist():flyDist(o)),lat=(P.lat??0)*DEG,lon=P.lon??0,f=o.d,la=CP_LGC+lon*DEG;   // left out: the distance of a double-click (orbit: entering it), angles 0
+ after(2,()=>{const o=byId[aimId()],r=P.r??(orbit?dispR(o)*1.25:P.pair?pairDist():flyDist(o)),lat=(P.lat??0)*DEG,lon=P.lon??0,f=o.d,la=CP_LGC+lon*DEG;   // left out: the distance of a double-click (orbit: entering it), angles 0
   let err='';
   if(orbit){const R=dispR(o);   // the range is checked first: a camera that cannot go there is not moved, nor put in the orbit
    if(r<R*1.02||r>R*O_MAXR)err='camera.distance: in '+P.mode+' mode, '+fmtCam(R*1.02)+' to '+fmtCam(R*O_MAXR)+' from the centre of '+o.name;
@@ -3009,11 +3009,66 @@ $('yamlApply').onclick=()=>{let P;yamlMsg.className='err';
  track('yaml_apply');yamlApply(P,err=>{if(err){yamlMsg.className='err';yamlMsg.textContent='Applied, except the camera: '+err+'.';return}
   closeYaml();if(panel&&mobileView.matches)setMobilePanel(panel)})};
 yamlPage.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeYaml()}});
-// #reset while the app runs: the opening view and settings, without reloading, and the saved settings cleared
-function resetView(){const D=S_DEF(),clear=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}};
+// Reset view and #reset: the Standard View, word for word the text of docs/presets/standard-view.yml (keep the two the same)
+const STANDARD_VIEW=`# Sol In Motion — Standard View
+format: sol-in-motion-view/2
+
+time:
+  date: 2026-01-01T00:00:00Z   # UTC
+  playing: true
+  direction: forward   # forward | backward
+  speed: 1 week / s   # Real time | 1 hour / s | 6 hours / s | 1 day / s | 1 week / s | 1 month / s | 3 months / s | 1 year / s | 5 years / s | 20 years / s | 100 years / s
+
+bodies:
+  reference: sun   # held still
+  selected: sun
+
+camera:
+  mode: body   # bary | body | fixed | geo
+  from: sun   # what the distance and angles are measured from
+  distance: { value: 5.0, unit: AU }   # m | km | Mm | Gm | AU
+  lat: +30.000   # ecliptic latitude, -90 to +90
+  lon: +0.000   # galactic longitude, -180 to +180; 0 towards the galactic centre
+  roll: +0.000   # -180 to +180, positive clockwise
+
+screen:
+  menu_collapsed: true
+
+show:
+  labels: true
+  distance_rings: false
+  outlines:
+    moons: true
+    planets: true
+    dwarf_planets: true
+    candidates: true
+    asteroids: true
+    comets: true
+  objects: all   # all | none, or each one
+  moon_groups: all moons   # all moons | major moons | no moons, or a list such as [jupiter:galilean]; the Moon is always shown
+  belts: all   # all | none, or each one
+  sky:
+    milky_way: true
+    deep_sky: true
+    stars: true
+    exoplanet_hosts: true
+    constellations: { on: false, set: all, figures: true, boundaries: false }
+  realistic_textures: true
+  sky_resolution: auto   # auto | 4k | 8k
+
+trails:   # off | 1 week | 1 month | 3 months | 1 year | 5 years | 12 years | 30 years | 100 years | 250 years
+  planets: 3 months
+  major_moons: 3 months
+  minor_moons: 3 months
+  dwarf_planets: 3 months
+  candidates: 3 months
+  asteroids: 3 months
+  comets: 3 months
+`;
+// Reset view and #reset while the app runs: the Standard View, without reloading, and the saved settings cleared
+function resetView(){const clear=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}};
  if(catOpen)closeCat();if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}if(mobileView.matches)setMobilePanel('');clearSky();AIM.clear();
- yamlApply({jd:D.jd,playing:D.playing,dir:D.dir,speed:D.speed,labels:D.labels,rings:D.rings,orbits:D.orbits,ol:D.ol,cat:D.cat,skyp:D.skyp,realTex:D.realTex,skyRes:D.skyRes,mg:[],
-  tl:{p:10957.5,m:365.25,s:0,dwarf:10957.5,candidate:10957.5,asteroid:10957.5,comet:10957.5},center:'sun',focus:'sun',pair:false,mode:null,fs:false,pmin:false,home:true},clear);
+ yamlApply(yamlPlan(yamlParse(STANDARD_VIEW)),clear);
  HIST.length=FWD.length=0;navUI();tlPrev=null;outlinePrev=null;cpLatDir=1;cpMsg('');   // ↑ and W move the latitude up again, as on first opening
  compactSettings.fill(false);desktopSettings=[...settingsHome];settingsSections.forEach((s,i)=>s.open=mobileView.matches?false:settingsHome[i]);   // the menu's sections folded as on first opening
  clear()}
@@ -3023,6 +3078,7 @@ function syncRoute(){if(routeHas('reset')){history.replaceState(null,'',routeDro
  if(routeHas('perf')!==!!PERF_HUD)perfSet(routeHas('perf'));
  if(RES_ON===routeHas('fullres')){RES_ON=!RES_ON;if(!RES_ON&&resI)setRes(0);wake()}}
 addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);syncRoute();
+if(BOOT_RESET)requestAnimationFrame(function w(){FIRST?resetView():requestAnimationFrame(w)});   // ?reset on loading: the Standard View, once the scene is there
 window.__sse={PERF,S,OBJ,byId,LOD,setFocus,setCenter,MG,applyVis,buildMoonUI,cam,res:{set:i=>{setRes(i);resT=performance.now();resN=0;wake()},get step(){return resI},steps:RES},get idle(){return idleLeft<=0}};
 }
 </script>

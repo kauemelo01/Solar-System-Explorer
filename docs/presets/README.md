@@ -2,13 +2,17 @@
 
 # Preset examples
 
-Eleven ready-made views for [View/Edit YAML](../interface.md#viewedit-yaml), one file each. To use one, open its file below and copy all of its text, open **View/Edit YAML** in the app (menu → View), select all the text there and paste the preset over it, then select **Apply**.
+Twelve ready-made views for [View/Edit YAML](../interface.md#viewedit-yaml), one file each. To use one, open its file below and copy all of its text, open **View/Edit YAML** in the app (menu → View), select all the text there and paste the preset over it, then select **Apply**.
 
 The YAML is absolute: anything a preset leaves out is off (or 0°), or, for a value that has no off, takes its value on first opening (the date now, the speed 1 month / s, `direction` forward, and so on). Each preset sets the whole screen as shown, whatever was on before.
 
 ## Standard View
 
-[`standard-view.yml`](standard-view.yml): start here, with the whole solar system laid out in front of you. From 5.09 AU, 30° above the ecliptic, you look down on the Sun, held still and selected, with every small-body group, moon group, belt and orbit outline switched on and the distance rings off. From 1 December 2026, time runs at 1 month / s and every body leaves a 3-month trail, so the inner planets chase each other round the Sun (the Earth once every 12 seconds) inside the main belt and the Trojans. The file leaves out the focused view and the `screen` section, so they are off: not in fullscreen, the menu open, no phone panel.
+[`standard-view.yml`](standard-view.yml): start here, with the whole solar system laid out in front of you. This is also the view the app restores when you select **Reset view** (menu → View) or use the [`reset` address flag](../interface.md#address-flags). From 5 AU, 30° above the ecliptic (longitude 0°), you look down on the Sun, held still and selected, with every small-body group, moon group, belt and orbit outline switched on, the distance rings off and the menu collapsed. From 1 January 2026, time runs at 1 week / s and every body leaves a 3-month trail, so the inner planets chase each other round the Sun (the Earth once every 52 seconds) inside the main belt and the Trojans. The file leaves out the focused view, and gives the `screen` section only the collapsed menu, so the rest is off: not in fullscreen, no phone panel.
+
+## Planet trails over 30 years
+
+[`planet-trails-30-years.yml`](planet-trails-30-years.yml): the view the app opens with on a first visit, kept here as a preset; it is what **Reset view** restored before the [Standard View](#standard-view) took its place. Only the Sun, the eight planets and the Moon are shown — no small bodies, no moon groups, no belts, and of the orbit outlines only the moons' — with the distance rings on (at this distance the 1 and 2 AU circles show) and the Sun held still and selected. The camera looks down from 5.09 AU, 29.8° above the ecliptic (longitude −136.7°). Each planet drags a trail 30 years long, enough for a full loop out to Saturn (29.5 years to go round) and a wide arc for Uranus and Neptune; the major moons' trails are 1 year and the minor moons' are off. The file has no date, so the clock starts at the current date, and it runs at 1 month / s, the Earth going round once every 12 seconds.
 
 ## Pluto and its moons
 
