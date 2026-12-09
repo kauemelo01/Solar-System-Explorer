@@ -1,4 +1,4 @@
-# Shared setup and fitting rule for the moon orbit fits (formerly fitall.py, runfits2.py and runfits3.py).
+# Shared setup and fitting rule for the moon orbit fits, replacing the per-run scripts this folder used to have.
 # Loaded by the other scripts with exec(open('fitlib.py').read()), so that a script can replace get(job),
 # which downloads a moon's Horizons series for the span it fits (fit1800.py defines it for 1800-2051).
 import sys,json,re,glob,os,time,math

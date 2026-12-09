@@ -1,7 +1,7 @@
 /* Service worker for the installed app (Sol In Motion as a PWA).
    - At install it caches the core app: the page, three.js, the orbit and sky data, the 4K sky map and the
      2K surface maps (about 18 MB), so the installed app starts and runs offline.
-   - The large maps (textures/*_hi.*, the 8K sky map and constellation figures) are cached the first time
+   - The large maps (textures/*_hi.*, the 8K sky map and the 8K constellation figures) are cached the first time
      the app loads them, so they work offline once they have been seen.
    - The page, scripts and styles are fetched from the network first, so a published change shows on the
      next start; the cached copy is used only when the network fails. Images are served from the cache and

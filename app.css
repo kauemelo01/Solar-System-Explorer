@@ -183,7 +183,7 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 .hbtns .ib{color:var(--icon-blue)}
 #pmin svg{transition:transform .2s}#panel.min #pmin svg{transform:rotate(180deg)}
 /* fullscreen hides the interface; on desktop the object card (or the sky card) stays in its place at the top right, and Exit fullscreen moves to the top left.
-   On desktop the object card's ✕ (#fClose; in fullscreen also the sky card's #sClose) hides the card until another object is selected (noCard) */
+   On desktop the object card's ✕ (#fClose; in fullscreen also the sky card's #sClose) hides the card until another object is selected, in or out of fullscreen (noCard) */
 body.fs #panel,body.fs #timebar,body.fs #campos,body.fs.mobile-ui #focus,body.fs.mobile-ui #sky,body.noCard:not(.mobile-ui) #focus,body.noCard:not(.mobile-ui) #sky{display:none!important}
 body.fs:not(.mobile-ui) #fsExit{left:12px;right:auto}
 #fClose{display:none;width:36px;height:36px;min-width:36px;min-height:36px;padding:0}
