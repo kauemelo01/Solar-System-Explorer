@@ -10,6 +10,7 @@ These scripts rebuild the catalogue, orbit data, textures and app icons, and che
 | [Moon orbit fits](moon-orbit-fits/README.md) | Fit and validate the orbits in `data/moon-orbits.js` against JPL Horizons. |
 | [Small-body orbit fits](small-body-orbit-fits/README.md) | Rebuild the small-body and satellite fits in `data/sb-orbits.js` and check close encounters and transitions between fitted windows. |
 | [Planet checks](planet-checks/README.md) | Compare the planetary orbit model with JPL Horizons and check transitions between the two sets of orbital elements. |
+| [Reset view](reset-view/README.md) | Set the view the **Reset view** button and the `reset` address flag restore, from a preset in `docs/presets/`. |
 | [Orbit outlines](orbit-outlines/README.md) | Check which bodies qualify for an orbit outline after their modelled orbits change. |
 | [Textures](textures/README.md) | Rebuild the surface maps and Saturn ring textures from their original sources. |
 | [Installed-app icons](pwa-icons/README.md) | Rebuild the PNG icons in `icons/` used by the installed app (PWA) after changing `icons/icon.svg`. |

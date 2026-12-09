@@ -3009,14 +3009,14 @@ $('yamlApply').onclick=()=>{let P;yamlMsg.className='err';
  track('yaml_apply');yamlApply(P,err=>{if(err){yamlMsg.className='err';yamlMsg.textContent='Applied, except the camera: '+err+'.';return}
   closeYaml();if(panel&&mobileView.matches)setMobilePanel(panel)})};
 yamlPage.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeYaml()}});
-// Reset view and #reset: the Standard View, the same screen as docs/presets/standard-view.yml (keep the two the same)
-const S_STD=()=>({jd:Date.parse('2026-01-01T00:00:00Z')/864e5+2440587.5,playing:true,dir:1,speed:4,   // 1 January 2026, 1 week / s
- labels:true,rings:false,orbits:true,ol:{p:true,dwarf:true,candidate:true,asteroid:true,comet:true},   // every orbit outline on, the distance rings off
- cat:{dwarf:true,candidate:true,asteroid:true,comet:true,belt:true,hildas:true,trojans:true,ntrojans:true,kuiper:true,oort:true},
+// Reset view and #reset: Standard View (docs/presets/standard-view.yml), written by tools/reset-view/build.js — run it again after changing that file
+const S_STD=()=>({jd:Date.parse('2026-01-01T00:00:00Z')/864e5+2440587.5,playing:true,dir:1,speed:4,   // 2026-01-01, 1 week / s
+ labels:true,rings:false,orbits:true,ol:{p:true,dwarf:true,candidate:true,asteroid:true,comet:true},   // labels, the distance rings, the moons' outlines, then each group's
+ cat:{dwarf:true,candidate:true,asteroid:true,comet:true,belt:true,hildas:true,trojans:true,ntrojans:true,kuiper:true,oort:true},   // the small-body groups and the belts
  skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto',
- mg:allMoonKeys(),tl:{p:91,m:91,s:91,dwarf:91,candidate:91,asteroid:91,comet:91},   // every moon group, every trail 3 months
- center:'sun',focus:'sun',pair:false,mode:'body',fs:false,pmin:true,r:5*AU,lat:30,lon:0,roll:0});   // the Sun from 5 AU, 30 degrees above the ecliptic, the menu collapsed
-// Reset view and #reset while the app runs: the Standard View, without reloading, and the saved settings cleared
+ mg:allMoonKeys(),tl:{p:91,m:91,s:91,dwarf:91,candidate:91,asteroid:91,comet:91},   // every moon group; every trail 3 months
+ center:'sun',focus:'sun',pair:false,mode:'body',fs:false,pmin:true,r:5*AU,lat:30,lon:0,roll:0});   // Sun held still, the camera 5 AU away, 30 degrees above the ecliptic, the menu collapsed
+// Reset view and #reset while the app runs: the view above, without reloading, and the saved settings cleared
 function resetView(){const clear=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}};
  if(catOpen)closeCat();if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}if(mobileView.matches)setMobilePanel('');clearSky();AIM.clear();
  yamlApply(S_STD(),clear);
