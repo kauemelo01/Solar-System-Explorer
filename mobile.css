@@ -182,6 +182,8 @@ body.mobile-ui {
 .mobile-ui :is(#focus, #sky) dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
 .mobile-ui :is(#focus, #sky) dd { overflow-wrap: anywhere; }
 .mobile-ui #sky #sClose { display: none; }
+/* the cards' × is the size of their ← and → (36 px), as the ✕ on desktop */
+.mobile-ui :is(#focus, #sky) .cnav .mDismiss { width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
 .mobile-ui #mSkyReturn { display: block; width: 100%; margin-top: 12px; }
 .mobile-ui #hold { white-space: normal; }
 /* The object button and its card are no wider than on desktop (344 px). The button keeps to the right of its column, next to Controls,
