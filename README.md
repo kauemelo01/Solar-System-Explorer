@@ -121,7 +121,7 @@ Opening `index.html` directly from disk works, but browsers block the sky map an
 
 | Path | What it is |
 |---|---|
-| `index.html`, `mobile.css` | The whole app (page, styles and code) and its phone layout |
+| `index.html`, `app.css`, `mobile.css` | The whole app (page and code), its styles and its phone layout |
 | `manifest.webmanifest`, `sw.js`, `icons/` | The installed app: manifest, offline service worker and icons ([The installed app](docs/interface.md#the-installed-app)) |
 | `data/`, `sky/`, `textures/` | What the app loads: fitted orbits, the Catalogue Menu, sky data and surface maps ([Sources](docs/sources.md)) |
 | [`docs/`](docs/README.md) | Documentation and the per-object catalogue |

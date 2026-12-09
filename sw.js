@@ -7,11 +7,11 @@
      next start; the cached copy is used only when the network fails. Images are served from the cache and
      refreshed in the background.
    Change VERSION when the file list below changes; old caches are then deleted. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'sol-in-motion-' + VERSION;
 const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const CORE = [
-  './', 'mobile.css', 'manifest.webmanifest', 'sitemap.xml',
+  './', 'app.css', 'mobile.css', 'manifest.webmanifest', 'sitemap.xml',
   'icons/icon.svg', 'icons/favicon-32.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'data/catalogue.js', 'data/moon-orbits.js', 'data/sb-orbits.js',
   'sky/stars.js', 'sky/objects.js', 'sky/constellations.js', 'sky/constellation_ids.js',

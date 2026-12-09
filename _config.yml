@@ -1,11 +1,12 @@
 # GitHub Pages / Jekyll settings: site identity and per-page titles and descriptions for search engines.
-# index.html and mobile.css have no front matter, so Jekyll copies them unchanged.
+# index.html, app.css and mobile.css have no front matter, so Jekyll copies them unchanged.
 title: Sol In Motion
 description: >-
   Interactive 3D orrery where any planet, moon or comet can be the centre, with NASA/JPL data, spacecraft surface maps, the real night sky and the 88 constellations.
 url: https://kauemelo01.github.io
 baseurl: /Solar-System-Explorer
 include:
+  - app.css
   - mobile.css
 lang: en_US
 image: /social-card.png
