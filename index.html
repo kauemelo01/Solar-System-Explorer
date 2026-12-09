@@ -47,9 +47,9 @@ if(GA_ON){const s=document.createElement('script');s.async=true;s.dataset.option
    PICTURE: the live 3D system itself, full bleed, with starfield
    COLOUR and TYPE: deep space ground, starlight ink, each body's own colour as its key; Jost
    LAYOUT: canvas full screen; controls top-left, focused body top-right, time bar at the foot.
-   On screens >= 1280 px the controls run to the bottom beside the compact time bar. Mobile layout is in mobile.css.
-   The rules below are the ones the page needs before app.css arrives: the colours, the canvas and the start-up splash;
-   the rest of the app's styles are in app.css. */
+   On screens >= 1280 px the controls run to the bottom beside the compact time bar. Mobile layout is in css/mobile.css.
+   The rules below are the ones the page needs before css/app.css arrives: the colours, the canvas and the start-up splash;
+   the rest of the app's styles are in css/app.css. */
 :root{color-scheme:dark;--bg:#03050a;--ink:#e9edf5;--mute:#98a3b8;--line:rgba(255,255,255,.1);--card:rgba(8,12,21,.8);--accent:#8bb8ff;--icon-blue:#c3d8ff;--warn:#ffb454;--hi:rgba(139,184,255,.16);--scroll-thumb:#5878a6;--scroll-track:#141e32;scrollbar-color:var(--scroll-thumb) var(--scroll-track)}
 *{box-sizing:border-box;min-width:0;scrollbar-width:thin}
 @supports not (scrollbar-color:auto){
@@ -82,8 +82,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Jost,system-u
 #splash button:hover{border-color:var(--accent)}
 #splash a{color:var(--accent)}
 </style>
-<link rel="stylesheet" href="app.css?v=2">
-<link rel="stylesheet" href="mobile.css?v=card-close-size">
+<link rel="stylesheet" href="css/app.css?v=2">
+<link rel="stylesheet" href="css/mobile.css?v=card-close-size">
 </head>
 <body>
 <div id="splash"><div class="box">

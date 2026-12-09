@@ -1,6 +1,6 @@
 /* Sol In Motion — the app's styles, loaded after the first paint.
    index.html keeps only what the page needs before this file arrives (the colours, the canvas, the splash);
-   the phone layout is in mobile.css, which loads after this file and overrides it. */
+   the phone layout is in css/mobile.css, which loads after this file and overrides it. */
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .lbl{position:absolute;left:0;top:0;pointer-events:auto;border:0;font:500 13px/1 Jost,sans-serif;color:var(--ink);background:rgba(3,5,10,.55);padding:4px 8px 4px 7px;border-radius:999px;white-space:nowrap;cursor:pointer;display:none;gap:6px;align-items:center;will-change:transform}
 .lbl::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
