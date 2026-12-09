@@ -492,7 +492,7 @@ body.fs #fsExit{display:block}body.fs.peek #fsExit{opacity:1}
  <dl>
   <dt id="fDl">From Sun</dt><dd id="fDist">—</dd>
   <dt>Light time</dt><dd id="fLight">—</dd>
-  <dt class="more">From the Sun</dt><dd class="more" id="fSun">—</dd>
+  <dt class="more" id="fSunT">From the Sun</dt><dd class="more" id="fSun">—</dd>
   <dt class="more">Radius</dt><dd class="more" id="fRad">—</dd>
   <dt class="more" id="fRotT">Rotation</dt><dd class="more" id="fRot">—</dd>
   <dt class="more">Orbital period</dt><dd class="more" id="fPer">—</dd>
@@ -2374,6 +2374,7 @@ function renderTime(date,estimated){
 function renderInfo(){renderCam();const f=byId[S.focus];helio(f,S.jd,_h);helio(byId[S.center],S.jd,_hc);
  const d=Math.hypot(_h[0]-_hc[0],_h[1]-_hc[1],_h[2]-_hc[2]),ds=Math.hypot(..._h);
  $('fDist').textContent=f.id===S.center?'—':fmtD(d);$('fLight').textContent=f.id===S.center?'—':fmtL(d);$('fSun').textContent=f.id==='sun'?'—':fmtD(ds);
+ $('fSunT').hidden=$('fSun').hidden=S.center==='sun';   // with the Sun held still, From already gives the distance from the Sun
  const dt=new Date((S.jd-2440587.5)*864e5),y=dt.getUTCFullYear(),out=y<1800||y>2050;
  renderTime(dt,out);
  if((f.fit&&f.fit.src)||oscSB(f)){const t=fmtP(f);if(t!==f._perShown){f._perShown=t;$('fPer').innerHTML=t+srcLink(f.id,'o')}}
