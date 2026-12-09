@@ -3009,66 +3009,17 @@ $('yamlApply').onclick=()=>{let P;yamlMsg.className='err';
  track('yaml_apply');yamlApply(P,err=>{if(err){yamlMsg.className='err';yamlMsg.textContent='Applied, except the camera: '+err+'.';return}
   closeYaml();if(panel&&mobileView.matches)setMobilePanel(panel)})};
 yamlPage.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeYaml()}});
-// Reset view and #reset: the Standard View, word for word the text of docs/presets/standard-view.yml (keep the two the same)
-const STANDARD_VIEW=`# Sol In Motion — Standard View
-format: sol-in-motion-view/2
-
-time:
-  date: 2026-01-01T00:00:00Z   # UTC
-  playing: true
-  direction: forward   # forward | backward
-  speed: 1 week / s   # Real time | 1 hour / s | 6 hours / s | 1 day / s | 1 week / s | 1 month / s | 3 months / s | 1 year / s | 5 years / s | 20 years / s | 100 years / s
-
-bodies:
-  reference: sun   # held still
-  selected: sun
-
-camera:
-  mode: body   # bary | body | fixed | geo
-  from: sun   # what the distance and angles are measured from
-  distance: { value: 5.0, unit: AU }   # m | km | Mm | Gm | AU
-  lat: +30.000   # ecliptic latitude, -90 to +90
-  lon: +0.000   # galactic longitude, -180 to +180; 0 towards the galactic centre
-  roll: +0.000   # -180 to +180, positive clockwise
-
-screen:
-  menu_collapsed: true
-
-show:
-  labels: true
-  distance_rings: false
-  outlines:
-    moons: true
-    planets: true
-    dwarf_planets: true
-    candidates: true
-    asteroids: true
-    comets: true
-  objects: all   # all | none, or each one
-  moon_groups: all moons   # all moons | major moons | no moons, or a list such as [jupiter:galilean]; the Moon is always shown
-  belts: all   # all | none, or each one
-  sky:
-    milky_way: true
-    deep_sky: true
-    stars: true
-    exoplanet_hosts: true
-    constellations: { on: false, set: all, figures: true, boundaries: false }
-  realistic_textures: true
-  sky_resolution: auto   # auto | 4k | 8k
-
-trails:   # off | 1 week | 1 month | 3 months | 1 year | 5 years | 12 years | 30 years | 100 years | 250 years
-  planets: 3 months
-  major_moons: 3 months
-  minor_moons: 3 months
-  dwarf_planets: 3 months
-  candidates: 3 months
-  asteroids: 3 months
-  comets: 3 months
-`;
+// Reset view and #reset: the Standard View, the same screen as docs/presets/standard-view.yml (keep the two the same)
+const S_STD=()=>({jd:Date.parse('2026-01-01T00:00:00Z')/864e5+2440587.5,playing:true,dir:1,speed:4,   // 1 January 2026, 1 week / s
+ labels:true,rings:false,orbits:true,ol:{p:true,dwarf:true,candidate:true,asteroid:true,comet:true},   // every orbit outline on, the distance rings off
+ cat:{dwarf:true,candidate:true,asteroid:true,comet:true,belt:true,hildas:true,trojans:true,ntrojans:true,kuiper:true,oort:true},
+ skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto',
+ mg:allMoonKeys(),tl:{p:91,m:91,s:91,dwarf:91,candidate:91,asteroid:91,comet:91},   // every moon group, every trail 3 months
+ center:'sun',focus:'sun',pair:false,mode:'body',fs:false,pmin:true,r:5*AU,lat:30,lon:0,roll:0});   // the Sun from 5 AU, 30 degrees above the ecliptic, the menu collapsed
 // Reset view and #reset while the app runs: the Standard View, without reloading, and the saved settings cleared
 function resetView(){const clear=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}};
  if(catOpen)closeCat();if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}if(mobileView.matches)setMobilePanel('');clearSky();AIM.clear();
- yamlApply(yamlPlan(yamlParse(STANDARD_VIEW)),clear);
+ yamlApply(S_STD(),clear);
  HIST.length=FWD.length=0;navUI();tlPrev=null;outlinePrev=null;cpLatDir=1;cpMsg('');   // ↑ and W move the latitude up again, as on first opening
  compactSettings.fill(false);desktopSettings=[...settingsHome];settingsSections.forEach((s,i)=>s.open=mobileView.matches?false:settingsHome[i]);   // the menu's sections folded as on first opening
  clear()}
