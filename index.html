@@ -2429,6 +2429,9 @@ function frameMobileScene(){
  const search=$('mobileTop').getBoundingClientRect();
  if(!active.height||!search.height)return;
  const beside=active.left>=search.right;
+ // in landscape (the panel beside the bars) the object card (or the sky card in its place) and Controls move the view into the room beside them;
+ // the time panel and Coordinates, small cards, open over the scene and leave the view where it is
+ if(beside&&(panel==='time'||panel==='coords')){if(camera.view?.enabled){camera.clearViewOffset();starCam.clearViewOffset()}return}
  const offsetX=beside?(W-active.left-search.left)/2:0;
  const offsetY=beside?0:(H-active.top-search.bottom)/2;
  const view=camera.view;
