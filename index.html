@@ -524,15 +524,14 @@ function moonGeo(jd,o){
 // 'g': one orbit for the whole span (phase, mean motion, apsidal and nodal precession, slow drift and periodic terms) in the plane with pole f
 // (J2000 ecliptic if none), with an optional table 'c' of along-track corrections for moons in resonances; 'w': consecutive time windows in the J2000 ecliptic frame, each with its own ellipse [t0,t1,M0,n,w0,w',node0,node',M'',a km,e,i].
 // Outside a moon's fitted span the single orbit, or the nearest window, is extended: positions there are estimates. Moons without a fit keep JPL's mean elements.
-// A single orbit's drift in speed (M'') is not carried on beyond its span either: it mostly stands for long-period effects, such as resonances,
-// that do not go on growing (as a parabola it put Saturn's resonant inner moons hundreds of orbits off by 1000 and 3000 AD). The moon carries on at
-// the speed it has at the edge, with its precession and periodic terms. Only where the drift is real, flagged 'k' (Phobos, which tides pull
-// inward, so it speeds up), does it go on.
+// A drift in speed (M'') is not carried on beyond a fit's span, a single orbit's or a window's: it mostly stands for long-period effects, such
+// as resonances, that do not go on growing (extended as a parabola it put Saturn's resonant inner moons hundreds of orbits off by 1000 and 3000
+// AD, and made some windowed moons slow down, stop and turn back). The body carries on at the speed it has at the edge, with its precession and
+// periodic terms. Only where the drift is real, flagged 'k' (Phobos, which tides pull inward, so it speeds up), does it go on.
 const _mo={P:null,Q:null,M:0,a:0,e:0,b:0};
 const winOf=(W,t)=>{let k=0;while(k<W.length-1&&t>W[k][1])k++;return k};
 // Beyond the first or last window of a fit (outside the span it was fitted to; for most bodies, outside 1800-2050 AD) the orbit carries on
-// smoothly from the window's edge, with no jump in position or speed. A window's drift in mean motion (M'') holds only over the few years it
-// was fitted to and is not carried on (extended as a parabola, it made some moons slow down, stop and turn back by 3000 AD).
+// smoothly from the window's edge, with no jump in position or speed; its drift in mean motion (M'') is not carried on (see above).
 // - A small body keeps the orbit and speed it had at the edge: its latest real orbit (after a planetary encounter, the new one).
 // - A moon carries on from its actual position and velocity at the edge, on the orbit they define (its osculating orbit, with the planet's
 //   pull taken from the moon's own average orbit by Kepler's third law: oscEdge), and eases over one orbit (at least 30 days, at most 30
@@ -615,7 +614,7 @@ function helio(o,jd,out){switch(o.orb){
  case'sat':helio(o.par,jd,out);addOffset(out,ell(o,jd,_s),1);return baryShift(o,jd,out);
  case'pl':plHelio(o.id,jd,out);break;
  default:ell(o,jd,out)}
- // Keep the fitted primary-to-moon vector. Offsetting the primary by -f times that vector
+ // The fitted primary-to-moon vector is kept: offsetting the primary by -f times that vector
  // puts its moon at (1-f) times the vector from the barycentre when the relative orbit is added.
  if(o.binary)for(const[moon,fraction]of o.binary.moons)addOffset(out,ell(moon,jd,_s),-fraction)
  return out}
@@ -700,7 +699,7 @@ const dispR=o=>o.R*KM;
 const canvas=$('c');let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true})}catch(e){window.__boot&&__boot.fail("This browser or device can't show 3D graphics.",'WebGL is unavailable: '+(e&&e.message||e));throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputEncoding=THREE.sRGBEncoding;renderer.autoClear=false;
-const PR=renderer.getPixelRatio(),STAR_PXS={value:1};   // STAR_PXS: the stars' size factor for a lowered resolution (see Resolution, near the end)
+const PR=renderer.getPixelRatio(),STAR_PXS={value:1};   // STAR_PXS: the stars' size factor for a lowered resolution (see adaptRes)
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,1,1e-7,1e9);
 const starScene=new THREE.Scene(),starCam=new THREE.PerspectiveCamera(50,1,.1,10);
 scene.add(new THREE.AmbientLight(0xffffff,.07));
@@ -738,8 +737,7 @@ function texFor(o){const R=rng((o.R*1000|0)+o.i),big=o.cat==='planet'||o.id==='s
  case'ice':fill(sp.c[0]);for(let i=0;i<60;i++)blob(g,W,R()*W,R()*H,6+R()*24,4+R()*16,R()<.5?sp.c[1]:sp.c[2],.18);craters(g,W,H,R,sp.cr||240,sp.c[1],sp.c[2]);if(sp.big)blob(g,W,W*.3,H*.48,W*.07,W*.07,sp.c[1],.6);break;
  default:fill(sp.c[0]);for(let i=0;i<90;i++)blob(g,W,R()*W,R()*H,6+R()*24,4+R()*16,R()<.5?sp.c[1]:sp.c[2],.25);craters(g,W,H,R,sp.cr||300,sp.c[1],sp.c[2]);if(o.id==='ceres')blob(g,W,W*.55,H*.42,3,3,'#ffffff',.95)}})}
 function glowTex(inner,outer){return ctex(128,128,(g,W)=>{const gr=g.createRadialGradient(W/2,W/2,0,W/2,W/2,W/2);gr.addColorStop(0,inner);gr.addColorStop(.25,outer);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,W)})}
-// comet tails (illustrative, not to scale): a narrow blue ion tail pointing straight away from the Sun, and a broader,
-// yellowish dust tail that curves back along the orbit, behind the comet's motion. Both are camera-facing ribbons
+// comet tails (illustrative, not to scale: docs/interface.md#what-is-not-to-scale): an ion tail and a dust tail, camera-facing ribbons
 // rebuilt each frame (TAILN segments), shaded across (s, -1..1) and along (t, 0 at the head, 1 at the end).
 const TAILN=40;let COMA_TEX=null;
 const TAIL_VS=`attribute vec2 tu;varying vec2 vT;void main(){vT=tu;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
@@ -1278,8 +1276,7 @@ const FIELDS={
   return{a,e,i:Math.acos(1-2*R())/DEG,om:R()*360,w:R()*360,M:R()*360}},10,[300,3000],{size:1.3,opacity:.3}),
  kuiper:makeField(3500,9,0x8fb0d6,R=>{const t=R();if(t<.25)return{a:39.4+(R()-.5)*.6,e:.1+R()*.2,i:ray(R,10),om:R()*360,w:R()*360,M:R()*360};const hot=R()<.4;return{a:42+R()*6,e:ray(R,.05),i:hot?ray(R,14):ray(R,2),om:R()*360,w:R()*360,M:R()*360}},40)};
 function updateField(F,jd,ch,fv,zoomBeyondDetail){
- // Keep a stable subset as zoom changes. The larger outer clouds thin more gradually. The Oort cloud does the opposite: it fades in as the
- // camera moves out past fadeInAU[0] AU from the Sun, and is complete beyond fadeInAU[1], so it does not cover the view of the planets.
+ // a stable subset as the zoom changes (docs/interface.md#what-is-not-to-scale); the Oort cloud instead fades in between fadeInAU[0] and fadeInAU[1] AU from the Sun
  let count;
  if(F.fadeInAU){const[a,b]=F.fadeInAU,x=Math.min(1,Math.max(0,(zoomBeyondDetail+BELT_FULL_DETAIL_AU-a)/(b-a)));count=Math.round(F.n*x*x*(3-2*x))}
  else{const scale=F.detailFalloffAU/(F.detailFalloffAU+zoomBeyondDetail);count=Math.round(F.n*scale*scale)}
@@ -1437,7 +1434,7 @@ function trailDraw(o,jd,m,n0,n1){const t=o.tr,N=t.N,P=t.arr,R=t.R,u=t.mat.unifor
  R.g.setDrawRange(R.s+st,N+1-st);u.fade.value.set(R.s+st,1/span,R.s+N,t.al);
  const pa=R.g.attributes.position,pl=R.g.attributes.plo;
  if(a1>a0){pa.updateRange.offset=pl.updateRange.offset=a0*3;pa.updateRange.count=pl.updateRange.count=(a1-a0)*3;pa.needsUpdate=pl.needsUpdate=true}}
-// Eccentric orbits (e >= 0.3): trail samples are spaced evenly in u = t/dt0 + TRU*(orbits since a reference + E/2pi), where E is the
+// Eccentric orbits (e >= 0.3): trail samples are spaced evenly in u = t/dt0 + U*(orbits since a reference + E/2pi), where E is the
 // eccentric anomaly between the body's actual closest approaches to its primary (the Sun, or its planet), found from its computed path.
 // The points crowd near pericentre, where the body is fast and the path bends, and keep at least the uniform spacing dt0 elsewhere.
 const _pa=[0,0,0],_pb=[0,0,0];
@@ -1557,8 +1554,8 @@ const clampD=()=>{cam.distT=Math.min(maxD(),Math.max(minD(),cam.distT))};
 cam.distT=fitDist(S.center==='sun'?1.9:3);
 clampD();
 cam.dist=cam.distT;
-// up and down around the point the camera turns around (dragging, ↑ / ↓ on the card's latitude, W / S): over a pole the camera carries on
-// down the far side, with the longitude moved by 180° and the view turned 180°, so that the motion stays continuous
+// up and down around the point the camera turns around (dragging, ↑ / ↓, W / S): over a pole it carries on down the far side, with the
+// longitude moved by 180° and the view turned 180°, so that the motion stays continuous
 function phiStep(d){let ph=cam.phi+d;
  if(ph<1e-3||ph>Math.PI-1e-3){ph=ph<1e-3?Math.max(1e-3,-ph):Math.min(Math.PI-1e-3,2*Math.PI-ph);cam.theta+=Math.PI;cam.roll=Math.atan2(-Math.sin(cam.roll),-Math.cos(cam.roll));cpLatDir=-cpLatDir}
  cam.phi=ph}
@@ -1607,8 +1604,7 @@ const goBack=()=>stepSel(HIST,FWD),goForward=()=>stepSel(FWD,HIST);
 function navUI(){const c=curSel(),can=L=>L.some(h=>!sameSel(h,c)&&selOk(h));
  document.querySelectorAll('.selBack').forEach(b=>b.disabled=!can(HIST));document.querySelectorAll('.selFwd').forEach(b=>b.disabled=!can(FWD))}
 document.querySelectorAll('.selBack').forEach(b=>b.onclick=goBack);document.querySelectorAll('.selFwd').forEach(b=>b.onclick=goForward);
-// Orbit mode: the camera is in an equatorial orbit of the selected object, with the object below it, filling the lower part of the view.
-// Fixed: the camera keeps still against the stars and the object turns beneath it. Geostationary: the camera turns with the object, which looks still.
+// Orbit mode, Fixed and Geostationary (docs/interface.md#camera-buttons-and-orbit-modes): an equatorial orbit of the selected object.
 // cam.orbit={mode,lon,yaw,pitch}: lon, the camera's longitude in the object's frame (spin axis y); yaw and pitch, where it looks:
 // yaw 0 is east, along the orbit, positive towards north; pitch, above the horizon. cam.dist is then from the object's centre.
 const _oq=new THREE.Quaternion(),_oq2=new THREE.Quaternion(),_ov=new THREE.Vector3(),_ob=new THREE.Vector3(),_oY=new THREE.Vector3(0,1,0),
@@ -1694,8 +1690,8 @@ function syncCenters(){
  displayedCenter=S.center;
 }
 cBox.onclick=e=>{const chip=e.target.closest('.chip');if(chip)setCenter(chip.dataset.id)};
-// Moons menu: planets first, then two groups (dwarf planets & candidates, asteroids), each body listing its moon families.
-// Turning on a moon of a dwarf planet or asteroid also shows its parent's group, as for Pluto.
+// Moons menu (docs/interface.md#the-menu): planets first, then dwarf planets & candidates and asteroids, each body listing its moon families;
+// turning one on also shows its parent's group, as for Pluto.
 const PLANETS_M=['earth','mars','jupiter','saturn','uranus','neptune'],MOON_GROUPS=[['dwarf','Dwarf planets & candidates',['pluto','eris','haumea','quaoar','orcus','gonggong']],['asteroid','Asteroids',['didymos','hektor','eurybates','patroclus']]];
 const openMP=new Set();
 const famKeys=p=>FAM[p].map(f=>p+':'+f[0]),cntOf=keys=>keys.reduce((s,g)=>s+(MOONCOUNT[g]||0),0),cntOn=keys=>keys.reduce((s,g)=>s+(MG.has(g)?MOONCOUNT[g]||0:0),0);
@@ -1780,7 +1776,7 @@ function catDesc(id){
   return`IAU constellation (${c.ab}), ${cN(c.area,2)} square degrees, ${c.rank===1?'the largest':c.rank===88?'the smallest':'the '+c.rank+o2+' largest'} of 88.${c.sun?` The Sun passes through it from ${c.sun[0]} to ${c.sun[1]}.`:''}`}
  return''}
 const catName=id=>id.startsWith('ring:')?'Rings of '+byId[id.slice(5)].name:byId[id]?byId[id].name:skyById[id]?skyById[id].name:id;
-// ---- pictures
+// pictures
 const _smp=new Map();   // body id -> its map sampled to 512 x 256 (d null: none)
 const catQueue=new Map(),catWait=new Map();   // one queued or waiting redraw per card or banner
 let catBatch=null;
@@ -1835,7 +1831,7 @@ function drawGlobe(cv,o){const smp=bodySample(o),rings=ringProfile(o);if(smp===u
  if(sun){const gr=g.createRadialGradient(c,c,R*.9,c,c,c);gr.addColorStop(0,'rgba(255,200,110,.55)');gr.addColorStop(1,'rgba(255,170,60,0)');g.globalCompositeOperation='destination-over';g.fillStyle=gr;g.fillRect(0,0,N,N);g.globalCompositeOperation='source-over'}
  return true}
 // An active comet: a compact, greenish coma, a straight ion tail and a curved dust fan.
-// Vary the illustrative silhouette by object, with smooth falloff along and across each tail.
+// The illustrative silhouette varies by object, with smooth falloff along and across each tail.
 function drawComet(cv,o){
  const size=cv.width,g=cv.getContext('2d'),image=g.createImageData(size,size),pixels=image.data;
  const seed=cHash(o.id),angle=(-30+seed%15)*DEG;
@@ -1873,7 +1869,7 @@ function drawComet(cv,o){
  g.putImageData(image,0,0);
  return true;
 }
-// Reuse the scene's star map. A missing image is null once the request has settled.
+// the scene's star map, reused here; a missing image is null once the request has settled
 function catSkyImg(){return (skyTex['8k']||skyTex['4k'])?.image??(SKY_LOADING?undefined:null)}
 let catFigure;
 function catFigImg(){const image=conMat.uniforms.fig.value?.image;if(image)return image;
@@ -1900,7 +1896,7 @@ function catBanner(cv){catQueue.delete(cv);if(cv._done)return;
  if(!pick.map(catDraw).every(Boolean)){catWait.set(cv,()=>catBanner(cv));return}
  catWait.delete(cv);cv._done=true;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);
  pick.forEach((cd,i)=>{const x=n===1?(W-H)/2:i*(W-H)/(n-1);g.drawImage(cd.cv,x,0,H,H)})}
-// ---- the page
+// the page
 function buildCat(){if(catBuilt)return;catBuilt=true;const toc=[],main=[];
  for(const pg of CATD){toc.push(`<a href="#catp-${pg.id}" data-go="catp-${pg.id}">${pg.title}</a>`);
   main.push(`<section class="catPage" id="catp-${pg.id}"><h3>${pg.title}</h3><div class="catIntro"><canvas width="${CAT_PX*3}" height="${CAT_PX}" style="width:216px;height:72px" data-banner="page"></canvas><p>${pg.intro}</p></div>`);
@@ -1919,7 +1915,7 @@ function buildCat(){if(catBuilt)return;catBuilt=true;const toc=[],main=[];
  catMain.querySelectorAll('[data-banner]').forEach(cv=>{const pg=cv.dataset.banner==='page',box=cv.closest(pg?'.catPage':'.catSec'),host=pg&&box.id.startsWith('catp-moons-')&&cardsById.get(box.id.slice(11));
   cv._cards=[...box.querySelectorAll('.catCard')].map(e=>e._card);if(host)cv._cards.unshift(host);
   catBanners.push(cv);catQueue.set(cv,()=>catBanner(cv))});
- // Prioritize visible entries if a visitor opens the menu before preparation finishes.
+ // entries on screen are drawn first, for a menu opened before the preparation has finished
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(!entry.isIntersecting)return;
   const target=entry.target;if(target._card)catDraw(target._card);else catBanner(target);observer.unobserve(target);
  }),{root:catMain,rootMargin:'1500px 0px'});
@@ -1964,8 +1960,8 @@ function applyVis(){
 const fmtD=u=>{const km=u*1e6;return km<2e7?Math.round(km).toLocaleString('en-US')+' km':(u/AU).toFixed(u/AU<10?3:u/AU<100?2:1)+' AU'};
 const fmtL=u=>{const s=u*1e6/CKMS;return s<120?s.toFixed(2)+' s':s<7200?(s/60).toFixed(1)+' min':s<172800?(s/3600).toFixed(2)+' h':(s/86400).toFixed(1)+' days'};
 const fmtT=d=>d<2?(d*24).toFixed(1)+' hours':d<1000?d.toFixed(d<100?2:1)+' days':(d/365.25).toFixed(d<36525?2:0)+' years';
-// the moons of dwarf planets and asteroids fitted in windows (fit.src) show the period of the window in use on the date shown:
-// Dimorphos's orbit was shortened from 11.92 h to 11.36 h by NASA's DART impact (26 September 2022)
+// the moons of dwarf planets and asteroids fitted in windows (fit.src) show the period of the window in use on the date shown
+// (Dimorphos: 11.92 h before NASA's DART impact on 26 September 2022, 11.36 h after; docs/interface.md#card-notes)
 const cardP=o=>{const W=o.fit&&o.fit.src&&o.fit.w;if(!W)return o.P;const k=winOf(W,S.jd-J2000);return 360/Math.abs(W[k][3])};
 // asteroids and comets fitted in windows (planets reshape their orbits) show the period of the orbit in use on the date shown, from their
 // position and velocity around the Sun (the osculating orbit). In the inner half of the orbit the heliocentric energy is too sensitive near
@@ -2169,8 +2165,8 @@ function frameMobileScene(){
  const search=$('mobileTop').getBoundingClientRect();
  if(!active.height||!search.height)return;
  const beside=active.left>=search.right;
- // in landscape (the panel beside the bars) the object card (or the sky card in its place) and Controls move the view into the room beside them;
- // the time panel and Coordinates, small cards, open over the scene and leave the view where it is
+ // in landscape (docs/interface.md#layout) the object or sky card and Controls move the view into the room beside them; the time panel and
+ // Coordinates, small cards, leave it where it is
  if(beside&&(panel==='time'||panel==='coords')){if(camera.view?.enabled){camera.clearViewOffset();starCam.clearViewOffset()}return}
  const offsetX=beside?(W-active.left-search.left)/2:0;
  const offsetY=beside?0:(H-active.top-search.bottom)/2;
@@ -2339,7 +2335,7 @@ async function loadAboutUpdated(){
 }
 function openAbout(){about.showModal();loadAboutUpdated()}
 // Installed app (PWA): sw.js caches the app for offline use; the About page offers "Install app" where the browser allows it.
-// Not on a local server, so an edited image shows on the next reload
+// Not registered on a local server, so an edited file shows on the next reload.
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 {let installPrompt=null;const box=$('installApp');
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;box.hidden=false});
@@ -2463,7 +2459,8 @@ function perfHud(now){const H=PERF_HUD,I=renderer.info.render,A=H.acc;
 // while nothing is drawn (paused, camera still): say so, and start the frame times afresh when drawing resumes
 function perfIdle(){const H=PERF_HUD;H.el.textContent='Idle: paused and the camera still, so nothing is drawn\n0 draw calls · no GPU upload'+(resI?` · resolution ${Math.round(RES[resI]*100)}%`:'');H.last=0;H.n=0;H.f=0;const A=H.acc;A.calls=A.tris=A.up=A.upc=0}
 /* ---------- drawing only when needed, and resolution ---------- */
-// While time is paused and the camera is still, the last frame stays on screen and nothing is computed or drawn. The loop wakes (idleLeft)
+// Drawing only when needed (docs/interface.md#drawing-only-when-needed): while time is paused and the camera is still, the last frame stays
+// on screen and nothing is computed or drawn. The loop wakes (idleLeft)
 // on input of any kind (a listener on the window sees every pointer, wheel, key and menu event first), on a resize, on any texture, material
 // or buffer changed outside the frame (a map arriving, a setting changed in code) and on objects added to the scene or removed from it. It
 // keeps drawing while time runs, during start-up, while the camera eases, turns or flies, while trails wait to be rebuilt, and for SETTLE
@@ -2497,7 +2494,7 @@ function adaptRes(now){const dt=now-resLast;resLast=now;if(!RES_ON||!SPLASH_OFF|
 const previousOrigin={jd:NaN,center:null,offset:[0,0,0]};
 let positionRevision=0;
 function frame(now){
- // nothing can have changed: keep the last frame (see Drawing only when needed above)
+ // nothing can have changed: keep the last frame (see above)
  const moving=S.playing||!SPLASH_OFF||turn||fT<1||Math.abs(Math.log(cam.distT/cam.dist))>1e-6;
  if(moving)idleLeft=SETTLE;else if(idleLeft>0)idleLeft--;else{last=now;resLast=0;if(PERF_HUD&&!idleShown){idleShown=true;perfIdle()}requestAnimationFrame(frame);return}
  idleShown=false;inFrame=true;adaptRes(now);
