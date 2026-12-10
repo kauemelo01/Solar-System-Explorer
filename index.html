@@ -677,12 +677,12 @@ const BOOT_RESET=/(^|&)reset(=|&|$)/.test(location.search.slice(1))||/(^|&)reset
 if(BOOT_RESET){try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}
  const f=(t,c)=>{const p=t.slice(1).split('&').filter(x=>x&&x.split('=')[0]!=='reset');return p.length?c+p.join('&'):''};history.replaceState(null,'',location.pathname+f(location.search,'?')+f(location.hash,'#'))}
 const S_DEF=()=>({center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'}),S=S_DEF();   // S_DEF: the first-opening state
-try{const p=JSON.parse(localStorage.getItem('sse-prefs-v2')||'{}');Object.assign(S,p);S.cat=Object.assign({dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},p.cat||{});delete S.mode;delete S.sizeV;S.skyp=Object.assign({mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},p.skyp||{});S.ol=Object.assign({p:false,dwarf:false,candidate:false,asteroid:false,comet:false},p.ol||{});if(!byId[S.center])S.center='sun';S.focus=S.center}catch(e){}
+try{const p=JSON.parse(localStorage.getItem('sse-prefs-v2')||'{}');Object.assign(S,p);S.cat=Object.assign({dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},p.cat||{});S.skyp=Object.assign({mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},p.skyp||{});S.ol=Object.assign({p:false,dwarf:false,candidate:false,asteroid:false,comet:false},p.ol||{});if(!byId[S.center])S.center='sun';S.focus=S.center}catch(e){}
 let MG=new Set(S.mg);
-// trail lengths in days: p planets (and dwarf planets, asteroids, comets), m major moons, s minor moons; older prefs kept one length in years
-{const p0=S.tlen?S.tlen*365.25:10957.5,o=S.tl||{},b=o.b!=null?o.b:o.p!=null?o.p:p0;
- S.tl=Object.assign({p:p0,m:365.25,s:0,dwarf:b,candidate:b,asteroid:b,comet:b},o);delete S.tl.b;
- if(S.trails===false)for(const k in S.tl)S.tl[k]=0;delete S.trails;delete S.tlen;delete S.tset}
+// trail lengths in days: p planets, m major moons, s minor moons, then each small-body group; prefs saved until 25 November 2026 kept
+// one length in years (tlen) and an on/off switch (trails)
+{const p0=S.tlen?S.tlen*365.25:10957.5;S.tl=Object.assign({p:p0,m:365.25,s:0,dwarf:p0,candidate:p0,asteroid:p0,comet:p0},S.tl);
+ if(S.trails===false)for(const k in S.tl)S.tl[k]=0;delete S.trails;delete S.tlen}
 const save=()=>{try{S.mg=[...MG];const{center,speed,tl,labels,rings,orbits,ol,mg,cat,skyp,pmin,realTex,skyRes}=S;localStorage.setItem('sse-prefs-v2',JSON.stringify({center,speed,tl,labels,rings,orbits,ol,mg,cat,skyp,pmin,realTex,skyRes}))}catch(e){}};
 const parOn=p=>p.grp==='core'||!!S.cat[p.grp];
 // focus mode (the Show section's switch): only the selected object and the body held still, when they differ; kept until the page is reloaded
@@ -1948,10 +1948,7 @@ catMain.addEventListener('keydown',e=>{const c=e.target.closest('.catCard');if(c
 $('catToc').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const t=$(a.dataset.go);if(t)t.scrollIntoView({block:'start'})});
 $('catClose').onclick=closeCat;
 catEl.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeCat()}});
-// filter by name, group or page: the cards whose name matches, and every card of a section (Galilean, Norse group) or page
-// (Moons of Saturn) whose title matches; only the sections and pages that still have some stay. A page whose title lists several
-// things (Dwarf planets, asteroids, centaurs and comets) gives way to its sections whose title matches, if any: Comets shows the
-// comets alone, planets the dwarf planets and not the comets. A page about one thing shows whole: moons, all of Moons of Saturn.
+// filter by name, group or page (docs/interface.md#catalogue-menu); a page whose title is a list gives way to its matching sections
 const catList=t=>/,|\sand\s/.test(t);
 $('catFind').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase(),has=el=>!!v&&el.dataset.title.includes(v);
  catMain.querySelectorAll('.catPage').forEach(p=>{const secs=[...p.querySelectorAll('.catSec')];let whole=secs.filter(has);
@@ -2774,6 +2771,7 @@ function syncRoute(){if(routeHas('reset')){history.replaceState(null,'',routeDro
  if(RES_ON===routeHas('fullres')){RES_ON=!RES_ON;if(!RES_ON&&resI)setRes(0);wake()}}
 addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);syncRoute();
 if(BOOT_RESET)requestAnimationFrame(function w(){FIRST?resetView():requestAnimationFrame(w)});   // ?reset on loading: the Standard View, once the scene is there
+// for the browser console and tests: tools/fps-bench uses PERF, S, OBJ, setCenter and res
 window.__sse={PERF,S,OBJ,byId,LOD,setFocus,setCenter,MG,applyVis,buildMoonUI,cam,res:{set:i=>{setRes(i);resT=performance.now();resN=0;wake()},get step(){return resI},steps:RES},get idle(){return idleLeft<=0}};
 }
 </script>
