@@ -1949,10 +1949,14 @@ $('catToc').addEventListener('click',e=>{const a=e.target.closest('[data-go]');i
 $('catClose').onclick=closeCat;
 catEl.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeCat()}});
 // filter by name, group or page: the cards whose name matches, and every card of a section (Galilean, Norse group) or page
-// (Moons of Saturn) whose title matches; only the sections and pages that still have some stay
+// (Moons of Saturn) whose title matches; only the sections and pages that still have some stay. A page whose title lists several
+// things (Dwarf planets, asteroids, centaurs and comets) gives way to its sections whose title matches, if any: Comets shows the
+// comets alone, planets the dwarf planets and not the comets. A page about one thing shows whole: moons, all of Moons of Saturn.
+const catList=t=>/,|\sand\s/.test(t);
 $('catFind').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase(),has=el=>!!v&&el.dataset.title.includes(v);
- catMain.querySelectorAll('.catPage').forEach(p=>{const page=has(p);
-  p.querySelectorAll('.catSec').forEach(s=>{const all=page||has(s);
+ catMain.querySelectorAll('.catPage').forEach(p=>{const secs=[...p.querySelectorAll('.catSec')];let whole=secs.filter(has);
+  if(has(p)&&!(catList(p.dataset.title)&&whole.length))whole=secs;
+  secs.forEach(s=>{const all=whole.includes(s);
    s.querySelectorAll('.catCard').forEach(el=>el.hidden=!!v&&!all&&!catName(el.dataset.id).toLowerCase().includes(v));
    s.hidden=!!v&&!s.querySelector('.catCard:not([hidden])')});
   p.hidden=!!v&&!p.querySelector('.catCard:not([hidden])')})});
