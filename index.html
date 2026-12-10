@@ -252,7 +252,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Jost,system-u
  <div id="camRow" hidden><span id="camLbl">Camera</span><div class="seg" id="camMode" role="group" aria-labelledby="camLbl"></div></div>
 </section>
 <section id="cat" role="dialog" aria-modal="true" aria-labelledby="catTitle">
- <header id="catHead"><h2 id="catTitle"><svg aria-hidden="true"><use href="#catalogue-book"/></svg>Catalogue Menu</h2><input id="catFind" type="search" placeholder="Filter by name…" aria-label="Filter the catalogue by name" autocomplete="off"><span class="hint">Double-click an object to fly to it</span><button class="btn ib" id="catClose" title="Close (Esc)" aria-label="Close the catalogue">✕</button></header>
+ <header id="catHead"><h2 id="catTitle"><svg aria-hidden="true"><use href="#catalogue-book"/></svg>Catalogue Menu</h2><input id="catFind" type="search" placeholder="Filter by name, group or page…" aria-label="Filter the catalogue by object, group or page name" autocomplete="off"><span class="hint">Double-click an object to fly to it</span><button class="btn ib" id="catClose" title="Close (Esc)" aria-label="Close the catalogue">✕</button></header>
  <nav id="catToc" aria-label="Catalogue sections"></nav>
  <div id="catMain"></div>
 </section>
@@ -1899,9 +1899,9 @@ function catBanner(cv){catQueue.delete(cv);if(cv._done)return;
 // the page
 function buildCat(){if(catBuilt)return;catBuilt=true;const toc=[],main=[];
  for(const pg of CATD){toc.push(`<a href="#catp-${pg.id}" data-go="catp-${pg.id}">${pg.title}</a>`);
-  main.push(`<section class="catPage" id="catp-${pg.id}"><h3>${pg.title}</h3><div class="catIntro"><canvas width="${CAT_PX*3}" height="${CAT_PX}" style="width:216px;height:72px" data-banner="page"></canvas><p>${pg.intro}</p></div>`);
+  main.push(`<section class="catPage" id="catp-${pg.id}" data-title="${pg.title.toLowerCase()}"><h3>${pg.title}</h3><div class="catIntro"><canvas width="${CAT_PX*3}" height="${CAT_PX}" style="width:216px;height:72px" data-banner="page"></canvas><p>${pg.intro}</p></div>`);
   pg.sections.forEach((sec,si)=>{const sid=`cats-${pg.id}-${si}`;if(sec.title)toc.push(`<a class="sub" href="#${sid}" data-go="${sid}">${sec.title}</a>`);
-   main.push(`<div class="catSec" id="${sid}">`+(sec.title?`<h4>${sec.title} <span style="color:var(--mute);font-weight:400">(${sec.items.length})</span></h4><div class="catIntro"><canvas width="${CAT_PX*3}" height="${CAT_PX}" style="width:216px;height:72px" data-banner="sec"></canvas><p>${sec.intro}</p></div>`:'')+'<div class="catGrid">'+
+   main.push(`<div class="catSec" id="${sid}" data-title="${(sec.title||'').toLowerCase()}">`+(sec.title?`<h4>${sec.title} <span style="color:var(--mute);font-weight:400">(${sec.items.length})</span></h4><div class="catIntro"><canvas width="${CAT_PX*3}" height="${CAT_PX}" style="width:216px;height:72px" data-banner="sec"></canvas><p>${sec.intro}</p></div>`:'')+'<div class="catGrid">'+
     sec.items.filter(id=>catBody(id)||skyById[id]).map(id=>`<div class="catCard" tabindex="0" data-id="${id}" title="Double-click to fly to it"><div class="catPic"><canvas width="${CAT_PX}" height="${CAT_PX}"></canvas></div><div><b>${catName(id)}</b><p>${catDesc(id)}</p></div></div>`).join('')+'</div></div>')});
   main.push('</section>')}
  $('catToc').innerHTML=toc.join('');catMain.innerHTML=main.join('');
@@ -1948,11 +1948,14 @@ catMain.addEventListener('keydown',e=>{const c=e.target.closest('.catCard');if(c
 $('catToc').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const t=$(a.dataset.go);if(t)t.scrollIntoView({block:'start'})});
 $('catClose').onclick=closeCat;
 catEl.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeCat()}});
-// filter by name: cards that match, and only the sections and pages that still have some
-$('catFind').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();
- catCards.forEach(c=>c.el.hidden=!!v&&!catName(c.id).toLowerCase().includes(v));
- catMain.querySelectorAll('.catSec').forEach(s=>s.hidden=!!v&&!s.querySelector('.catCard:not([hidden])'));
- catMain.querySelectorAll('.catPage').forEach(p=>p.hidden=!!v&&!p.querySelector('.catCard:not([hidden])'))});
+// filter by name, group or page: the cards whose name matches, and every card of a section (Galilean, Norse group) or page
+// (Moons of Saturn) whose title matches; only the sections and pages that still have some stay
+$('catFind').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase(),has=el=>!!v&&el.dataset.title.includes(v);
+ catMain.querySelectorAll('.catPage').forEach(p=>{const page=has(p);
+  p.querySelectorAll('.catSec').forEach(s=>{const all=page||has(s);
+   s.querySelectorAll('.catCard').forEach(el=>el.hidden=!!v&&!all&&!catName(el.dataset.id).toLowerCase().includes(v));
+   s.hidden=!!v&&!s.querySelector('.catCard:not([hidden])')});
+  p.hidden=!!v&&!p.querySelector('.catCard:not([hidden])')})});
 function applyVis(){
  if(!vis(byId[S.focus]))setFocus(S.center,false);
  document.querySelectorAll('[data-cat]').forEach(i=>i.checked=!!S.cat[i.dataset.cat]);

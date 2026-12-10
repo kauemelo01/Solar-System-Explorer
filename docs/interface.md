@@ -110,7 +110,7 @@ The book icon opens a full-screen page listing **every object in the app**: 703 
 
 - **Pages:** the Sun, planets and the Moon; dwarf planets, asteroids, centaurs and comets; the moons of each planet, of Pluto, and of dwarf planets and asteroids; the ring systems; the sky (nebulae, clusters and galaxies, stars with known planets and named bright stars); and the 88 constellations (the 13 of the zodiac, then the other 75).
 - **Sections** are the catalogue's own groups, such as the moon families (Galilean, Himalia group, Norse group…). Each page and section has a short description and a picture made from a few of its members; a moon page's picture starts with its planet.
-- **Contents** on the left jump to any page or section (wide screens only). **Filter by name** at the top shows only the matching objects.
+- **Contents** on the left jump to any page or section (wide screens only). **Filter by name, group or page** at the top shows only the matching objects: those whose name matches, and every object of a section or page whose title matches. *Galilean* shows Jupiter's four large moons, *Norse* Saturn's Norse group, and *Saturn* the planet, its rings and all its moons (the *Moons of Saturn* page).
 - **Fly to an object:** tap it on a phone, double-click it on desktop, or select it and press `Enter`. The page closes and the camera flies to the object, as **Find** does. A ring system flies to its body. Moons whose group is hidden are switched on first. For a star, nebula, galaxy or constellation the view turns towards it (for a constellation, towards its name label). A constellation has its boundary highlighted, and its figure shown unless *Figures* is off, even with the *Constellations* layer off.
 - **Close** with **✕** or `Esc`.
 
