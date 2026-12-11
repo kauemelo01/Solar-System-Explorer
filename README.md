@@ -150,7 +150,7 @@ New celestial objects are announced every year; the rules for adding are in [Wha
 
 ## Releases
 
-**Release 5.2** (tag `v5.2`). To view it: `git switch --detach v5.2`.
+- **Release 5.2** (tag `v5.2`). To view it: `git switch --detach v5.2`.
   - **`date: now` in View/Edit YAML** starts a view at the current date and time; the Standard View and the planet trails preset use it ([View/Edit YAML](docs/interface.md#viewedit-yaml)).
   - **A twelfth preset**: the planets' 30-year trails seen from above the Earth, winding into rosettes of retrograde loops while the Sun circles the Earth once a year ([Preset examples](docs/presets/README.md#planet-trails-over-30-years)).
   - **A tool to set the reset view** from any preset in `docs/presets/` ([Reset view tool](tools/reset-view/README.md)).
