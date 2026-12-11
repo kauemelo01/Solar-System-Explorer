@@ -666,10 +666,14 @@ const SYS={earth:384400,mars:23457,jupiter:1882700,saturn:3561700,uranus:583511,
 
 /* ---------- state ---------- */
 const SPEEDS=[['Real time',1/86400],['1 hour / s',1/24],['6 hours / s',.25],['1 day / s',1],['1 week / s',7],['1 month / s',30.44],['3 months / s',91.31],['1 year / s',365.25],['5 years / s',1826.2],['20 years / s',7305],['100 years / s',36525]];
-// ?reset or #reset in the address on loading: the saved settings cleared here, the Standard View applied once the first frame is drawn (docs/interface.md#address-flags)
-const BOOT_RESET=/(^|&)reset(=|&|$)/.test(location.search.slice(1))||/(^|&)reset(=|&|$)/.test(location.hash.slice(1));
-if(BOOT_RESET){try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}
- const f=(t,c)=>{const p=t.slice(1).split('&').filter(x=>x&&x.split('=')[0]!=='reset');return p.length?c+p.join('&'):''};history.replaceState(null,'',location.pathname+f(location.search,'?')+f(location.hash,'#'))}
+// The address's flags, perf, fullres, yaml and reset (docs/interface.md#address-flags): after ? they are read on loading; after # they also
+// work while the app runs, as changing only the # part of the address never reloads the page. Removing perf, fullres or yaml from after #
+// turns it off; reset removes itself.
+const routeHas=k=>(location.search.slice(1)+'&'+location.hash.slice(1)).split('&').some(x=>x.split('=')[0]===k);
+const routeDrop=k=>{const f=(t,c)=>{const p=t.slice(1).split('&').filter(x=>x&&x.split('=')[0]!==k);return p.length?c+p.join('&'):''};return location.pathname+f(location.search,'?')+f(location.hash,'#')};
+// reset on loading: the saved settings cleared here, the Standard View applied once the first frame is drawn
+const BOOT_RESET=routeHas('reset');
+if(BOOT_RESET){try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}history.replaceState(null,'',routeDrop('reset'))}
 const S_DEF=()=>({center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'}),S=S_DEF();   // S_DEF: the first-opening state
 try{const p=JSON.parse(localStorage.getItem('sse-prefs-v2')||'{}');Object.assign(S,p);S.cat=Object.assign({dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},p.cat||{});S.skyp=Object.assign({mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},p.skyp||{});S.ol=Object.assign({p:false,dwarf:false,candidate:false,asteroid:false,comet:false},p.ol||{});if(!byId[S.center])S.center='sun';S.focus=S.center}catch(e){}
 let MG=new Set(S.mg);
@@ -1051,7 +1055,7 @@ let SKY_READY=!S.skyp.mw,SKY_LOADING=false,SKY_MSG='Loading the sky map…';   /
 function loadSky(){const req=++skyReq,want=(S.skyRes==='8k'||(S.skyRes==='auto'&&SKY_AUTO8))?['8k','4k']:['4k'],L=new THREE.TextureLoader();
  SKY_LOADING=true;
  const settled=()=>{SKY_READY=true;SKY_LOADING=false;catRetry()};
- const use=(k,t)=>{if(req!==skyReq)return;const old=mwMat.uniforms.map.value;mwMat.uniforms.map.value=t;if(old&&old!==t)old.dispose();mw.visible=S.skyp.mw;mwMat.userData.res=k;settled()};
+ const use=(k,t)=>{if(req!==skyReq)return;const old=mwMat.uniforms.map.value;mwMat.uniforms.map.value=t;if(old&&old!==t)old.dispose();mw.visible=S.skyp.mw;settled()};
  const back=i=>{if(want[i]==='8k'&&S.skyRes==='8k'){S.skyRes='4k';save()}next(i+1)};   // a chosen 8K that cannot be shown: back to 4K
  const next=i=>{if(req!==skyReq)return;const k=want[i];if(!k){settled();return}if(k==='8k'&&!SKY8_OK)return back(i);if(!skyTex[k]&&!SKY_READY){SKY_MSG='Loading the sky map ('+(k==='8k'?'8K':'4K')+' resolution)…';window.__boot&&__boot.status(SKY_MSG)}if(skyTex[k])return use(k,skyTex[k]);
   L.load('sky/starmap_'+k+'.jpg',t=>{t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;skyTex[k]=t;use(k,t)},undefined,()=>{if(req!==skyReq)return;back(i);renderUI()})};
@@ -2429,10 +2433,6 @@ const PERF={js:0,gl:0};
 // ?perf (add it to the address): a readout at the top of the screen of the frame rate and frame time (median and 95th percentile of the
 // last 120 frames), the app's own JS and GL-submit times (PERF), and per frame: draw calls, triangles, and bytes and calls sent to GPU
 // buffers. Counts cover both passes (the sky, then the solar system). Off unless asked for (docs/interface.md#performance-readout).
-// The address's flags, perf, fullres and yaml: after ? they are read on loading; after # they also work while the app runs, as changing
-// only the # part of the address never reloads the page. Removing one from after # turns it off.
-const routeHas=k=>(location.search.slice(1)+'&'+location.hash.slice(1)).split('&').some(x=>x.split('=')[0]===k);
-const routeDrop=k=>{const f=(t,c)=>{const p=t.slice(1).split('&').filter(x=>x&&x.split('=')[0]!==k);return p.length?c+p.join('&'):''};return location.pathname+f(location.search,'?')+f(location.hash,'#')};
 let PERF_HUD=null,_perfH=null;
 function perfSet(on){if(on&&!_perfH)_perfH=perfMake();if(_perfH){_perfH.el.hidden=!on;_perfH.last=_perfH.n=_perfH.f=0}PERF_HUD=on?_perfH:null;renderer.info.autoReset=!on;renderer.info.reset();idleShown=false;wake()}
 function perfMake(){
