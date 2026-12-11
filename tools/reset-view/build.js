@@ -151,7 +151,7 @@ const mgNote = { all: 'every moon group', major: 'the major moons', none: 'no mo
 const shown = path.relative(process.cwd(), preset).replace(/\\/g, '/');   // the path as it reads from the repository root
 const block =
 `// Reset view, #reset and a first start: ${title} (${shown}), written by tools/reset-view/build.js — run it again after changing that file
-const S_STD=()=>({jd:${date ? `Date.parse('${date}')/864e5+2440587.5` : 'nowJD()'},playing:${b(playing)},dir:${dir},speed:${speed},   // ${date ? date.replace('T00:00:00Z', '') : 'the current date'}, ${app.SPEEDS[speed][0]}${dir < 0 ? ', backwards' : ''}${playing ? '' : ', paused'}
+const S_STD=()=>({jd:${date ? `Date.parse('${date}')/864e5+2440587.5` : 'nowJD()'},playing:${b(playing)},dir:${dir},speed:${speed},   // ${date ? date.replace('T00:00:00Z', '') : 'the current date and time'}, ${app.SPEEDS[speed][0]}${dir < 0 ? ', backwards' : ''}${playing ? '' : ', paused'}
  labels:${b(labels)},rings:${b(rings)},orbits:${b(orbits)},ol:${obj(ol)},   // labels, the distance rings, the moons' outlines, then each group's
  cat:${obj(cat)},   // the small-body groups and the belts
  skyp:${obj(skyp, 0).replace(/conMode:(\w+)/, "conMode:'$1'")},realTex:${b(realTex)},skyRes:'${skyRes}',

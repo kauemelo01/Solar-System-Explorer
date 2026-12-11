@@ -27,7 +27,7 @@ git show <commit>:index.html > /tmp/index-before.html
 ### Try the heavy scene by hand
 
 1. **Show** → **Show everything**.
-2. **Trails** → set **Minor moons** to **1 year**. The other rows keep their defaults.
+2. **Trails** → set **Major moons** and **Minor moons** to **1 year**, and every other row to **30 years** (the trails of `saturn-center`; the app may have opened with others, such as the Standard View's 3 months).
 3. **Reference body** → **Saturn**. Saturn's ~300 moon trails appear, because minor-moon trails are drawn for the system held still.
 4. Watch it run, then press **Space** to pause.
 

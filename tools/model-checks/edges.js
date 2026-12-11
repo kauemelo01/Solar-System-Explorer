@@ -15,7 +15,9 @@
 //    no more than 15% farther from its planet (or the Sun) than the farthest point of its orbits in 1800-2050 (their apocentres): this is
 //    what catches a moon carried far out.
 //    For a moon fitted in 3 windows or more, "in 1800-2050" leaves out its first and last windows: a short edge window can hold an orbit far
-//    from the moon's usual one, which must not count as usual. (The Moon's own theory has no fitted span, and is not checked here.)
+//    from the moon's usual one, which must not count as usual. A window elsewhere can too (S/2023 S 44's for 2040-2042 reads 244 million km
+//    and e 0.95); the app leaves such windows out of a moon's average orbit and draws their orbit with its average size (fitHalves, ellC), so
+//    through orbParts they do not widen the range. (The Moon's own theory has no fitted span, and is not checked here.)
 // Prints one line per problem; exit code 1 if there is any.
 // node edges.js [from to]   (a slice of the body list, to run in parallel; default: all)
 const T = require('./app.js'), J = T.J2000, OBJ = T.OBJ.filter(o => o.id !== 'sun');

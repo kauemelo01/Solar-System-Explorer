@@ -542,27 +542,34 @@ const MOON_EASE=10957.5;
 // A window whose a or mean motion is more than 1.5 times off the median of its half (or of the other sign) is left out: like a short edge
 // window, a full-length one can match a moon's positions with numbers far from its orbit (S/2023 S 44's 2040.0-2042.5 reads 244 million km and
 // e 0.95, with almost no speed along it, against its usual 21 million km and 0.44), and that one window made its average 21% too large.
-function fitHalves(f){if(f.halves)return f.halves;const W=f.w,mid=(W[0][0]+W[W.length-1][1])/2;
+// f.odd marks the windows left out: their outlines are drawn with the average orbit's size instead (ellC).
+function fitHalves(f){if(f.halves)return f.halves;const W=f.w,mid=(W[0][0]+W[W.length-1][1])/2;f.odd=W.map(()=>false);
  const nm=w=>w[3]+w[8]*(w[0]+w[1])/2,med=x=>x.sort((p,q)=>p-q)[x.length>>1],off=(x,y)=>!(x/y>2/3&&x/y<1.5);
  const av=side=>{const H=W.filter(w=>W.length<2||(side?(w[0]+w[1])/2>=mid:(w[0]+w[1])/2<=mid)),ma=med(H.map(w=>w[9])),mn=med(H.map(nm));
-  const s=[0,0,0,0,0,0];let L=0;for(const w of H){const l=w[1]-w[0];if(off(w[9],ma)||off(nm(w),mn))continue;
+  const s=[0,0,0,0,0,0];let L=0;for(const w of H){const l=w[1]-w[0];if(off(w[9],ma)||off(nm(w),mn)){f.odd[W.indexOf(w)]=true;continue}
   s[0]+=nm(w)*l;s[1]+=w[5]*l;s[2]+=w[7]*l;s[3]+=w[9]*l;s[4]+=w[10]*l;s[5]+=w[11]*l;L+=l}return s.map(x=>x/L)};
  return f.halves=[av(0),av(1)]}
-// the osculating orbit of a moon at the start (side 0) or end (side 1) of its windowed fit, from its position and velocity there (the edge
-// window's own model, just inside), with GM from its average orbit over that half of the fit (n^2 a^3): {a (display units), e, i, node, w
-// (degrees), M (degrees), n (degrees per day)}; null if that orbit is not a closed one (then the edge window's numbers are carried on)
+// the osculating orbit of a windowed moon at time t (days from J2000), from its position and velocity there in window k's own model (the
+// velocity from three points toward sg, so they stay inside the fit's span), with GM from the average orbit A (fitHalves: n^2 a^3):
+// {a (display units), e, i, node, w (degrees), M (degrees), n (degrees per day)}; null if that orbit is not a closed one. With keep, only
+// the direction of motion is taken from the window: the speed is the one that gives the average orbit's size (A's a, or 0.6 times the
+// distance if that is more), so the orbit is the ellipse of that size through the moon, along its path.
 const _oA=[0,0,0],_oB=[0,0,0],_oC=[0,0,0];
-function oscEdge(o,f,side){const c=f.osc||(f.osc=[undefined,undefined]);if(c[side]!==undefined)return c[side];
- const W=f.w,k=side?W.length-1:0,te=side?W[k][1]:W[0][0],sg=side?-1:1,dl=Math.min(.5,Math.abs(o.P)/2000),A=fitHalves(f)[side];
- ell1(o,J2000+te,_oA,k);ell1(o,J2000+te+sg*dl,_oB,k);ell1(o,J2000+te+2*sg*dl,_oC,k);
+function oscAt(o,k,t,sg,A,keep){const dl=Math.min(.5,Math.abs(o.P)/2000);
+ ell1(o,J2000+t,_oA,k);ell1(o,J2000+t+sg*dl,_oB,k);ell1(o,J2000+t+2*sg*dl,_oC,k);
  const r=_oA.slice(),v=[0,1,2].map(i=>-sg*(3*_oA[i]-4*_oB[i]+_oC[i])/(2*dl)),nr=A[0]*DEG,am=A[3]*KM,mu=nr*nr*am*am*am;
  const cr=(x,y)=>[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],dt=(x,y)=>x[0]*y[0]+x[1]*y[1]+x[2]*y[2],L=x=>Math.sqrt(dt(x,x));
+ if(keep){const rn=L(r),ak=Math.max(am,.6*rn),s=Math.sqrt(mu*(2/rn-1/ak))/L(v);for(let i=0;i<3;i++)v[i]*=s}
  const h=cr(r,v),hn=L(h),rn=L(r),vh=cr(v,h),ev=[0,1,2].map(i=>vh[i]/mu-r[i]/rn),e=L(ev),a=1/(2/rn-dt(v,v)/mu);
- if(!(a>0&&e<.97&&hn>0))return c[side]=null;
+ if(!(a>0&&e<.97&&hn>0))return null;
  const N=[-h[1],h[0],0],Nn=L(N)||1e-30,inc=Math.acos(Math.max(-1,Math.min(1,h[2]/hn))),node=Math.atan2(h[0],-h[1]);
  let w=Math.acos(Math.max(-1,Math.min(1,dt(N,ev)/(Nn*(e||1e-30)))));if(ev[2]<0)w=TAU-w;
  const E=Math.atan2(dt(r,v)/((e||1e-30)*Math.sqrt(mu*a)),(1-rn/a)/(e||1e-30)),M=E-e*Math.sin(E);
- return c[side]={a,e,i:inc/DEG,node:node/DEG,w:w/DEG,M:M/DEG,n:Math.sqrt(mu/(a*a*a))/DEG}}
+ return{a,e,i:inc/DEG,node:node/DEG,w:w/DEG,M:M/DEG,n:Math.sqrt(mu/(a*a*a))/DEG}}
+// the osculating orbit at the start (side 0) or end (side 1) of a moon's windowed fit, the edge window's model just inside, with GM from the
+// average orbit over that half of the fit; null if not a closed orbit (then the edge window's numbers are carried on)
+function oscEdge(o,f,side){const c=f.osc||(f.osc=[undefined,undefined]);if(c[side]!==undefined)return c[side];
+ const W=f.w,k=side?W.length-1:0;return c[side]=oscAt(o,k,side?W[k][1]:W[0][0],side?-1:1,fitHalves(f)[side])}
 function moonOrbit(o,jd,kw){const f=o.fit,t=jd-J2000;let q,a=o.a,e=o.e,inc=o.inc,ra=f.f?f.f[0]:null,dec=f.f?f.f[1]:null,M,om,no;
  if(f.w){const W=f.w,k=kw==null?winOf(W,t):kw;q=W[k].slice(2);a=q[7]*KM;e=q[8];inc=q[9];ra=dec=null;
   const te=k===0&&t<W[0][0]?W[0][0]:k===W.length-1&&t>W[k][1]?W[k][1]:null;om=q[2]+q[3]*t;no=q[4]+q[5]*t;
@@ -681,8 +688,8 @@ const routeDrop=k=>{const f=(t,c)=>{const p=t.slice(1).split('&').filter(x=>x&&x
 const BOOT_RESET=routeHas('reset');
 if(BOOT_RESET){try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}history.replaceState(null,'',routeDrop('reset'))}
 const BOOT_STD=(()=>{try{return !localStorage.getItem('sse-prefs-v2')}catch(e){return true}})();
-const S_DEF=()=>({center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'}),S=S_DEF();   // S_DEF: the state the saved settings are laid over (with none saved, the Standard View follows)
-try{const p=JSON.parse(localStorage.getItem('sse-prefs-v2')||'{}');Object.assign(S,p);S.cat=Object.assign({dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},p.cat||{});S.skyp=Object.assign({mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},p.skyp||{});S.ol=Object.assign({p:false,dwarf:false,candidate:false,asteroid:false,comet:false},p.ol||{});if(!byId[S.center])S.center='sun';S.focus=S.center}catch(e){}
+const S={center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'};   // the state the saved settings are laid over (with none saved, the Standard View follows)
+try{const p=JSON.parse(localStorage.getItem('sse-prefs-v2')||'{}'),D={cat:S.cat,skyp:S.skyp,ol:S.ol};Object.assign(S,p);for(const k in D)S[k]=Object.assign(D[k],p[k]);if(!byId[S.center])S.center='sun';S.focus=S.center}catch(e){}
 let MG=new Set(S.mg);
 // trail lengths in days: p planets, m major moons, s minor moons, then each small-body group; prefs saved until 25 November 2026 kept
 // one length in years (tlen) and an on/off switch (trails)
@@ -1191,7 +1198,8 @@ function outFill(O,draw){for(;;){let n=0;const G=O.G,cap=G.cap,seg2=(ax,ay,az,bx
  for(const k in byG){const L=byG[k],seg=L[0].major?128:48,dE0=TAU/seg,el=L.map(()=>null),near=new Uint8Array(L.length),split=new Uint8Array(L.length);
   // fitted orbits precess, so their outlines are redrawn for the date (refresh, called from the render loop): each is the orbit the moon
   // follows on the date as its position is computed (orbParts: near the edge of a fitted window, the two windows' ellipses blended as in
-  // ell()), so the moon sits on it; while the camera is close, every frame, so the outline does not lag the moon as the orbit precesses
+  // ell(); a window that misreads the orbit, an ellipse of the usual size through the moon: ellC), so the moon sits on it; while the camera
+  // is close, every frame, so the outline does not lag the moon as the orbit precesses
   const elems=jd=>{for(let q=0;q<L.length;q++)el[q]=orbParts(L[q],jd)};
   const X=(q,E,out)=>orbPt(el[q],E,out);
   const walk=(q,Ec,seg2)=>{const{a:A,b:B}=el[q][0];let E=0;X(q,0,_o0);
@@ -1501,10 +1509,19 @@ const OUTLINED=['mercury','venus','earth','mars','jupiter','saturn','uranus','ne
  'annefrank','arrokoth','dinkinesh','gaspra','eros','torifune','chariklo','vesta','steins','didymos','lutetia','itokawa','donaldjohanson','ida','ryugu','phaethon','c311p','halley'];
 // The orbit a body follows on a date, as the app computes its position: one ellipse, or two blended (a planet between its two tables,
 // plHelio; a fitted body near the edge of a time window, ell). Each part: its weight w, orbit axes P and Q, a, b, e, and mean anomaly M (rad).
+// (A moon's window that misreads its orbit is drawn with the orbit's usual size, through the moon: ellC.)
 function kepC(el,jd,w){const T=(jd-J2000)/36525,a=(el[0]+el[6]*T)*AU,e=el[1]+el[7]*T,I=(el[2]+el[8]*T)*DEG,L=el[3]+el[9]*T,wb=el[4]+el[10]*T,Om=(el[5]+el[11]*T)*DEG;
  const M=L-wb+(el.length>12?el[12]*T*T+el[13]*Math.cos(el[15]*T*DEG)+el[14]*Math.sin(el[15]*T*DEG):0),om=wb*DEG-Om,cw=Math.cos(om),sw=Math.sin(om),cO=Math.cos(Om),sO=Math.sin(Om),cI=Math.cos(I),sI=Math.sin(I);
  return{w,P:[cw*cO-sw*sO*cI,cw*sO+sw*cO*cI,sw*sI],Q:[-sw*cO-cw*sO*cI,-sw*sO+cw*cO*cI,cw*sI],a,b:a*Math.sqrt(1-e*e),e,M:wrapPi(M*DEG)}}
-function ellC(o,jd,kw,w){if(o.fit){const m=moonOrbit(o,jd,kw);return{w,P:m.P.slice(),Q:m.Q.slice(),a:m.a,b:m.b,e:m.e,M:wrapPi(m.M*DEG)}}
+// A moon's window that misreads its orbit, though not its positions (left out of its average orbit: fitHalves, f.odd), is drawn within the
+// fit's span as the ellipse of the average orbit's size through the moon, along its direction of motion (oscAt with keep), so the moon still
+// sits on its outline. The window's own ellipse can be far too large (S/2023 S 44's for 2040.0-2042.5 reaches 476 million km from Saturn,
+// against about 30 million usually), and the orbit its position and velocity describe swings widely too (up to 143 million km).
+function ellC(o,jd,kw,w){if(o.fit){const f=o.fit,W=f.w,t=jd-J2000;
+  if(W&&kw!=null&&!f.sb&&t>=W[0][0]&&t<=W[W.length-1][1]&&fitHalves(f)&&f.odd[kw]){const mid=(W[0][0]+W[W.length-1][1])/2,
+   O=oscAt(o,kw,t,t<mid?1:-1,f.halves[(W[kw][0]+W[kw][1])/2>=mid?1:0],1);
+   if(O){const[P,Q]=PQ(O.node,O.i,O.w,null,null);return{w,P,Q,a:O.a,b:O.a*Math.sqrt(1-O.e*O.e),e:O.e,M:wrapPi(O.M*DEG)}}}
+  const m=moonOrbit(o,jd,kw);return{w,P:m.P.slice(),Q:m.Q.slice(),a:m.a,b:m.b,e:m.e,M:wrapPi(m.M*DEG)}}
  return{w,P:o.Pv,Q:o.Qv,a:o.a,b:o.b,e:o.e,M:wrapPi((o.M0+o.n*(jd-o.ep))*DEG)}}
 function orbParts(o,jd){
  if(o.orb==='pl'||o.orb==='em'){const k=o.orb==='em'?'emb':o.id,d=jd<PL_T1A?PL_T1A-jd:jd>PL_T1B?jd-PL_T1B:0;
@@ -2504,7 +2521,7 @@ function frame(now){
  if(moving)idleLeft=SETTLE;else if(idleLeft>0)idleLeft--;else{last=now;resLast=0;if(PERF_HUD&&!idleShown){idleShown=true;perfIdle()}requestAnimationFrame(frame);return}
  idleShown=false;inFrame=true;adaptRes(now);
  const t0=performance.now();trailRebuilds=0;const dt=Math.min(.1,(now-last)/1000);last=now;
- if(S.playing&&!stdHold()){S.jd+=S.dir*SPEEDS[S.speed][1]*dt;if(S.jd<JD_MIN||S.jd>JD_MAX){S.jd=Math.min(JD_MAX,Math.max(JD_MIN,S.jd));S.playing=false;renderUI()}}
+ if(S.playing&&!bootHold()){S.jd+=S.dir*SPEEDS[S.speed][1]*dt;if(S.jd<JD_MIN||S.jd>JD_MAX){S.jd=Math.min(JD_MAX,Math.max(JD_MIN,S.jd));S.playing=false;renderUI()}}
  const jd=S.jd,C=byId[S.center];
  // positions: parents first (OBJ order guarantees it)
  for(const o of OBJ){o.need=o.orb!=='sat'||vis(o)||o.id===S.focus||o.id===fFrom;if(!o.need||o.positionJD===jd)continue;
@@ -2575,8 +2592,9 @@ function frame(now){
  if(trailRebuilds>=8)idleLeft=SETTLE;   // trails still waiting to be rebuilt at a new level of detail
  inFrame=false;requestAnimationFrame(frame)}
 let FIRST=false,SPLASH_OFF=false,CAT_STATUS=false,catWarmUntil;window.__boot&&__boot.status('Drawing the first frame…');
-// opening on the Standard View, the clock waits at its date until the start-up splash has gone, so the view starts as Reset view gives it
-let STD_HOLD=BOOT_STD;const stdHold=()=>STD_HOLD&&(STD_HOLD=(e=>!!e&&!e.classList.contains('gone'))(document.getElementById('splash')));
+// the clock waits at the date the app opens on until the start-up splash has gone, so at any speed the app starts at that date (and the
+// Standard View, which it opens on with nothing saved, as Reset view gives it)
+let BOOT_HOLD=true;const bootHold=()=>BOOT_HOLD&&(BOOT_HOLD=(e=>!!e&&!e.classList.contains('gone'))(document.getElementById('splash')));
 resize();buildRings();buildMoonUI();applyVis();applySky();renderUI();renderInfo();
 requestAnimationFrame(frame);
 /* ---------- View/Edit YAML (the ?yaml page; docs/interface.md#viewedit-yaml) ----------
@@ -2754,7 +2772,7 @@ $('yamlApply').onclick=()=>{let P;yamlMsg.className='err';
   closeYaml();if(panel&&mobileView.matches)setMobilePanel(panel)})};
 yamlPage.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeYaml()}});
 // Reset view, #reset and a first start: Standard View (docs/presets/standard-view.yml), written by tools/reset-view/build.js — run it again after changing that file
-const S_STD=()=>({jd:nowJD(),playing:true,dir:1,speed:4,   // the current date, 1 week / s
+const S_STD=()=>({jd:nowJD(),playing:true,dir:1,speed:4,   // the current date and time, 1 week / s
  labels:true,rings:false,orbits:true,ol:{p:true,dwarf:true,candidate:true,asteroid:true,comet:true},   // labels, the distance rings, the moons' outlines, then each group's
  cat:{dwarf:true,candidate:true,asteroid:true,comet:true,belt:true,hildas:true,trojans:true,ntrojans:true,kuiper:true,oort:true},   // the small-body groups and the belts
  skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto',

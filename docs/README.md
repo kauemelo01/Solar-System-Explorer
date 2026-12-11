@@ -34,7 +34,7 @@ Each row in the catalogue links to:
 
 - [Privacy](privacy.md): what Google Analytics records on the published site, what stays on your device, and how to turn it off
 
-- [Preset examples](presets/README.md): twelve ready-made views, one `.yml` file each, to paste into **View/Edit YAML**: the whole solar system (the view **Reset view** restores), the planets' loops in our sky over 30 years, Pluto and its moons, the Apophis flyby from the Earth and from Apophis, Haumea with its moons, Mars's loop seen from the Earth, Jupiter's Galilean moons, Saturn's moons, Halley's comet in 1986, 2P/Encke and 342P/SOHO lining up with the Sun in 2027 and the Oort cloud
+- [Preset examples](presets/README.md): twelve ready-made views, one `.yml` file each, to paste into **View/Edit YAML**: the whole solar system (the view the app opens with the first time and **Reset view** restores), the planets' loops in our sky over 30 years, Pluto and its moons, the Apophis flyby from the Earth and from Apophis, Haumea with its moons, Mars's loop seen from the Earth, Jupiter's Galilean moons, Saturn's moons, Halley's comet in 1986, 2P/Encke and 342P/SOHO lining up with the Sun in 2027 and the Oort cloud
 
 ## Method and sources
 
