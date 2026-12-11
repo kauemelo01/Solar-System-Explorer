@@ -538,10 +538,15 @@ const winOf=(W,t)=>{let k=0;while(k<W.length-1&&t>W[k][1])k++;return k};
 //   before going back and from after going on.
 const MOON_EASE=10957.5;
 // a windowed fit's averages over the half of its windows nearest each edge, weighted by window length: [mean motion at each window's
-// middle, pericentre drift, node drift (degrees per day), a (km), e, inclination (degrees)]; [start half, end half] (a single window is both)
+// middle, pericentre drift, node drift (degrees per day), a (km), e, inclination (degrees)]; [start half, end half] (a single window is both).
+// A window whose a or mean motion is more than 1.5 times off the median of its half (or of the other sign) is left out: like a short edge
+// window, a full-length one can match a moon's positions with numbers far from its orbit (S/2023 S 44's 2040.0-2042.5 reads 244 million km and
+// e 0.95, with almost no speed along it, against its usual 21 million km and 0.44), and that one window made its average 21% too large.
 function fitHalves(f){if(f.halves)return f.halves;const W=f.w,mid=(W[0][0]+W[W.length-1][1])/2;
- const av=side=>{const s=[0,0,0,0,0,0];let L=0;for(const w of W){const m=(w[0]+w[1])/2,l=w[1]-w[0];if(W.length>1&&(side?m<mid:m>mid))continue;
-  s[0]+=(w[3]+w[8]*m)*l;s[1]+=w[5]*l;s[2]+=w[7]*l;s[3]+=w[9]*l;s[4]+=w[10]*l;s[5]+=w[11]*l;L+=l}return s.map(x=>x/L)};
+ const nm=w=>w[3]+w[8]*(w[0]+w[1])/2,med=x=>x.sort((p,q)=>p-q)[x.length>>1],off=(x,y)=>!(x/y>2/3&&x/y<1.5);
+ const av=side=>{const H=W.filter(w=>W.length<2||(side?(w[0]+w[1])/2>=mid:(w[0]+w[1])/2<=mid)),ma=med(H.map(w=>w[9])),mn=med(H.map(nm));
+  const s=[0,0,0,0,0,0];let L=0;for(const w of H){const l=w[1]-w[0];if(off(w[9],ma)||off(nm(w),mn))continue;
+  s[0]+=nm(w)*l;s[1]+=w[5]*l;s[2]+=w[7]*l;s[3]+=w[9]*l;s[4]+=w[10]*l;s[5]+=w[11]*l;L+=l}return s.map(x=>x/L)};
  return f.halves=[av(0),av(1)]}
 // the osculating orbit of a moon at the start (side 0) or end (side 1) of its windowed fit, from its position and velocity there (the edge
 // window's own model, just inside), with GM from its average orbit over that half of the fit (n^2 a^3): {a (display units), e, i, node, w
