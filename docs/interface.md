@@ -102,7 +102,7 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
 - **View**: **Labels**, **Distance rings (AU)** (circles at 1, 2, 5, 10, 20, 30, 50 and 100 AU around the body held still, in the ecliptic plane), and framing buttons: **Inner planets** or **Whole system**. **View/Edit YAML** opens the screen as text ([View/Edit YAML](#viewedit-yaml)). **Reset view** applies the [Standard View](presets/README.md#standard-view) preset and clears the saved settings, just like the [`reset` address flag](#address-flags).
 - **Images**:
   - **Realistic surface textures** (on by default): off, every body uses its painted texture, Saturn's rings the painted ring, the Earth shows no city lights, the surface notes on the cards are hidden, and no map files are downloaded; turning it back on reuses any maps already downloaded ([Surface maps](sources.md#surface-maps));
-  - **Sky map detail**: **Auto** (8K on capable devices, otherwise 4K), **4K** or **8K**. Forcing 8K still falls back to 4K if the 8K file fails to load; the 8K option is disabled on devices whose graphics cannot show textures 8192 pixels wide. Each map is downloaded at most once per visit ([Sky map loading](#sky-map-loading)).
+  - **Sky map detail**: **Auto** (8K on capable devices, otherwise 4K), **4K** or **8K**. **8K** can be chosen on any device: if the 8K map fails to load, or the device's graphics cannot show textures 8192 pixels wide (it is then not downloaded), the choice goes back to **4K**. Each map is downloaded at most once per visit ([Sky map loading](#sky-map-loading)).
 
 ## Catalogue Menu
 
@@ -372,7 +372,7 @@ In practice:
 
 Each device normally downloads only one file: 6.9 MB for 8K or 2.2 MB for 4K. On capable devices the sky appears once the 8K map has arrived, so it takes a little longer to show up than when the 4K map loaded first.
 
-**Choosing the size:** *Images → Sky map detail* ([the menu](#the-menu)) overrides the rule above. The logic is in `index.html`, next to the comment `Sky map size`.
+**Choosing the size:** *Images → Sky map detail* ([the menu](#the-menu)) overrides the rule above. Choosing **8K** goes back to **4K** if the 8K map fails to load, or straight away on devices whose graphics cannot show textures 8192 pixels wide. The logic is in `index.html`, next to the comment `Sky map size`.
 
 ### Surface map processing
 

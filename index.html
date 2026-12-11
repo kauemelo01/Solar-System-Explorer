@@ -1050,16 +1050,17 @@ const mwMat=new THREE.ShaderMaterial({uniforms:{map:{value:null},k:{value:1.}},s
  fragmentShader:'uniform sampler2D map;uniform float k;varying vec3 vD;const float E=0.40909280;void main(){vec3 d=normalize(vD);float xe=d.x,ye=-d.z,ze=d.y;float yq=cos(E)*ye-sin(E)*ze,zq=sin(E)*ye+cos(E)*ze;float ra=atan(yq,xe);float u=fract(.5-ra/6.28318531),v=.5+asin(clamp(zq,-1.,1.))/3.14159265;vec3 c=texture2D(map,vec2(u,v)).rgb;gl_FragColor=vec4(c*k,1.);}'});
 const mw=new THREE.Mesh(new THREE.SphereGeometry(9,64,32),mwMat);mw.renderOrder=0;mw.visible=false;starScene.add(mw);
 // Sky map size: S.skyRes is 'auto', '4k' or '8k' (side panel). Auto tries 8K first if the GPU supports 8192-px textures and the screen's long side is >= 1600 device px,
-// otherwise 4K; any 8K attempt falls back to 4K if it fails. Loaded maps are kept, so switching back does not download again (docs/interface.md#sky-map-loading)
+// otherwise 4K; any 8K attempt falls back to 4K if it fails. 8K can always be chosen: if its map fails to load, or the GPU cannot hold 8192-px textures (then it
+// is not downloaded), the choice goes back to 4K. Loaded maps are kept, so switching back does not download again (docs/interface.md#sky-map-loading)
 const SKY8_OK=renderer.capabilities.maxTextureSize>=8192,SKY_AUTO8=SKY8_OK&&Math.max(screen.width,screen.height)*(devicePixelRatio||1)>=1600,skyTex={};let skyReq=0;
-if(S.skyRes==='8k'&&!SKY8_OK)S.skyRes='auto';
 let SKY_READY=!S.skyp.mw,SKY_LOADING=false,SKY_MSG='Loading the sky map…';   // the start-up splash waits for this (docs/interface.md#start-up)
 function loadSky(){const req=++skyReq,want=(S.skyRes==='8k'||(S.skyRes==='auto'&&SKY_AUTO8))?['8k','4k']:['4k'],L=new THREE.TextureLoader();
  SKY_LOADING=true;
  const settled=()=>{SKY_READY=true;SKY_LOADING=false;catRetry()};
  const use=(k,t)=>{if(req!==skyReq)return;const old=mwMat.uniforms.map.value;mwMat.uniforms.map.value=t;if(old&&old!==t)old.dispose();mw.visible=S.skyp.mw;mwMat.userData.res=k;settled()};
- const next=i=>{if(req!==skyReq)return;const k=want[i];if(!k){settled();return}if(!skyTex[k]&&!SKY_READY){SKY_MSG='Loading the sky map ('+(k==='8k'?'8K':'4K')+' resolution)…';window.__boot&&__boot.status(SKY_MSG)}if(skyTex[k])return use(k,skyTex[k]);
-  L.load('sky/starmap_'+k+'.jpg',t=>{t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;skyTex[k]=t;use(k,t)},undefined,()=>next(i+1))};
+ const back=i=>{if(want[i]==='8k'&&S.skyRes==='8k'){S.skyRes='4k';save()}next(i+1)};   // a chosen 8K that cannot be shown: back to 4K
+ const next=i=>{if(req!==skyReq)return;const k=want[i];if(!k){settled();return}if(k==='8k'&&!SKY8_OK)return back(i);if(!skyTex[k]&&!SKY_READY){SKY_MSG='Loading the sky map ('+(k==='8k'?'8K':'4K')+' resolution)…';window.__boot&&__boot.status(SKY_MSG)}if(skyTex[k])return use(k,skyTex[k]);
+  L.load('sky/starmap_'+k+'.jpg',t=>{t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;skyTex[k]=t;use(k,t)},undefined,()=>{if(req!==skyReq)return;back(i);renderUI()})};
  next(0)}
 loadSky();
 // stars: Yale Bright Star Catalogue (9,096 stars to V 6.5)
@@ -2022,7 +2023,7 @@ function renderUI(){
  $('play').setAttribute('aria-label',S.playing?'Pause':'Play');
  if(mobileView.matches){$('mPlayIco').innerHTML=$('playIco').innerHTML;$('mPlay').ariaLabel=$('play').ariaLabel;syncMobileObject()}
  syncTrailUI();$('lbls').checked=S.labels;$('realTex').checked=S.realTex;
- $('skyRes').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===S.skyRes);if(b.dataset.v==='8k'){b.disabled=!SKY8_OK;b.title=SKY8_OK?'':'This device\'s graphics cannot show 8K textures'}});
+ $('skyRes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.skyRes));
  $('rings').checked=S.rings;ringG.visible=S.rings;syncOutlineUI()}
 const _h=[0,0,0],_hc=[0,0,0];
 // camera position (docs/interface.md#the-camera-position-card): distance, ecliptic latitude and longitude, all as seen from the selected object
@@ -2686,7 +2687,7 @@ function yamlPlan(doc){const E=[],P={},isMap=v=>v&&typeof v==='object'&&!Array.i
  const cn=map(sky.constellations,'show.sky.constellations');keys(cn,['on','set','figures','boundaries'],'show.sky.constellations');
  P.skyp.con=bool(cn.on,'show.sky.constellations.on');P.skyp.conFig=bool(cn.figures,'show.sky.constellations.figures');P.skyp.conBnd=bool(cn.boundaries,'show.sky.constellations.boundaries');
  const cs=pick(cn.set,'show.sky.constellations.set',['all','zodiac']);P.skyp.conMode=cs?'zod':'all';
- const res=pick(sh.sky_resolution,'show.sky_resolution',['auto','4k','8k']);P.skyRes=['auto','4k','8k'][res??0];if(P.skyRes==='8k'&&!SKY8_OK)E.push('show.sky_resolution: this device\'s graphics cannot show 8K textures');
+ const res=pick(sh.sky_resolution,'show.sky_resolution',['auto','4k','8k']);P.skyRes=['auto','4k','8k'][res??0];
  const all=allMoonKeys(),MW={'all moons':all,all:all,'major moons':yMajor(),'no moons':[],none:[]};let mg=sh.moon_groups==null?[]:sh.moon_groups;   // as the menu's Moons buttons
  const mw=g=>MW[String(g).trim().toLowerCase().replace(/\s+/g,' ')];if(!Array.isArray(mg)&&mw(mg))mg=mw(mg);else if(Array.isArray(mg)&&mg.some(mw))mg=[...new Set(mg.flatMap(g=>mw(g)||[g]))];
  if(!Array.isArray(mg))E.push('show.moon_groups: all moons, major moons, no moons, or a list such as [jupiter:galilean]');
