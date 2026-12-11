@@ -14,7 +14,7 @@ Sol In Motion is designed primarily for desktop. A mobile version is also availa
 - **The camera position card** (bottom right on wide desktop screens; on phones, **Coordinates** in the menu's View section): where the camera is ([The camera position card](#the-camera-position-card)).
 - **The performance readout** (top centre, only when `?perf` or `#perf` is added to the address): the frame rate and how much drawing each frame takes ([Performance readout](#performance-readout)).
 - **Catalogue Menu** (full screen, opened with the book icon): every object with a picture and a short description ([Catalogue Menu](#catalogue-menu)).
-- **About** opens a full screen with the project's logo, date of the last update, description, an **Install app** button where the browser offers one ([The installed app](#the-installed-app)), the license, a link to [Privacy](privacy.md), and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, select the logo to the left of **Sol In Motion** at the top of the menu. Use **✕** or `Esc` to return.
+- **About** opens a full screen with the project's logo, the date of the last data update (the newest change of a source in [Sources](sources.md) or the [object catalogue](catalogue)), description, an **Install app** button where the browser offers one ([The installed app](#the-installed-app)), the license, a link to [Privacy](privacy.md), and links to the author's GitHub and LinkedIn. On phones, tap the logo to the left of **Find an object**. On desktop, select the logo to the left of **Sol In Motion** at the top of the menu. Use **✕** or `Esc` to return.
 
 On desktop screens at least 1280 px wide, the menu (360 px) runs the full height of the window beside the centred time bar. On narrower desktop screens the menu stops above it, and the time bar shifts left as needed to make room for the camera position card.
 
@@ -100,9 +100,6 @@ Each section folds and unfolds when you select its heading. On desktop, the arro
 - **Beyond the solar system**: **Milky Way & faint stars**, **Nebulae, clusters & galaxies**, **Bright star names**, **Stars with known planets**, and **Constellations (IAU)** (off by default) with **All 88** or **Zodiac (13)**, **Figures** and **Boundaries** ([constellations](catalogue/constellations.md)).
 - **Trails**: a length slider for each group of bodies ([Trails](#trails)).
 - **View**: **Labels**, **Distance rings (AU)** (circles at 1, 2, 5, 10, 20, 30, 50 and 100 AU around the body held still, in the ecliptic plane), and framing buttons: **Inner planets** or **Whole system**. **View/Edit YAML** opens the screen as text ([View/Edit YAML](#viewedit-yaml)). **Reset view** applies the [Standard View](presets/README.md#standard-view) preset and clears the saved settings, just like the [`reset` address flag](#address-flags).
-- **Images**:
-  - **Realistic surface textures** (on by default): off, every body uses its painted texture, Saturn's rings the painted ring, the Earth shows no city lights, the surface notes on the cards are hidden, and no map files are downloaded; turning it back on reuses any maps already downloaded ([Surface maps](sources.md#surface-maps));
-  - **Sky map detail**: **Auto** (8K on capable devices, otherwise 4K), **4K** or **8K**. **8K** can be chosen on any device: if the 8K map fails to load, or the device's graphics cannot show textures 8192 pixels wide (it is then not downloaded), the choice goes back to **4K**. Each map is downloaded at most once per visit ([Sky map loading](#sky-map-loading)).
 
 ## Catalogue Menu
 
@@ -118,7 +115,7 @@ The book icon opens a full-screen page listing **every object in the app**: 703 
 
 **Pictures** are drawn in the browser during startup:
 
-- **Bodies** as a lit globe from the same surface map the app uses on the body: its real map ([Surface maps](sources.md#surface-maps)) or, where it has none or *Realistic surface textures* is off, its painted texture; with its rings, at their true radii, if it has any. Bodies drawn as plain shapes in the app (most small moons) get a shaded, irregular shape in their own colour.
+- **Bodies** as a lit globe from the same surface map the app uses on the body: its real map ([Surface maps](sources.md#surface-maps)) or, where it has none or `realistic_textures` is off ([Image settings](#image-settings)), its painted texture; with its rings, at their true radii, if it has any. Bodies drawn as plain shapes in the app (most small moons) get a shaded, irregular shape in their own colour.
 - **Comets** illustrated when active, with a glowing coma, a narrow blue ion tail and a broader, curved dust tail.
 - **Stars, stars with planets and deep-sky objects** as a cut of NASA's star map centred on their position; a deep-sky object that has a NASA reference image shows that image's thumbnail from the [NASA Image and Video Library](https://images.nasa.gov/) instead.
 - **Constellations** as a cut of the star map with NASA's constellation figure drawn over it.
@@ -287,6 +284,13 @@ This is the text the page shows for that view, in full. Twelve ready-made views,
 
 If the camera cannot go where the YAML says (too close to the object, more than 250,000 AU away, or in `fixed` and `geo` outside the orbit's range, from 2% of the radius above the surface to 4.62 radii from the centre), the page applies everything else and says why the camera was not moved; it stays open, and the camera is not put in the orbit either.
 
+### Image settings
+
+Two settings in `show` are set only here, not in the menu:
+
+- **`realistic_textures`** (`true` by default): `false`, every body uses its painted texture, Saturn's rings the painted ring, the Earth shows no city lights, the surface notes on the cards are hidden, and no map files are downloaded; `true` again reuses any maps already downloaded ([Surface maps](sources.md#surface-maps));
+- **`sky_resolution`**: `auto` (8K on capable devices, otherwise 4K), `4k` or `8k`. `8k` can be chosen on any device: if the 8K map fails to load, or the device's graphics cannot show textures 8192 pixels wide (it is then not downloaded), the choice goes back to `4k`. Each map is downloaded at most once per visit ([Sky map loading](#sky-map-loading)).
+
 ## Trails
 
 A trail is the path a body has followed **as seen from the body held still**. With the Sun held still, planets trace their orbits; with Earth held still, Mars traces its loops in the sky; and a moon's trail combines its orbit with its planet's path.
@@ -372,7 +376,7 @@ In practice:
 
 Each device normally downloads only one file: 6.9 MB for 8K or 2.2 MB for 4K. On capable devices the sky appears once the 8K map has arrived, so it takes a little longer to show up than when the 4K map loaded first.
 
-**Choosing the size:** *Images → Sky map detail* ([the menu](#the-menu)) overrides the rule above. Choosing **8K** goes back to **4K** if the 8K map fails to load, or straight away on devices whose graphics cannot show textures 8192 pixels wide. The logic is in `index.html`, next to the comment `Sky map size`.
+**Choosing the size:** `sky_resolution` in View/Edit YAML ([Image settings](#image-settings)) overrides the rule above. Choosing `8k` goes back to `4k` if the 8K map fails to load, or straight away on devices whose graphics cannot show textures 8192 pixels wide. The logic is in `index.html`, next to the comment `Sky map size`.
 
 ### Surface map processing
 
@@ -388,14 +392,14 @@ All of the steps below are done by [`tools/textures/build_textures.py`](../tools
 
 ### How surface maps load
 
-1. **Each body starts in its plain colour** and switches to its map when the file arrives. Maps are downloaded only while realistic textures are on (see below, and [the menu](#the-menu)), and then every map is requested as soon as the page opens, not when you fly to a body.
+1. **Each body starts in its plain colour** and switches to its map when the file arrives. Maps are downloaded only while realistic textures are on (see below), and then every map is requested as soon as the page opens, not when you fly to a body.
 2. **Capable devices try the large map first** (same test as the [sky map](#sky-map-loading)); if it fails they load the 2K map. Other devices load the 2K map directly. The test is made once, when the page opens. Saturn's ring strip follows the same rule (8192 px, then 2048 px).
 3. **The painted texture is the fallback**, used only if every file for that body fails to load.
 4. **The Earth's night map** loads after its day map, with the same choice of size (`earth_night_hi.jpg` or `earth_night_2k.jpg`). Until it arrives, or if it fails, the night side is dark with no city lights.
 
-There is no manual choice of size for surface maps: the *Auto / 4K / 8K* buttons under *Images → Sky map detail* apply to the sky map only.
+There is no manual choice of size for surface maps: `sky_resolution` applies to the sky map only.
 
-**Turning them off:** *Images → Realistic surface textures* ([the menu](#the-menu)) switches every real map off, and no map files are then downloaded.
+**Turning them off:** `realistic_textures: false` in View/Edit YAML ([Image settings](#image-settings)) switches every real map off, and no map files are then downloaded.
 
 **Sphere detail.** Bodies with a map are drawn as smoother spheres (64 × 40 segments, as for the planets) so the map does not look faceted; other moons and small bodies use 32 × 20. Sizes and shapes are unchanged, and Vesta, Phobos and Deimos keep their lumpy shapes.
 

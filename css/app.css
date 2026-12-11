@@ -41,8 +41,6 @@ details.mp[data-on=true]{border-color:rgba(139,184,255,.45)}
 .g.q{color:var(--mute)}
 .qrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .qrow .g.q[aria-pressed=true]{color:var(--ink);background:var(--hi);border-color:var(--accent)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
-.row>span{flex:none}
 .sw{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .switchPair{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(min-content,1.25fr);gap:6px}
 .switchPair .sw{gap:6px}
@@ -69,9 +67,7 @@ select,#find{font:16px Jost,sans-serif;color:var(--ink);background:#151b29;borde
 input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
 output{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.seg.seg3{grid-template-columns:1fr 1fr 1fr}
-:is(#conMode,#skyRes) button{min-height:34px}
-.seg button:disabled{color:var(--mute);cursor:not-allowed;opacity:.55}
+#conMode button{min-height:34px}
 .btn{min-height:44px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font:500 14px Jost,sans-serif;cursor:pointer;padding:0 12px;white-space:nowrap}
 .btn:hover,.g:hover{background:rgba(255,255,255,.06)}
 .ib{width:44px;height:44px;display:grid;place-items:center;padding:0;flex:none}

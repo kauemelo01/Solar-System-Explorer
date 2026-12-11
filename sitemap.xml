@@ -3,7 +3,8 @@
      - docs/sources.md and docs/catalogue/*.md: change the date only when a source is added, removed or changed
        (a cited reference, or the data taken from it). Wording, link and layout edits do not count.
      - Every other page: the date of its last change.
-     The newest date here is also the "Last updated" date on the app's About screen. -->
+     The newest date of docs/sources.md and docs/catalogue/*.md is also the "Last updated" date on the app's About screen;
+     the other pages' dates do not count. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://kauemelo01.github.io/Solar-System-Explorer/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://kauemelo01.github.io/Solar-System-Explorer/docs/</loc><lastmod>2026-12-09</lastmod></url>

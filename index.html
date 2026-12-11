@@ -82,7 +82,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Jost,system-u
 #splash button:hover{border-color:var(--accent)}
 #splash a{color:var(--accent)}
 </style>
-<link rel="stylesheet" href="css/app.css?v=2">
+<link rel="stylesheet" href="css/app.css?v=3">
 <link rel="stylesheet" href="css/mobile.css?v=card-close-size">
 </head>
 <body>
@@ -222,12 +222,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Jost,system-u
     </button>
     <button class="btn bIco" id="yamlOpen" type="button" aria-controls="yamlPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 11h6M9 14h4M9 17h6"/></svg><span>View/Edit YAML</span></button>
    </div>
-  </details>
-  <details class="sec" open><summary>Images</summary>
-   <label class="sw"><input type="checkbox" id="realTex" checked> Realistic surface textures</label>
-   <p class="sub">Spacecraft maps where they exist. Off: painted textures only, with nothing extra to download.</p>
-   <div class="row"><span>Sky map detail</span></div>
-   <div class="seg seg3" id="skyRes"><button data-v="auto" aria-pressed="true">Auto</button><button data-v="4k" aria-pressed="false">4K</button><button data-v="8k" aria-pressed="false">8K</button></div>
   </details>
    <p class="hint">Drag to orbit, Shift + drag to tilt, scroll or pinch to zoom, click a name to fly to it, double-click or Enter to hold it still. Keys: Space pause, ← → speed, R reverse, T trails, O orbit outlines, C catalogue, Backspace previous object (Shift + Backspace next), / find, F fullscreen, W A S D lat. lon., Q E roll, Esc straighten.</p>
  </div>
@@ -1049,7 +1043,7 @@ const mwMat=new THREE.ShaderMaterial({uniforms:{map:{value:null},k:{value:1.}},s
  vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform sampler2D map;uniform float k;varying vec3 vD;const float E=0.40909280;void main(){vec3 d=normalize(vD);float xe=d.x,ye=-d.z,ze=d.y;float yq=cos(E)*ye-sin(E)*ze,zq=sin(E)*ye+cos(E)*ze;float ra=atan(yq,xe);float u=fract(.5-ra/6.28318531),v=.5+asin(clamp(zq,-1.,1.))/3.14159265;vec3 c=texture2D(map,vec2(u,v)).rgb;gl_FragColor=vec4(c*k,1.);}'});
 const mw=new THREE.Mesh(new THREE.SphereGeometry(9,64,32),mwMat);mw.renderOrder=0;mw.visible=false;starScene.add(mw);
-// Sky map size: S.skyRes is 'auto', '4k' or '8k' (side panel). Auto tries 8K first if the GPU supports 8192-px textures and the screen's long side is >= 1600 device px,
+// Sky map size: S.skyRes is 'auto', '4k' or '8k' (View/Edit YAML: sky_resolution). Auto tries 8K first if the GPU supports 8192-px textures and the screen's long side is >= 1600 device px,
 // otherwise 4K; any 8K attempt falls back to 4K if it fails. 8K can always be chosen: if its map fails to load, or the GPU cannot hold 8192-px textures (then it
 // is not downloaded), the choice goes back to 4K. Loaded maps are kept, so switching back does not download again (docs/interface.md#sky-map-loading)
 const SKY8_OK=renderer.capabilities.maxTextureSize>=8192,SKY_AUTO8=SKY8_OK&&Math.max(screen.width,screen.height)*(devicePixelRatio||1)>=1600,skyTex={};let skyReq=0;
@@ -2022,8 +2016,7 @@ function renderUI(){
  $('rev').setAttribute('aria-pressed',S.dir<0);$('playIco').innerHTML=S.playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5l12 7-12 7z"/>';
  $('play').setAttribute('aria-label',S.playing?'Pause':'Play');
  if(mobileView.matches){$('mPlayIco').innerHTML=$('playIco').innerHTML;$('mPlay').ariaLabel=$('play').ariaLabel;syncMobileObject()}
- syncTrailUI();$('lbls').checked=S.labels;$('realTex').checked=S.realTex;
- $('skyRes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.skyRes));
+ syncTrailUI();$('lbls').checked=S.labels;
  $('rings').checked=S.rings;ringG.visible=S.rings;syncOutlineUI()}
 const _h=[0,0,0],_hc=[0,0,0];
 // camera position (docs/interface.md#the-camera-position-card): distance, ecliptic latitude and longitude, all as seen from the selected object
@@ -2261,8 +2254,6 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 $('pairOnly').onchange=e=>setPair(e.target.checked);
 $('lbls').onchange=e=>{S.labels=e.target.checked;save()};
 $('rings').onchange=e=>{S.rings=e.target.checked;renderUI();save()};
-$('realTex').onchange=e=>{S.realTex=e.target.checked;applyTextures();refreshCatalogueTextures();renderUI();save()};
-$('skyRes').onclick=e=>{const v=e.target.dataset.v;if(!v||e.target.disabled||v===S.skyRes)return;S.skyRes=v;loadSky();renderUI();save()};
 const moonOutlineInput=$('orbits'),outlineInputs=document.querySelectorAll('[data-ol]');
 const outlinesAll=$('outlinesAll'),outlinesNone=$('outlinesNone');
 const outlineGroups=Object.keys(S.ol);
@@ -2329,7 +2320,9 @@ async function loadAboutUpdated(){
   const response=await fetch('sitemap.xml',{cache:'no-cache'});
   if(!response.ok)return;
   const sitemap=new DOMParser().parseFromString(await response.text(),'application/xml');
-  const dates=Array.from(sitemap.getElementsByTagNameNS('*','lastmod'),tag=>tag.textContent.trim().slice(0,10));
+  // the newest date of docs/sources and the catalogue pages, which change date only when a source does (sitemap.xml); other pages do not count
+  const text=(u,tag)=>u.getElementsByTagNameNS('*',tag)[0]?.textContent.trim()||'';
+  const dates=Array.from(sitemap.getElementsByTagNameNS('*','url')).filter(u=>/\/docs\/(sources|catalogue\/[^/]+)\.html$/.test(text(u,'loc'))).map(u=>text(u,'lastmod').slice(0,10));
   const latest=dates.filter(date=>/^\d{4}-\d{2}-\d{2}$/.test(date)).sort().pop();
   if(!latest)return;
   const time=row.querySelector('time');
