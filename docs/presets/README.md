@@ -4,11 +4,11 @@
 
 Twelve ready-made views for [View/Edit YAML](../interface.md#viewedit-yaml), one file each. To use one, open its file below and copy all of its text, open **View/Edit YAML** in the app (menu → View), select all the text there and paste the preset over it, then select **Apply**.
 
-The YAML is absolute: anything a preset leaves out is off (or 0°), or, for a value that has no off, takes its value on first opening (the date now, the speed 1 month / s, `direction` forward, and so on). Each preset sets the whole screen as shown, whatever was on before.
+The YAML is absolute: anything a preset leaves out is off (or 0°), or, for a value that has no off, takes a default (the date now, the speed 1 month / s, `direction` forward, and so on). Each preset sets the whole screen as shown, whatever was on before.
 
 ## Standard View
 
-[`standard-view.yml`](standard-view.yml): start here, with the whole solar system laid out in front of you. This is also the view the app restores when you select **Reset view** (menu → View) or use the [`reset` address flag](../interface.md#address-flags). From 5 AU, 30° above the ecliptic (longitude 0°), you look down on the Sun, held still and selected, with every small-body group, moon group, belt and orbit outline switched on, the distance rings off and the menu collapsed. From 1 January 2026, time runs at 1 week / s and every body leaves a 3-month trail, so the inner planets chase each other round the Sun (the Earth once every 52 seconds) inside the main belt and the Trojans. The file leaves out the focused view, and gives the `screen` section only the collapsed menu, so the rest is off: not in fullscreen, no phone panel.
+[`standard-view.yml`](standard-view.yml): start here, with the whole solar system laid out in front of you. This is also the view the app opens with the first time (with nothing saved), and the one it restores when you select **Reset view** (menu → View) or use the [`reset` address flag](../interface.md#address-flags). From 5 AU, 30° above the ecliptic (longitude 0°), you look down on the Sun, held still and selected, with every small-body group, moon group, belt and orbit outline switched on, the distance rings off and the menu collapsed. From 1 January 2026, time runs at 1 week / s and every body leaves a 3-month trail, so the inner planets chase each other round the Sun (the Earth once every 52 seconds) inside the main belt and the Trojans. The file leaves out the focused view, and gives the `screen` section only the collapsed menu, so the rest is off: not in fullscreen, no phone panel.
 
 ## Planet trails over 30 years
 

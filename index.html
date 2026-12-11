@@ -676,10 +676,12 @@ const SPEEDS=[['Real time',1/86400],['1 hour / s',1/24],['6 hours / s',.25],['1 
 // turns it off; reset removes itself.
 const routeHas=k=>(location.search.slice(1)+'&'+location.hash.slice(1)).split('&').some(x=>x.split('=')[0]===k);
 const routeDrop=k=>{const f=(t,c)=>{const p=t.slice(1).split('&').filter(x=>x&&x.split('=')[0]!==k);return p.length?c+p.join('&'):''};return location.pathname+f(location.search,'?')+f(location.hash,'#')};
-// reset on loading: the saved settings cleared here, the Standard View applied once the first frame is drawn
+// reset on loading: the saved settings cleared here, the Standard View applied once the first frame is drawn. With nothing saved (a first
+// start, or storage the browser does not allow) the app opens on the Standard View too, exactly as Reset view leaves it (BOOT_STD).
 const BOOT_RESET=routeHas('reset');
 if(BOOT_RESET){try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}history.replaceState(null,'',routeDrop('reset'))}
-const S_DEF=()=>({center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'}),S=S_DEF();   // S_DEF: the first-opening state
+const BOOT_STD=(()=>{try{return !localStorage.getItem('sse-prefs-v2')}catch(e){return true}})();
+const S_DEF=()=>({center:'sun',focus:'sun',jd:nowJD(),playing:true,dir:1,speed:5,labels:true,rings:true,orbits:true,ol:{p:false,dwarf:false,candidate:false,asteroid:false,comet:false},mg:[],cat:{dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto'}),S=S_DEF();   // S_DEF: the state the saved settings are laid over (with none saved, the Standard View follows)
 try{const p=JSON.parse(localStorage.getItem('sse-prefs-v2')||'{}');Object.assign(S,p);S.cat=Object.assign({dwarf:false,candidate:false,asteroid:false,comet:false,belt:false,hildas:false,trojans:false,ntrojans:false,kuiper:false,oort:false},p.cat||{});S.skyp=Object.assign({mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},p.skyp||{});S.ol=Object.assign({p:false,dwarf:false,candidate:false,asteroid:false,comet:false},p.ol||{});if(!byId[S.center])S.center='sun';S.focus=S.center}catch(e){}
 let MG=new Set(S.mg);
 // trail lengths in days: p planets, m major moons, s minor moons, then each small-body group; prefs saved until 25 November 2026 kept
@@ -2502,7 +2504,7 @@ function frame(now){
  if(moving)idleLeft=SETTLE;else if(idleLeft>0)idleLeft--;else{last=now;resLast=0;if(PERF_HUD&&!idleShown){idleShown=true;perfIdle()}requestAnimationFrame(frame);return}
  idleShown=false;inFrame=true;adaptRes(now);
  const t0=performance.now();trailRebuilds=0;const dt=Math.min(.1,(now-last)/1000);last=now;
- if(S.playing){S.jd+=S.dir*SPEEDS[S.speed][1]*dt;if(S.jd<JD_MIN||S.jd>JD_MAX){S.jd=Math.min(JD_MAX,Math.max(JD_MIN,S.jd));S.playing=false;renderUI()}}
+ if(S.playing&&!stdHold()){S.jd+=S.dir*SPEEDS[S.speed][1]*dt;if(S.jd<JD_MIN||S.jd>JD_MAX){S.jd=Math.min(JD_MAX,Math.max(JD_MIN,S.jd));S.playing=false;renderUI()}}
  const jd=S.jd,C=byId[S.center];
  // positions: parents first (OBJ order guarantees it)
  for(const o of OBJ){o.need=o.orb!=='sat'||vis(o)||o.id===S.focus||o.id===fFrom;if(!o.need||o.positionJD===jd)continue;
@@ -2573,6 +2575,8 @@ function frame(now){
  if(trailRebuilds>=8)idleLeft=SETTLE;   // trails still waiting to be rebuilt at a new level of detail
  inFrame=false;requestAnimationFrame(frame)}
 let FIRST=false,SPLASH_OFF=false,CAT_STATUS=false,catWarmUntil;window.__boot&&__boot.status('Drawing the first frame…');
+// opening on the Standard View, the clock waits at its date until the start-up splash has gone, so the view starts as Reset view gives it
+let STD_HOLD=BOOT_STD;const stdHold=()=>STD_HOLD&&(STD_HOLD=(e=>!!e&&!e.classList.contains('gone'))(document.getElementById('splash')));
 resize();buildRings();buildMoonUI();applyVis();applySky();renderUI();renderInfo();
 requestAnimationFrame(frame);
 /* ---------- View/Edit YAML (the ?yaml page; docs/interface.md#viewedit-yaml) ----------
@@ -2734,11 +2738,11 @@ function yHiLine(l){const i=yCmt(l),code=l.slice(0,i),cm=l.slice(i),m=code.match
 function yamlPaint(){yamlHi.innerHTML=yamlText.value.split('\n').map(yHiLine).join('\n')+'\n ';yamlHi.scrollTop=yamlText.scrollTop}
 yamlText.addEventListener('input',yamlPaint);yamlText.addEventListener('scroll',()=>{yamlHi.scrollTop=yamlText.scrollTop;yamlHi.scrollLeft=yamlText.scrollLeft});
 $('yamlWrap').onchange=e=>{$('yamlBox').classList.toggle('nowrap',!e.target.checked);yamlHi.scrollTop=yamlText.scrollTop;yamlHi.scrollLeft=yamlText.scrollLeft};   // Wrap text: on by default
-let yamlPushed=false;
+let yamlPushed=false,RESETTING=false;   // RESETTING: Reset view is still placing the camera, which the YAML page waits for
 function openYaml(push){track('yaml_open');if(push&&!routeHas('yaml')){history.pushState({yaml:1},'',location.pathname+location.search+(location.hash?location.hash+'&yaml':'#yaml'));yamlPushed=true}
  if(mobileView.matches)setMobilePanel('');yamlPage.hidden=false;document.body.classList.add('yaml');yamlMsg.textContent='';
  const fill=()=>{yamlText.value=yamlOut();yamlPaint();yamlText.focus({preventScroll:true});yamlText.setSelectionRange(0,0);yamlText.scrollTop=0;yamlHi.scrollTop=0};
- FIRST?fill():requestAnimationFrame(function w(){FIRST?fill():requestAnimationFrame(w)})}
+ const go=()=>FIRST&&!RESETTING?fill():requestAnimationFrame(go);go()}
 function closeYaml(){if(yamlPage.hidden)return;yamlPage.hidden=true;document.body.classList.remove('yaml');
  if(routeHas('yaml')){if(yamlPushed){yamlPushed=false;history.back()}else history.replaceState(history.state,'',routeDrop('yaml'))}}
 $('yamlOpen').onclick=()=>openYaml(true);$('yamlClose').onclick=closeYaml;
@@ -2749,17 +2753,17 @@ $('yamlApply').onclick=()=>{let P;yamlMsg.className='err';
  track('yaml_apply');yamlApply(P,err=>{if(err){yamlMsg.className='err';yamlMsg.textContent='Applied, except the camera: '+err+'.';return}
   closeYaml();if(panel&&mobileView.matches)setMobilePanel(panel)})};
 yamlPage.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeYaml()}});
-// Reset view and #reset: Standard View (docs/presets/standard-view.yml), written by tools/reset-view/build.js — run it again after changing that file
+// Reset view, #reset and a first start: Standard View (docs/presets/standard-view.yml), written by tools/reset-view/build.js — run it again after changing that file
 const S_STD=()=>({jd:Date.parse('2026-01-01T00:00:00Z')/864e5+2440587.5,playing:true,dir:1,speed:4,   // 2026-01-01, 1 week / s
  labels:true,rings:false,orbits:true,ol:{p:true,dwarf:true,candidate:true,asteroid:true,comet:true},   // labels, the distance rings, the moons' outlines, then each group's
  cat:{dwarf:true,candidate:true,asteroid:true,comet:true,belt:true,hildas:true,trojans:true,ntrojans:true,kuiper:true,oort:true},   // the small-body groups and the belts
  skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto',
  mg:allMoonKeys(),tl:{p:91,m:91,s:91,dwarf:91,candidate:91,asteroid:91,comet:91},   // every moon group; every trail 3 months
  center:'sun',focus:'sun',pair:false,mode:'body',fs:false,pmin:true,r:5*AU,lat:30,lon:0,roll:0});   // Sun held still, the camera 5 AU away, 30 degrees above the ecliptic, the menu collapsed
-// Reset view and #reset while the app runs: the view above, without reloading, and the saved settings cleared
-function resetView(){const clear=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}};
+// Reset view, #reset, and the Standard View on loading: the view above, without reloading, and the saved settings cleared
+function resetView(){RESETTING=true;const clear=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('sse-'))localStorage.removeItem(k)}catch(e){}};
  if(catOpen)closeCat();if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}if(mobileView.matches)setMobilePanel('');clearSky();AIM.clear();
- yamlApply(S_STD(),clear);
+ yamlApply(S_STD(),()=>{RESETTING=false;clear()});
  HIST.length=FWD.length=0;navUI();tlPrev=null;outlinePrev=null;cpLatDir=1;cpMsg('');   // ↑ and W move the latitude up again, as on first opening
  compactSettings.fill(false);desktopSettings=[...settingsHome];settingsSections.forEach((s,i)=>s.open=mobileView.matches?false:settingsHome[i]);   // the menu's sections folded as on first opening
  clear()}
@@ -2768,8 +2772,9 @@ function syncRoute(){if(routeHas('reset')){history.replaceState(null,'',routeDro
  if(routeHas('yaml')){if(yamlPage.hidden)openYaml(false)}else{yamlPushed=false;if(!yamlPage.hidden){yamlPage.hidden=true;document.body.classList.remove('yaml')}}
  if(routeHas('perf')!==!!PERF_HUD)perfSet(routeHas('perf'));
  if(RES_ON===routeHas('fullres')){RES_ON=!RES_ON;if(!RES_ON&&resI)setRes(0);wake()}}
-addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);syncRoute();
-if(BOOT_RESET)requestAnimationFrame(function w(){FIRST?resetView():requestAnimationFrame(w)});   // ?reset on loading: the Standard View, once the scene is there
+addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);
+// reset on loading, or nothing saved: the Standard View once the scene is there, then the address's other flags (so yaml shows that view)
+if(BOOT_STD)requestAnimationFrame(function w(){if(!FIRST)return requestAnimationFrame(w);resetView();syncRoute()});else syncRoute();
 // for the browser console and tests: tools/fps-bench uses PERF, S, OBJ, setCenter and res
 window.__sse={PERF,S,OBJ,byId,LOD,setFocus,setCenter,MG,applyVis,buildMoonUI,cam,res:{set:i=>{setRes(i);resT=performance.now();resN=0;wake()},get step(){return resI},steps:RES},get idle(){return idleLeft<=0}};
 }

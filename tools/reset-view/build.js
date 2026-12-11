@@ -149,7 +149,7 @@ const mgNote = { all: 'every moon group', major: 'the major moons', none: 'no mo
 
 const shown = path.relative(process.cwd(), preset).replace(/\\/g, '/');   // the path as it reads from the repository root
 const block =
-`// Reset view and #reset: ${title} (${shown}), written by tools/reset-view/build.js — run it again after changing that file
+`// Reset view, #reset and a first start: ${title} (${shown}), written by tools/reset-view/build.js — run it again after changing that file
 const S_STD=()=>({jd:${date ? `Date.parse('${date}')/864e5+2440587.5` : 'nowJD()'},playing:${b(playing)},dir:${dir},speed:${speed},   // ${date ? date.replace('T00:00:00Z', '') : 'the current date'}, ${app.SPEEDS[speed][0]}${dir < 0 ? ', backwards' : ''}${playing ? '' : ', paused'}
  labels:${b(labels)},rings:${b(rings)},orbits:${b(orbits)},ol:${obj(ol)},   // labels, the distance rings, the moons' outlines, then each group's
  cat:${obj(cat)},   // the small-body groups and the belts
@@ -171,6 +171,6 @@ if (opt.check) {
 if (found[0] === block) { console.log(opt.html + ' already has this view; nothing written.'); process.exit(0); }
 fs.writeFileSync(opt.html, html.replace(RE, block));
 console.log(block.trimEnd());
-console.log('\nWritten to ' + opt.html + '. Reset view and #reset now restore ' + title + '.');
-console.log('Check the description of the reset in docs/interface.md (the menu, and the reset address flag)');
+console.log('\nWritten to ' + opt.html + '. Reset view and #reset now restore ' + title + ', and a first start opens on it.');
+console.log('Check the description of the reset in docs/interface.md (the menu, the reset address flag, and the date and trails on a first start)');
 console.log('and in docs/presets/README.md, and update the sitemap dates of the pages you change.');

@@ -22,6 +22,8 @@ async function shots(browser, file, tag) {
   if (!m) throw new Error('window.__sse=...; not found in ' + file);
   html = html.replace(m[0], m[0] + HOOK);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+  // an empty saved-settings entry: the app opens on its built-in settings, not on the Standard View a first start gets, as in earlier versions
+  await page.addInitScript(() => { try { if (!localStorage.getItem('sse-prefs-v2')) localStorage.setItem('sse-prefs-v2', '{}'); } catch (e) {} });
   if (opt.three) await page.route('**/three.min.js', r => r.fulfill({ path: path.resolve(opt.three), contentType: 'application/javascript' }));
   await page.route(u => { const x = new URL(u); return x.href.startsWith(URL_) && (x.pathname === new URL(URL_).pathname || x.pathname.endsWith('/index.html')); },
     r => r.fulfill({ body: html, contentType: 'text/html' }));

@@ -107,11 +107,11 @@ node bench.js saturn-center --headed --html /tmp/index-before.html
 
 ### Scenarios
 
-Run `node bench.js` with no arguments for this list.
+Run `node bench.js` with no arguments for this list. Both `bench.js` and `same.js` (below) open the app with an empty saved-settings entry, so it starts on its built-in settings rather than the [Standard View](../../docs/presets/README.md#standard-view) that a first start gets. Their scenes are then the same as before first starts opened on that view, and versions from before and after that change can be compared.
 
 | Scenario | Scene |
 |---|---|
-| `default` | App start: the Sun held still, the default groups |
+| `default` | The app's built-in settings: the Sun held still, the default groups |
 | `everything` | **Show everything**: all moons, small bodies and belts |
 | `all-trails` | Everything, with every trail group on (minor moons 1 year, the rest 30 years) |
 | `earth-trails` | All trails, the Earth held still; trails loop, so they need more points |

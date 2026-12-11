@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 
 const SCENARIOS = {
-  'default':       'App start: the Sun held still, the default groups shown',
+  'default':       'Built-in settings: the Sun held still, the default groups shown',
   'everything':    '"Show everything": all moons, small bodies and belts',
   'all-trails':    'Everything, with every trail group on (minor moons 1 year, the rest 30 years)',
   'earth-trails':  'All trails, the Earth held still (trails loop, so they need more points)',
@@ -53,6 +53,8 @@ const HOOK = `window.__B={};for(const [k,f] of [['bulk',()=>bulk],['syncTrails',
   const browser = await chromium.launch({ headless: !opt.headed, args: launchArgs });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage();
+  // an empty saved-settings entry: the app opens on its built-in settings, not on the Standard View a first start gets, as in earlier versions
+  await page.addInitScript(() => { try { if (!localStorage.getItem('sse-prefs-v2')) localStorage.setItem('sse-prefs-v2', '{}'); } catch (e) {} });
 
   // Counts the bytes sent to GPU buffers (bufferSubData and bufferData) and the number of such calls.
   await page.addInitScript(() => {
