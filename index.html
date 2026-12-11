@@ -534,7 +534,7 @@ const winOf=(W,t)=>{let k=0;while(k<W.length-1&&t>W[k][1])k++;return k};
 //   position, velocity and acceleration all join smoothly. Starting from the actual motion, not from the edge window's numbers, matters: a
 //   short window fitted to a few months of a distant moon's motion reproduces its positions but need not describe a real orbit (S/2011 J 2's
 //   last, 2050.0-2050.9, reads 117 million km and e 0.95, with almost no speed along it, while its position and velocity there describe an
-//   orbit of about 20 million km, near its usual 24 million). Dimorphos, fitted before and after the DART impact, keeps its orbit from
+//   orbit of about 21 million km, near its usual 23 million). Dimorphos, fitted before and after the DART impact, keeps its orbit from
 //   before going back and from after going on.
 const MOON_EASE=10957.5;
 // a windowed fit's averages over the half of its windows nearest each edge, weighted by window length: [mean motion at each window's
@@ -1534,7 +1534,7 @@ function kepC(el,jd,w){const T=(jd-J2000)/36525,a=(el[0]+el[6]*T)*AU,e=el[1]+el[
 // A moon's window that misreads its orbit, though not its positions (left out of its average orbit: fitHalves, f.odd), is drawn within the
 // fit's span as the ellipse of the average orbit's size through the moon, along its direction of motion (rvPart with keep), so the moon still
 // sits on its outline. The window's own ellipse can be far too large (S/2023 S 44's for 2040.0-2042.5 reaches 476 million km from Saturn,
-// against about 30 million usually), and the orbit its position and velocity describe swings widely too (up to 143 million km).
+// against about 30 million usually), and the orbit its position and velocity describe is no better: on some dates it is not even closed.
 function ellC(o,jd,kw,w){if(o.fit){const f=o.fit,W=f.w,t=jd-J2000;
   if(W&&kw!=null&&!f.sb&&t>=W[0][0]&&t<=W[W.length-1][1]&&fitHalves(f)&&f.odd[kw]){winRV(o,kw,t);
    const c=rvPart(_wr,_wv,f.halves[(W[kw][0]+W[kw][1])/2>=(W[0][0]+W[W.length-1][1])/2?1:0],1,w);if(c)return c}
@@ -1552,7 +1552,7 @@ function orbParts(o,jd){
 // A moon's outline near the first or last date of its windowed fit (within the time two windows are blended over, blendB, which keeps it
 // clear of the blend at the window's other end): the window's ellipse turns into the orbit the moon's position and velocity describe on
 // the date (winRV, rvPart), which at the edge is the orbit it carries on along beyond it (moonOrbit eases from there: oscEdge), so the
-// outline joins it with no jump (S/2020 S 44's and Psamathe's would otherwise change by nearly half their size at 2050.9). Both pass
+// outline joins it with no jump (S/2020 S 44's and Psamathe's would otherwise change by 47% and 58% of their size at 2050.9). Both pass
 // through the moon, so it stays on its outline; its position is not affected. Not for small bodies, which keep the orbit they had at the edge.
 function edgeBlend(o,jd,C){const f=o.fit;if(f.sb)return C;const W=f.w,n=W.length-1,t=jd-J2000,d0=t-W[0][0],d1=W[n][1]-t;
  if(d0>=.5*(W[0][1]-W[0][0])&&d1>=.5*(W[n][1]-W[n][0]))return C;   // (most dates: farther from both edges than any blend reaches)

@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const SCENARIOS = {
   'default':       'Built-in settings: the Sun held still, the default groups shown',
   'everything':    '"Show everything": all moons, small bodies and belts',
-  'all-trails':    'Everything, with every trail group on (minor moons 1 year, the rest 30 years)',
+  'all-trails':    'Everything, with every trail group on (major and minor moons 1 year, the rest 30 years)',
   'earth-trails':  'All trails, the Earth held still (trails loop, so they need more points)',
   'saturn-center': 'All trails, Saturn held still: about 300 moon trails at once (the heaviest scene)',
   'saturn-paused': 'As saturn-center, then time paused: nothing moves, so ideally almost nothing is uploaded',

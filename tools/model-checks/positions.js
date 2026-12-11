@@ -1,5 +1,5 @@
-// Every body's position, and every orbit outline, is finite at 300 dates from the start of the app's range minus its longest trail
-// (250 years) to its end. Prints one line per problem; exit code 1 if there is any.
+// Every body's position is finite at 301 dates from the start of the app's range minus its longest trail (250 years) to its end, and
+// every orbit outline at 61 dates across the range (8 points each). Prints one line per problem; exit code 1 if there is any.
 // node positions.js [from to]   (a slice of the body list, to run in parallel; default: all)
 const T = require('./app.js'), { OBJ, helio } = T, lo = T.JD_MIN - 91312.5 - 400, fin = a => a.every(Number.isFinite);
 const [i0 = 0, i1 = OBJ.length] = process.argv.slice(2).map(Number);
