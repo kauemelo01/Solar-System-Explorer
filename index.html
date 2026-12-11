@@ -2604,7 +2604,7 @@ function yamlOut(){const a=byId[aimId()],c=camPos(),km=c.u*1e6,un=km<1?'m':km<1e
   mode=cam.orbit?cam.orbit.mode:hasBary(a)&&!AIM.has(a.id)?'bary':'body',roll=(r=>Math.round(r*1e3)===-18e4?180:r)(((camRoll()/DEG)%360+540)%360-180),b=v=>v?'true':'false',
   tl=k=>TLEN[tlIdx(S.tl[k])][1].toLowerCase(),L=[];
  L.push('# Sol In Motion — view description','format: '+Y_FORMAT,'',
-  'time:','  date: '+yDate(S.jd)+'   # UTC','  playing: '+b(S.playing),'  direction: '+(S.dir<0?'backward':'forward')+'   # forward | backward',
+  'time:','  date: '+yDate(S.jd)+'   # UTC, or now','  playing: '+b(S.playing),'  direction: '+(S.dir<0?'backward':'forward')+'   # forward | backward',
   '  speed: '+SPEEDS[S.speed][0]+'   # '+SPEEDS.map(s=>s[0]).join(' | '),'',
   'bodies:','  reference: '+S.center+'   # held still','  selected: '+S.focus,'',
   'focused_view: '+b(PAIR&&S.focus!==S.center)+'   # only the selected object and the reference','',
@@ -2660,7 +2660,7 @@ function yamlPlan(doc){const E=[],P={},isMap=v=>v&&typeof v==='object'&&!Array.i
  keys(doc,['format','time','bodies','focused_view','camera','screen','show','trails'],'');
  if(doc.format!=null&&doc.format!==Y_FORMAT)E.push('format: this page reads '+Y_FORMAT);
  const t=map(doc.time,'time');keys(t,['date','playing','direction','speed'],'time');
- P.jd=nowJD();if(t.date!=null){const ms=Date.parse(String(t.date));if(isNaN(ms))E.push('time.date: expected a UTC date and time such as 2029-04-13T21:46:00Z');else P.jd=ms/864e5+2440587.5}
+ P.jd=nowJD();if(t.date!=null&&!/^now$/i.test(String(t.date).trim())){const ms=Date.parse(String(t.date));if(isNaN(ms))E.push('time.date: expected now, or a UTC date and time such as 2029-04-13T21:46:00Z');else P.jd=ms/864e5+2440587.5}   // now: the current date and time, as Today
  P.playing=bool(t.playing,'time.playing');const dr=pick(t.direction,'time.direction',['forward','backward']);P.dir=dr?-1:1;
  const sp=pick(t.speed,'time.speed',SPEEDS.map(s=>s[0]));P.speed=sp??5;
  const bd=map(doc.bodies,'bodies');keys(bd,['reference','selected'],'bodies');
@@ -2754,7 +2754,7 @@ $('yamlApply').onclick=()=>{let P;yamlMsg.className='err';
   closeYaml();if(panel&&mobileView.matches)setMobilePanel(panel)})};
 yamlPage.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeYaml()}});
 // Reset view, #reset and a first start: Standard View (docs/presets/standard-view.yml), written by tools/reset-view/build.js — run it again after changing that file
-const S_STD=()=>({jd:Date.parse('2026-01-01T00:00:00Z')/864e5+2440587.5,playing:true,dir:1,speed:4,   // 2026-01-01, 1 week / s
+const S_STD=()=>({jd:nowJD(),playing:true,dir:1,speed:4,   // the current date, 1 week / s
  labels:true,rings:false,orbits:true,ol:{p:true,dwarf:true,candidate:true,asteroid:true,comet:true},   // labels, the distance rings, the moons' outlines, then each group's
  cat:{dwarf:true,candidate:true,asteroid:true,comet:true,belt:true,hildas:true,trojans:true,ntrojans:true,kuiper:true,oort:true},   // the small-body groups and the belts
  skyp:{mw:true,dso:true,st:true,exo:true,con:false,conMode:'all',conFig:true,conBnd:false},realTex:true,skyRes:'auto',

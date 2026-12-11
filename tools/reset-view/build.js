@@ -72,8 +72,9 @@ if (doc.format != null && doc.format !== Y_FORMAT) E.push('format: the app reads
 
 const t = map(doc.time, 'time'); keys(t, ['date', 'playing', 'direction', 'speed'], 'time');
 let date = null;
-if (t.date != null) { const s = String(t.date).trim();
-  if (isNaN(Date.parse(s)) || s.includes("'")) E.push('time.date: expected a UTC date and time such as 2029-04-13T21:46:00Z'); else date = s; }
+if (t.date != null) { const s = String(t.date).trim();   // now (or no date): the current date and time when the view is applied, nowJD()
+  if (/^now$/i.test(s)) date = null;
+  else if (isNaN(Date.parse(s)) || s.includes("'")) E.push('time.date: expected now, or a UTC date and time such as 2029-04-13T21:46:00Z'); else date = s; }
 const playing = bool(t.playing, 'time.playing');
 const dir = pick(t.direction, 'time.direction', ['forward', 'backward']) ? -1 : 1;
 const speed = pick(t.speed, 'time.speed', app.SPEEDS.map(s => s[0])) ?? 5;
