@@ -4,6 +4,7 @@
 //    moon's easing past those edges (one orbit, at least 30 days, at most 30 years), and for the planets the change of table (1800, 2051)
 //    and the ends of their 30-year blend. Positions a short step apart (1/400 of an orbit, at most a day) are compared across the change:
 //    the step across it against the steps either side (a jump), and the change of velocity across it against the changes either side (a kink).
+//    The orbit outline (orbParts) must not jump there either: across 2 seconds, no point of it may move by more than 0.1% of its size.
 // 2. Believability over the whole range (1000-3000 AD), from quantities that stay the same all along an orbit, so that no part of it can be
 //    missed between sample dates: the orbit's size and eccentricity (the app's own orbit for the date, orbParts) and the body's angular
 //    momentum about that orbit's axis (position and velocity from its planet for a moon, from the Sun otherwise; a binary's barycentre).
@@ -22,6 +23,7 @@
 // node edges.js [from to]   (a slice of the body list, to run in parallel; default: all)
 const T = require('./app.js'), J = T.J2000, OBJ = T.OBJ.filter(o => o.id !== 'sun');
 const [i0 = 0, i1 = OBJ.length] = process.argv.slice(2).map(Number);
+const OUTLINE = .001, OUT_N = 360, SEC = 1 / 86400;   // the outline: largest move across an edge, as a fraction of its size; its points; half the time across
 const JUMP = .02, KINK = .5, LOW = .85, HIGH = 1.15, DE = .05, LOW_E = .5, HIGH_E = 2;   // limits: 2% of a step; half an acceleration step; the size and angular momentum margins; the eccentricity margin
 const h = [0, 0, 0], g = [0, 0, 0], sub = (a, b) => a.map((x, i) => x - b[i]), len = a => Math.hypot(...a), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 // position from the moon's planet, or from the Sun; for the primary of a binary, its pair's barycentre (its own wobble is its moon's)
@@ -29,6 +31,15 @@ const rel = (o, t) => { T.helio(o, t, h); const r = [h[0], h[1], h[2]];
   if (o.cat === 'moon') { T.helio(o.par, t, g); r[0] -= g[0]; r[1] -= g[1]; r[2] -= g[2]; }
   else if (o.binary) { const p0 = r.slice(); for (const [m, f] of o.binary.moons) { T.helio(m, t, g); for (let k = 0; k < 3; k++) r[k] += f * (g[k] - p0[k]); } }
   return r; };
+// the outline's points (orbPt, around the Sun or the planet), and how far the outline moves across time e: the largest distance from a point
+// of the later one to the earlier one, as a closed line through its points (so that points merely sliding along the curve, as on a nearly
+// circular orbit whose pericentre is ill-defined, do not count)
+const outPts = (o, t) => { const C = T.orbParts(o, t), q = [0, 0, 0], a = []; for (let i = 0; i < OUT_N; i++) { T.orbPt(C, 2 * Math.PI * i / OUT_N, q); a.push([q[0], q[1], q[2]]); } return a; };
+const segDist = (p, a, b) => { const ab = sub(b, a), ap = sub(p, a), l2 = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2], u = l2 ? Math.max(0, Math.min(1, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / l2)) : 0;
+  return len([ap[0] - u * ab[0], ap[1] - u * ab[1], ap[2] - u * ab[2]]); };
+const outMove = (o, e) => { const A = outPts(o, e - SEC), B = outPts(o, e + SEC); let m = 0, size = 0;
+  for (let j = 0; j < OUT_N; j += 2) { const p = B[j]; size = Math.max(size, len(p)); let d = Infinity; for (let i = 0; i < OUT_N; i++) d = Math.min(d, segDist(p, A[i], A[(i + 1) % OUT_N])); m = Math.max(m, d); }
+  return m / size; };
 let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const D1800 = T.PL_T1A, D2051 = T.PL_T1B;
 let bad = 0; const say = m => { bad++; console.log(m); };
@@ -51,6 +62,7 @@ for (const o of OBJ.slice(i0, i1)) {
     const across = len(sub(a[1].map((x, i) => x + a[2][i]), a[0].map((x, i) => x + a[3][i]))), around = len(a[0]) + len(a[3]) + 1e-9 * len(v[2]);
     if (jump > JUMP) say(`${o.id}: jump at ${T.yr(e)}, the step across differs from those either side by ${(100 * jump).toFixed(2)}% of a step`);
     if (across / around > KINK) say(`${o.id}: kink at ${T.yr(e)}, its velocity changes across it ${(across / around).toFixed(2)} times as much as either side`);
+    if (o.id !== 'moon') { const m = outMove(o, e); if (m > OUTLINE) say(`${o.id}: its outline jumps at ${T.yr(e)}, by ${(100 * m).toFixed(2)}% of its size`); }
   }
   // 2. believability
   if (o.id === 'moon') continue;

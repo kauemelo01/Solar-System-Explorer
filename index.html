@@ -549,27 +549,43 @@ function fitHalves(f){if(f.halves)return f.halves;const W=f.w,mid=(W[0][0]+W[W.l
   const s=[0,0,0,0,0,0];let L=0;for(const w of H){const l=w[1]-w[0];if(off(w[9],ma)||off(nm(w),mn)){f.odd[W.indexOf(w)]=true;continue}
   s[0]+=nm(w)*l;s[1]+=w[5]*l;s[2]+=w[7]*l;s[3]+=w[9]*l;s[4]+=w[10]*l;s[5]+=w[11]*l;L+=l}return s.map(x=>x/L)};
  return f.halves=[av(0),av(1)]}
-// the osculating orbit of a windowed moon at time t (days from J2000), from its position and velocity there in window k's own model (the
-// velocity from three points toward sg, so they stay inside the fit's span), with GM from the average orbit A (fitHalves: n^2 a^3):
-// {a (display units), e, i, node, w (degrees), M (degrees), n (degrees per day)}; null if that orbit is not a closed one. With keep, only
-// the direction of motion is taken from the window: the speed is the one that gives the average orbit's size (A's a, or 0.6 times the
-// distance if that is more), so the orbit is the ellipse of that size through the moon, along its path.
-const _oA=[0,0,0],_oB=[0,0,0],_oC=[0,0,0];
-function oscAt(o,k,t,sg,A,keep){const dl=Math.min(.5,Math.abs(o.P)/2000);
- ell1(o,J2000+t,_oA,k);ell1(o,J2000+t+sg*dl,_oB,k);ell1(o,J2000+t+2*sg*dl,_oC,k);
- const r=_oA.slice(),v=[0,1,2].map(i=>-sg*(3*_oA[i]-4*_oB[i]+_oC[i])/(2*dl)),nr=A[0]*DEG,am=A[3]*KM,mu=nr*nr*am*am*am;
+// the osculating orbit of a moon from its position r and velocity v (display units, per day), with GM from the average orbit A (fitHalves:
+// n^2 a^3): {a (display units), e, i, node, w (degrees), M (degrees), n (degrees per day)}; null if that orbit is not a closed one
+function oscRV(r,v,A){const nr=A[0]*DEG,am=A[3]*KM,mu=nr*nr*am*am*am;
  const cr=(x,y)=>[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],dt=(x,y)=>x[0]*y[0]+x[1]*y[1]+x[2]*y[2],L=x=>Math.sqrt(dt(x,x));
- if(keep){const rn=L(r),ak=Math.max(am,.6*rn),s=Math.sqrt(mu*(2/rn-1/ak))/L(v);for(let i=0;i<3;i++)v[i]*=s}
  const h=cr(r,v),hn=L(h),rn=L(r),vh=cr(v,h),ev=[0,1,2].map(i=>vh[i]/mu-r[i]/rn),e=L(ev),a=1/(2/rn-dt(v,v)/mu);
  if(!(a>0&&e<.97&&hn>0))return null;
  const N=[-h[1],h[0],0],Nn=L(N)||1e-30,inc=Math.acos(Math.max(-1,Math.min(1,h[2]/hn))),node=Math.atan2(h[0],-h[1]);
  let w=Math.acos(Math.max(-1,Math.min(1,dt(N,ev)/(Nn*(e||1e-30)))));if(ev[2]<0)w=TAU-w;
  const E=Math.atan2(dt(r,v)/((e||1e-30)*Math.sqrt(mu*a)),(1-rn/a)/(e||1e-30)),M=E-e*Math.sin(E);
  return{a,e,i:inc/DEG,node:node/DEG,w:w/DEG,M:M/DEG,n:Math.sqrt(mu/(a*a*a))/DEG}}
-// the osculating orbit at the start (side 0) or end (side 1) of a moon's windowed fit, the edge window's model just inside, with GM from the
-// average orbit over that half of the fit; null if not a closed orbit (then the edge window's numbers are carried on)
+// the osculating orbit at the start (side 0) or end (side 1) of a moon's windowed fit, from the edge window's model there (winRV), with GM
+// from the average orbit over that half of the fit; null if not a closed orbit (then the edge window's numbers are carried on)
 function oscEdge(o,f,side){const c=f.osc||(f.osc=[undefined,undefined]);if(c[side]!==undefined)return c[side];
- const W=f.w,k=side?W.length-1:0;return c[side]=oscAt(o,k,side?W[k][1]:W[0][0],side?-1:1,fitHalves(f)[side])}
+ const W=f.w,k=side?W.length-1:0;winRV(o,k,side?W[k][1]:W[0][0]);return c[side]=oscRV(_wr,_wv,fitHalves(f)[side])}
+// a windowed moon's position and velocity at time t (days from J2000) in window k's own model, exactly (its ellipse, the drift in its speed
+// and its turning pericentre and node; the velocity in closed form), into _wr and _wv: cheap enough for the outlines of hundreds of moons
+// every frame
+const _wr=[0,0,0],_wv=[0,0,0];
+function winRV(o,k,t){const q=o.fit.w[k],a=q[9]*KM,e=q[10],b=a*Math.sqrt(1-e*e),O=(q[6]+q[7]*t)*DEG,I=q[11]*DEG,w=(q[4]+q[5]*t)*DEG;
+ const cO=Math.cos(O),sO=Math.sin(O),cI=Math.cos(I),sI=Math.sin(I),cw=Math.cos(w),sw=Math.sin(w);   // the orbit's axes, as PQ
+ const P0=cw*cO-sw*sO*cI,P1=cw*sO+sw*cO*cI,P2=sw*sI,Q0=-sw*cO-cw*sO*cI,Q1=-sw*sO+cw*cO*cI,Q2=cw*sI;
+ const E=solveE(wrapPi((q[2]+q[3]*t+.5*q[8]*t*t)*DEG),e),cE=Math.cos(E),sE=Math.sin(E),x=a*(cE-e),y=b*sE,dE=(q[3]+q[8]*t)*DEG/(1-e*cE);
+ const dx=-a*sE*dE,dy=b*cE*dE,dw=q[5]*DEG,dn=q[7]*DEG;_wr[0]=P0*x+Q0*y;_wr[1]=P1*x+Q1*y;_wr[2]=P2*x+Q2*y;
+ _wv[0]=dw*(Q0*x-P0*y)+P0*dx+Q0*dy-dn*_wr[1];   // the pericentre turns in the orbit's plane (dw), the node about the ecliptic pole (dn)
+ _wv[1]=dw*(Q1*x-P1*y)+P1*dx+Q1*dy+dn*_wr[0];_wv[2]=dw*(Q2*x-P2*y)+P2*dx+Q2*dy}
+// an outline part (as orbParts gives one, with weight w) for the orbit a moon's position r and velocity v describe, with GM from the average
+// orbit A (as oscRV), built straight from the vectors; null if not a closed orbit. With keep, only the direction of motion is taken from v:
+// the speed is the one that gives the average orbit's size (A's a, or 0.6 times the distance if that is more), so the orbit is the ellipse
+// of that size through the moon, along its path.
+function rvPart(r,v,A,keep,w){const nr=A[0]*DEG,am=A[3]*KM,mu=nr*nr*am*am*am,rn=Math.hypot(r[0],r[1],r[2]);let vx=v[0],vy=v[1],vz=v[2];
+ if(keep){const s=Math.sqrt(mu*(2/rn-1/Math.max(am,.6*rn)))/Math.hypot(vx,vy,vz);vx*=s;vy*=s;vz*=s}
+ const hx=r[1]*vz-r[2]*vy,hy=r[2]*vx-r[0]*vz,hz=r[0]*vy-r[1]*vx,hn=Math.hypot(hx,hy,hz),a=1/(2/rn-(vx*vx+vy*vy+vz*vz)/mu);
+ const ex=(vy*hz-vz*hy)/mu-r[0]/rn,ey=(vz*hx-vx*hz)/mu-r[1]/rn,ez=(vx*hy-vy*hx)/mu-r[2]/rn,e=Math.hypot(ex,ey,ez);   // eccentricity vector
+ if(!(a>0&&e<.97&&hn>0))return null;
+ const c=e>1e-12,px=c?ex/e:r[0]/rn,py=c?ey/e:r[1]/rn,pz=c?ez/e:r[2]/rn,ux=hx/hn,uy=hy/hn,uz=hz/hn;   // P: towards the pericentre (or the moon)
+ const E=c?Math.atan2((r[0]*vx+r[1]*vy+r[2]*vz)/(e*Math.sqrt(mu*a)),(1-rn/a)/e):0;
+ return{w,P:[px,py,pz],Q:[uy*pz-uz*py,uz*px-ux*pz,ux*py-uy*px],a,b:a*Math.sqrt(1-e*e),e,M:wrapPi(E-e*Math.sin(E))}}
 function moonOrbit(o,jd,kw){const f=o.fit,t=jd-J2000;let q,a=o.a,e=o.e,inc=o.inc,ra=f.f?f.f[0]:null,dec=f.f?f.f[1]:null,M,om,no;
  if(f.w){const W=f.w,k=kw==null?winOf(W,t):kw;q=W[k].slice(2);a=q[7]*KM;e=q[8];inc=q[9];ra=dec=null;
   const te=k===0&&t<W[0][0]?W[0][0]:k===W.length-1&&t>W[k][1]?W[k][1]:null;om=q[2]+q[3]*t;no=q[4]+q[5]*t;
@@ -1198,8 +1214,9 @@ function outFill(O,draw){for(;;){let n=0;const G=O.G,cap=G.cap,seg2=(ax,ay,az,bx
  for(const k in byG){const L=byG[k],seg=L[0].major?128:48,dE0=TAU/seg,el=L.map(()=>null),near=new Uint8Array(L.length),split=new Uint8Array(L.length);
   // fitted orbits precess, so their outlines are redrawn for the date (refresh, called from the render loop): each is the orbit the moon
   // follows on the date as its position is computed (orbParts: near the edge of a fitted window, the two windows' ellipses blended as in
-  // ell(); a window that misreads the orbit, an ellipse of the usual size through the moon: ellC), so the moon sits on it; while the camera
-  // is close, every frame, so the outline does not lag the moon as the orbit precesses
+  // ell(); a window that misreads the orbit, an ellipse of the usual size through the moon: ellC; near the fit's first and last dates,
+  // turning into the orbit the moon carries on along beyond them: edgeBlend), so the moon sits on it; while the camera is close, every
+  // frame, so the outline does not lag the moon as the orbit precesses
   const elems=jd=>{for(let q=0;q<L.length;q++)el[q]=orbParts(L[q],jd)};
   const X=(q,E,out)=>orbPt(el[q],E,out);
   const walk=(q,Ec,seg2)=>{const{a:A,b:B}=el[q][0];let E=0;X(q,0,_o0);
@@ -1509,34 +1526,55 @@ const OUTLINED=['mercury','venus','earth','mars','jupiter','saturn','uranus','ne
  'annefrank','arrokoth','dinkinesh','gaspra','eros','torifune','chariklo','vesta','steins','didymos','lutetia','itokawa','donaldjohanson','ida','ryugu','phaethon','c311p','halley'];
 // The orbit a body follows on a date, as the app computes its position: one ellipse, or two blended (a planet between its two tables,
 // plHelio; a fitted body near the edge of a time window, ell). Each part: its weight w, orbit axes P and Q, a, b, e, and mean anomaly M (rad).
-// (A moon's window that misreads its orbit is drawn with the orbit's usual size, through the moon: ellC.)
+// (A moon's window that misreads its orbit is drawn with the orbit's usual size, through the moon: ellC; near the first and last dates of a
+// moon's windowed fit, the outline turns into the orbit it carries on along beyond them: edgeBlend.)
 function kepC(el,jd,w){const T=(jd-J2000)/36525,a=(el[0]+el[6]*T)*AU,e=el[1]+el[7]*T,I=(el[2]+el[8]*T)*DEG,L=el[3]+el[9]*T,wb=el[4]+el[10]*T,Om=(el[5]+el[11]*T)*DEG;
  const M=L-wb+(el.length>12?el[12]*T*T+el[13]*Math.cos(el[15]*T*DEG)+el[14]*Math.sin(el[15]*T*DEG):0),om=wb*DEG-Om,cw=Math.cos(om),sw=Math.sin(om),cO=Math.cos(Om),sO=Math.sin(Om),cI=Math.cos(I),sI=Math.sin(I);
  return{w,P:[cw*cO-sw*sO*cI,cw*sO+sw*cO*cI,sw*sI],Q:[-sw*cO-cw*sO*cI,-sw*sO+cw*cO*cI,cw*sI],a,b:a*Math.sqrt(1-e*e),e,M:wrapPi(M*DEG)}}
 // A moon's window that misreads its orbit, though not its positions (left out of its average orbit: fitHalves, f.odd), is drawn within the
-// fit's span as the ellipse of the average orbit's size through the moon, along its direction of motion (oscAt with keep), so the moon still
+// fit's span as the ellipse of the average orbit's size through the moon, along its direction of motion (rvPart with keep), so the moon still
 // sits on its outline. The window's own ellipse can be far too large (S/2023 S 44's for 2040.0-2042.5 reaches 476 million km from Saturn,
 // against about 30 million usually), and the orbit its position and velocity describe swings widely too (up to 143 million km).
 function ellC(o,jd,kw,w){if(o.fit){const f=o.fit,W=f.w,t=jd-J2000;
-  if(W&&kw!=null&&!f.sb&&t>=W[0][0]&&t<=W[W.length-1][1]&&fitHalves(f)&&f.odd[kw]){const mid=(W[0][0]+W[W.length-1][1])/2,
-   O=oscAt(o,kw,t,t<mid?1:-1,f.halves[(W[kw][0]+W[kw][1])/2>=mid?1:0],1);
-   if(O){const[P,Q]=PQ(O.node,O.i,O.w,null,null);return{w,P,Q,a:O.a,b:O.a*Math.sqrt(1-O.e*O.e),e:O.e,M:wrapPi(O.M*DEG)}}}
+  if(W&&kw!=null&&!f.sb&&t>=W[0][0]&&t<=W[W.length-1][1]&&fitHalves(f)&&f.odd[kw]){winRV(o,kw,t);
+   const c=rvPart(_wr,_wv,f.halves[(W[kw][0]+W[kw][1])/2>=(W[0][0]+W[W.length-1][1])/2?1:0],1,w);if(c)return c}
   const m=moonOrbit(o,jd,kw);return{w,P:m.P.slice(),Q:m.Q.slice(),a:m.a,b:m.b,e:m.e,M:wrapPi(m.M*DEG)}}
  return{w,P:o.Pv,Q:o.Qv,a:o.a,b:o.b,e:o.e,M:wrapPi((o.M0+o.n*(jd-o.ep))*DEG)}}
 function orbParts(o,jd){
  if(o.orb==='pl'||o.orb==='em'){const k=o.orb==='em'?'emb':o.id,d=jd<PL_T1A?PL_T1A-jd:jd>PL_T1B?jd-PL_T1B:0;
   if(d<=0)return[kepC(EL[k],jd,1)];if(d>=PL_FADE)return[kepC(EL2[k],jd,1)];const x=d/PL_FADE,w=x*x*(3-2*x);
   return w<.5?[kepC(EL[k],jd,1-w),kepC(EL2[k],jd,w)]:[kepC(EL2[k],jd,w),kepC(EL[k],jd,1-w)]}
- const W=o.fit&&o.fit.w;if(!W||W.length<2)return[ellC(o,jd,undefined,1)];
+ const W=o.fit&&o.fit.w;if(!W)return[ellC(o,jd,undefined,1)];if(W.length<2)return edgeBlend(o,jd,[ellC(o,jd,undefined,1)]);
  const t=jd-J2000,k=winOf(W,t);let j=-1,x=1;
  if(k>0){const B=blendB(W,k,k-1,o.fit.sb,o.fit.b),d=t-W[k][0];if(d<B){j=k-1;x=Math.max(0,d)/B}}
  if(j<0&&k<W.length-1){const B=blendB(W,k,k+1,o.fit.sb,o.fit.b),d=W[k][1]-t;if(d<B){j=k+1;x=Math.max(0,d)/B}}
- if(j<0)return[ellC(o,jd,k,1)];const w=.5+.5*x*x*(3-2*x);return[ellC(o,jd,k,w),ellC(o,jd,j,1-w)]}
-// a point of the outline, around the Sun (the app's axes): E is the eccentric anomaly of the main part; the other part, if any, is taken
-// at the same change of mean anomaly from its current position, so the body (or the barycentre for a binary) lies on the outline
+ if(j<0)return edgeBlend(o,jd,[ellC(o,jd,k,1)]);const w=.5+.5*x*x*(3-2*x);return edgeBlend(o,jd,[ellC(o,jd,k,w),ellC(o,jd,j,1-w)])}
+// A moon's outline near the first or last date of its windowed fit (within the time two windows are blended over, blendB, which keeps it
+// clear of the blend at the window's other end): the window's ellipse turns into the orbit the moon's position and velocity describe on
+// the date (winRV, rvPart), which at the edge is the orbit it carries on along beyond it (moonOrbit eases from there: oscEdge), so the
+// outline joins it with no jump (S/2020 S 44's and Psamathe's would otherwise change by nearly half their size at 2050.9). Both pass
+// through the moon, so it stays on its outline; its position is not affected. Not for small bodies, which keep the orbit they had at the edge.
+function edgeBlend(o,jd,C){const f=o.fit;if(f.sb)return C;const W=f.w,n=W.length-1,t=jd-J2000,d0=t-W[0][0],d1=W[n][1]-t;
+ if(d0>=.5*(W[0][1]-W[0][0])&&d1>=.5*(W[n][1]-W[n][0]))return C;   // (most dates: farther from both edges than any blend reaches)
+ for(let side=0;side<2;side++){const k=side?n:0,d=side?d1:d0,B=blendB(W,k,k,false,null);if(!(d>=0&&d<B))continue;
+  const x=d/B,u=x*x*(3-2*x);winRV(o,k,t);const c=rvPart(_wr,_wv,fitHalves(f)[side],0,1-u);if(!c)return C;
+  for(const p of C)p.w*=u;return c.w>C[0].w?[c,...C]:[...C,c]}
+ return C}
+// a point of the outline, around the Sun (the app's axes): E is the eccentric anomaly of the main part; the other parts, if any, are taken
+// at the same change of mean anomaly from their current position, so the body (or the barycentre for a binary) lies on the outline
 function orbPt(C,E,out){const c0=C[0],dM=E-c0.e*Math.sin(E)-c0.M;out[0]=out[1]=out[2]=0;
- for(const c of C){const Ec=c===c0?E:solveE(wrapPi(c.M+dM),c.e),x=c.a*(Math.cos(Ec)-c.e),y=c.b*Math.sin(Ec);
+ for(const c of C){let cE,sE;if(c===c0){cE=Math.cos(E);sE=Math.sin(E)}else{kepNear(c,c.M+dM);cE=c.cE;sE=c.sE}const x=c.a*(cE-c.e),y=c.b*sE;
   out[0]+=c.w*(c.P[0]*x+c.Q[0]*y);out[1]+=c.w*(c.P[2]*x+c.Q[2]*y);out[2]-=c.w*(c.P[1]*x+c.Q[1]*y)}return out}
+// the eccentric anomaly of an outline part at mean anomaly M, for orbPt, with its cosine and sine into c.cE and c.sE: by Newton's method from
+// the one found for that part last (the outline's points are asked for in turn along it, so that is close: one or two steps), else from
+// solveE's start, and solveE if that does not settle. It stops after a step below 1e-8, which leaves an error below 1e-13 (e up to 0.99),
+// and turns that step's cosine and sine on by it, to 1e-16.
+function kepNear(c,M){const e=c.e;let E,d=1,s=0,k=0;
+ if(c.kM!==undefined){const m=wrapPi(M-c.kM);M=c.kM+m;if(Math.abs(m)<.5){const D=1-e*c.cE;E=c.kE+m/D-.5*m*m*e*c.sE/(D*D*D)}}
+ if(E===undefined)E=M+e*Math.sin(M);
+ for(let i=0;i<12;i++){s=Math.sin(E);k=Math.cos(E);d=(E-e*s-M)/(1-e*k);E-=d;if(Math.abs(d)<1e-8)break}
+ if(Math.abs(d)<1e-8){c.cE=k+d*s;c.sE=s-d*k}else{M=wrapPi(M);E=solveE(M,e);c.cE=Math.cos(E);c.sE=Math.sin(E)}
+ c.kM=M;c.kE=E}
 // a closed curve F(E), E from 0 to 2 pi, as segments: steps of at most dmax, shorter where the camera Ec is close enough for a straight
 // piece to show (its midpoint off the chord by more than half a pixel at its distance). bmax bounds how far a piece can bow, bmax dE^2
 // (an ellipse: a/8), so the midpoint is only computed where that bound cannot rule a piece out. Returns whether any step was shortened.
