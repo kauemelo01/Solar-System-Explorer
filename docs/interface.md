@@ -36,7 +36,7 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 
 | Action | How |
 |---|---|
-| Rotate / zoom | Drag to rotate. Dragging past a pole carries the camera over it and down the far side, with the view turned 180° (the card's **Roll**) so the picture moves on smoothly. Scroll or pinch to zoom. The maximum distance is 250,000 AU, far enough to see the whole Oort cloud. |
+| Rotate / zoom | Drag to rotate. Dragging past a pole carries the camera over it and down the far side, with the view turned 180° (the card's **Roll**) so the picture moves on smoothly. Scroll, pinch or press `↑` `↓` to zoom. The maximum distance is 250,000 AU, far enough to see the whole Oort cloud. |
 | Tilt the view | `Shift` + drag turns the view about its centre, following the pointer like a dial (the card's **Roll**). A plain drag then follows the tilted view. `Esc` straightens it. |
 | Fly to an object | Select its name in the scene or in **Find** (`/`). In the **Catalogue Menu**, tap its entry on a phone or double-click it on desktop. |
 | Browse every object | Press `C` or select the book icon next to **Fullscreen** on desktop or next to **Find an object** on a phone. [Catalogue Menu](#catalogue-menu) |
@@ -54,6 +54,7 @@ While the app loads, a splash screen shows its name and what it is doing, such a
 | `Enter` | Hold the selected object still (make it the centre) |
 | `Space` | Pause / play |
 | `←` `→` | Slower / faster |
+| `↑` `↓` | Zoom in / out, as one step of the mouse wheel (hold to keep zooming) |
 | `R` | Reverse time |
 | `T` | Turn all trails off, and back to their previous lengths |
 | `O` | Turn all orbit outlines off or restore the groups that were on |

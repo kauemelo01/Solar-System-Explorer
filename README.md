@@ -59,7 +59,7 @@ Mechanical orreries have two built-in limits. They are almost never to scale, be
 
 ### Controls
 
-Drag to rotate (over the poles too), `Shift` + drag to tilt the view, scroll or pinch to zoom, and click a name to fly to it. `W` `A` `S` `D` move the camera 1° in latitude and longitude, `Q` `E` roll the view and `Esc` straightens it. Press `Enter` to hold the selected body still, `C` to open the **Catalogue Menu**, or `O` to toggle orbit outlines. `Space` pauses, `←` `→` change the speed, `R` reverses time, and `/` opens **Find**. See **[the interface guide](docs/interface.md)** for the full list of controls and shortcuts.
+Drag to rotate (over the poles too), `Shift` + drag to tilt the view, scroll, pinch or `↑` `↓` to zoom, and click a name to fly to it. `W` `A` `S` `D` move the camera 1° in latitude and longitude, `Q` `E` roll the view and `Esc` straightens it. Press `Enter` to hold the selected body still, `C` to open the **Catalogue Menu**, or `O` to toggle orbit outlines. `Space` pauses, `←` `→` change the speed, `R` reverses time, and `/` opens **Find**. See **[the interface guide](docs/interface.md)** for the full list of controls and shortcuts.
 
 ## Data provenance
 
